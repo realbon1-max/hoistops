@@ -7698,7 +7698,7 @@ function cgMap(C,portrait){ const A=cgA(), M=CGM, ultra=M.tv!=='no', mx10=M.tv==
   const rect=(s0,s1,b0,b1)=>{ const a=P(s0,b0), b=P(s1,b1); return {x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(b[0]-a[0]),h:Math.abs(b[1]-a[1])}; };
   const R=(r,attr)=>`<rect x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}" ${attr}/>`, L=(a,c,attr)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(c[0])}" y2="${f(c[1])}" ${attr}/>`;
   h+=R(rect(5810,7080,1430,-1430),'rx="18" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="8 6"');
-  h+=`<path d="${hull}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
+  h+=`<path d="${hull}" class="cghull${(C.P[0]&&!C.P[0].ng&&!C.P[0].wOK)?' over'+(CGU.sel?' blink':''):''}" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>`;
   [[5920,1.43],[6660,1.0],[7000,1.43]].forEach(([s,b])=>{ h+=L(P(s,b*1000),P(s,-b*1000),'stroke="var(--ink)" stroke-width="1" opacity=".5"'); });
   [1.2,-1.2].forEach(b=>{ h+=L(P(5920,b*1000),P(7000,b*1000),'stroke="var(--ink)" stroke-width="1" opacity=".5"'); });
   [7700,8400].forEach(s=>{ const w=hw-(hw-0.42)*(s-7130)/(8900-7130); h+=L(P(s,w*1000),P(s,-w*1000),'stroke="var(--ink)" stroke-width="1" opacity=".5"'); });
@@ -7793,7 +7793,7 @@ function cgDraw(){ const box=$('cgBox'), sec=box&&box.closest('section'); if(!bo
   const P0=C.P[0];
   $('cgBot').innerHTML=`<div class="cgsec"><div class="cgst">③ 燃料の使い方</div>
     <div class="cgrow cgfu">${['ff','ft','st'].map(k=>{ const it=its[k]; return `<button type="button" class="cgfb" data-cgsel="${k}" aria-pressed="${CGU.sel===k}"><small>${it.lb}</small><b>${it.step<1?it.get().toFixed(1):fm(it.get())}</b><i>${it.unit}</i></button>`; }).join('')}</div>
-    <div class="cgsum">搭載できる燃料 <b>${fm(C.fuelCan)} kg</b>（最大全備重量まで・タンク最大 ${fm(A.fuelMax)} kg）・重量の余裕 <b class="${C.margin<0?'bad':''}">${fm(C.margin)} kg</b></div></div>
+    <div class="cgsum">搭載できる燃料 <b>${fm(C.fuelCan)} kg</b>（最大全備重量まで・タンク最大 ${fm(A.fuelMax)} kg）・重量の余裕 ${C.margin<0?`<b class="bad">なし（${fm(-C.margin)} kg 減らす）</b>`:`<b>${fm(C.margin)} kg</b>`}</div></div>
   <div class="cgsec"><div class="cgst">④ 重量と重心 <span class="cgok ${ok?'ok':'ng'}">${ok?'全時点で範囲内':'範囲外があります'}</span></div>
     <div class="cgres">${C.P.map(p=>p.ng?`<div class="cgp na"><small>${p.nm}</small><b>燃料なし</b></div>`:`<div class="cgp ${p.ok?'':'ng'}"><small>${p.nm}<i>燃料 ${fm(p.f)} kg</i></small><b>${fm(p.w)} kg</b><span>前後 ${p.x.toFixed(3)} m${p.lonOK?'':' ⚠'}・左右 ${p.y>=0?'+':''}${p.y.toFixed(3)} m${p.latOK?'':' ⚠'}${p.wOK?'':'・重量超過'}</span></div>`).join('')}</div>
     <div class="cgcharts">${cgChart(C,'lon')}${cgChart(C,'lat')}</div>
@@ -7984,3 +7984,4 @@ if(typeof update==='function'){ const _up=update; window.update=update=function(
 if(CGM.on){ try{ cgApply(); }catch(e){} try{ fuelLim(); }catch(e){} update(); }
 })();
 </script>
+<style id="cgOverCss">.cghull.over{stroke:#d4361e;stroke-width:5}.cghull.over.blink{animation:cgblink .7s steps(2,start) infinite}@keyframes cgblink{50%{stroke:var(--ink);stroke-width:2.2}}</style>
