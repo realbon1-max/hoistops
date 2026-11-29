@@ -7831,9 +7831,10 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
 <style id="aipMergeCss">.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]){background:#1c6fb8!important;border-color:#1c6fb8!important;color:#fff!important}.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]) svg{color:#fff}</style>
 
 
+
 <style id="ymbCss">
 .cgseat.ynos>rect:nth-of-type(2){fill:transparent;stroke-dasharray:5 4;opacity:.55}.cgseat.ynos text{opacity:.5}
-.ymbac .xzseg button{min-width:6.5em}
+.ymbform .xzseg{flex-wrap:wrap}.ymbform .xzseg button{white-space:nowrap;min-width:0;padding-left:14px;padding-right:14px}.ymbform .cglb{flex:0 0 auto;white-space:nowrap}
 .ymbheavy{border:2px solid #e8a33a;background:color-mix(in srgb,#e8a33a 12%,var(--panel));border-radius:10px;padding:8px 12px;font-size:13.5px}
 .ymbheavy.hi{border-color:#d4361e;background:color-mix(in srgb,#d4361e 10%,var(--panel))}
 .ymbheavy ul{margin:4px 0 0;padding-left:1.2em}.ymbheavy li{margin:2px 0}
@@ -7851,30 +7852,30 @@ const ENV70={lon:[[5.0,4660],[5.0,5170],[5.266,7000],[5.469,7000],[5.595,4850],[
   latHP:[[-0.088,4400],[0.12,4400],[0.185,4900],[0.145,6400],[0.134,6800],[-0.066,6800],[-0.07,6400],[-0.088,4400]]};
 const base={kind:'ymb',tv:{},fix:[],crew:J.crew,seats:J.seats,rows:J.rows,rack:[],bag:J.bag,opt:J.opt,hoist:J.hoist,fuelMax:1670,start:100,fuel:J.fuel};
 // やまびこ２号（JA220E）最大全備重量 6,400 kg
-CGA.YMB2=Object.assign({},base,{nm:'やまびこ２号（JA220E）',short:'やまびこ２号',src:'やまびこ２号 飛行計画書（E.W 計算表 2023.2.3）',mtow:6400,env:ENV64,
+CGA.YMB2=Object.assign({},base,{nm:'やまびこ２号（JA220E）',short:'やまびこ２号',src:'E.W 計算表 2023.2.3',mtow:6400,env:ENV64,
   forms:{std:{nm:'標準形態',sub:'椅子 1列目右前1・2列目3',w:4450.22,mx:23663.031,my:121.63024,seats:['A','E','F','G']},
          res:{nm:'救助形態',sub:'椅子 右前1のみ',w:4440.72,mx:23639.3995,my:110.94374,seats:['A']}},
-  tvs:{none:{nm:'なし'},vis:{nm:'可視カメラのみ'},full:{nm:'可視・赤外'}},
+  tvs:{none:{nm:'なし'},vis:{nm:'可視'},full:{nm:'可視＋赤外'}},
   items:[[['vis','full'],mm('可視カメラ',50.84,1929,1342)],[['full'],mm('赤外カメラ',30.39,2009,-1224)],[['vis','full'],mm('アンテナ',13.34,7336,-102)],
     [['vis','full'],mm('キャビンラック LH',42.53,3460,229)],[['vis','full'],mm('キャビンラック RH',45.64,3460,686)],[['vis','full'],mm('1列目 右側椅子 取外し',-14.5,3415,-737)]],
   seatOff:{vis:['A'],full:['A']},
   sw:[['spF','スピーカー FWD',[mm('スピーカー FWD',31.75,7457,179),mm('ブランクパネル FWD 取外し',-1.1,7496,814)]],
       ['spA','スピーカー AFT',[mm('スピーカー AFT',32.8,7874,59),mm('ブランクパネル AFT 取外し',-1.07,7867,693)]]]});
 // やまびこ１号（JA01EE）全備重量限界の拡張 7,000 kg（6,800 kg を超えるとホイスト禁止）
-CGA.YMB1=Object.assign({},base,{nm:'やまびこ１号（JA01EE）',short:'やまびこ１号',src:'やまびこ１号 飛行計画書（E.W 計算表 R8.3 測定）',mtow:7000,hoistMax:6800,env:ENV70,
+CGA.YMB1=Object.assign({},base,{nm:'やまびこ１号（JA01EE）',short:'やまびこ１号',src:'E.W 計算表 R8.3 測定',mtow:7000,hoistMax:6800,env:ENV70,
   forms:{std:{nm:'標準形態',sub:'椅子 1列目右前1・2列目3',w:4506.69,mx:23958.05387,my:119.4215,seats:['A','E','F','G']},
          res:{nm:'救助形態',sub:'椅子 右前1のみ',w:4521.69,mx:23994.16487,my:92.1525,seats:['A']}},
-  tvs:{none:{nm:'なし',sub:'カーゴラックベースは含む'},vis:{nm:'可視のみ'},ir:{nm:'赤外のみ'},full:{nm:'可視・赤外'},cargo:{nm:'カーゴラックのみ'},cab:{nm:'カーゴ・キャビンラック',sub:'限変仕様'}},
+  tvs:{none:{nm:'なし'},vis:{nm:'可視'},ir:{nm:'赤外'},full:{nm:'可視＋赤外'},cargo:{nm:'カーゴラック'},cab:{nm:'キャビンラック'}},
   items:[[['vis','full'],mm('可視カメラ',39.5,1844,1402)],[['ir','full'],mm('赤外カメラ',37.1,1966,-1256)],[['vis','ir','full'],mm('アンテナ昇降装置',18.3,7538,-142)],
     [['vis','ir','full','cab'],mm('キャビンラック組立',36.8,3444,486)],[['vis','ir','full','cargo','cab'],mm('カーゴラック組立',31.1,7438,122)],
     [['none','vis','ir','full','cargo','cab'],mm('ベース組立',4.7,7459,96)],[['vis','ir','full'],mm('カバー組立',-0.22,3538,-981)],
     [['vis','ir','full','cargo','cab'],mm('カバーアッシー1',-0.19,6715,-280)],[['vis','ir','full','cargo','cab'],mm('カバーアッシー2',-0.13,7101,-588)],
     [['vis','ir','full','cab'],mm('配線カバー',0.7,3265,-388)],[['vis','ir','full','cab'],mm('1列目 右側椅子 取外し',-11,3415,737)]],
   seatOff:{vis:['A'],ir:['A'],full:['A'],cab:['A']},
-  sw:[['ibf','IBF（カウリング＆スクリーン）',[mm('IBF',33.85,6584,0),mm('IBF 取外し部品1',-1.32,5297,0),mm('IBF 取外し部品2',-0.75,2732,0)]],
+  sw:[['ibf','IBF',[mm('IBF',33.85,6584,0),mm('IBF 取外し部品1',-1.32,5297,0),mm('IBF 取外し部品2',-0.75,2732,0)]],
       ['spF','スピーカー FWD',[mm('スピーカー FWD',30.2,7437,112),mm('ブランクパネル 前 取外し',-1.4,7479,826)]],
       ['spA','スピーカー AFT',[mm('スピーカー AFT',31.1,7867,-28),mm('ブランクパネル 後 取外し',-1.4,7911,678)]],
-      ['fr','ファストロープキット',[mm('ファストロープキット',26.16,5105,0),mm('ファストロープキット（2）',6.69,4582,0)]]]});
+      ['fr','ファストロープ',[mm('ファストロープキット',26.16,5105,0),mm('ファストロープキット（2）',6.69,4582,0)]]]});
 const AC_LIST=[['YMB1','やまびこ１号'],['YMB2','やまびこ２号'],['JA139M','JA139M']];
 const Y0={f:'res',tv:'none',spF:false,spA:false,ibf:false,fr:false};
 const ys=()=>{ const k=CGM.ac; CGM.ymb=CGM.ymb||{}; CGM.ymb[k]=Object.assign({},Y0,CGM.ymb[k]||{}); return CGM.ymb[k]; };
@@ -7916,17 +7917,17 @@ function heavyNote(C){ const A=cgA(); if(!(A.mtow>6400)) return ''; const wmax=M
   :'<li>ホイストは制限なし（6,800 kg まで）</li><li>最大運用高度 8,000 ftHp または 11,000 ftHd・離着陸 8,000 ft</li><li>タクシー 通常 20 kt・非常 60 kt</li>'}
   <li>運航責任者の承認・確認整備士への報告・記録が要ります（整備上のペナルティあり）</li><li>双発の OGE ホバリング（離陸出力・連続最大）は、6,400 kg を超える分を計算表の「6,800kg OGE HOVデータ」（NR102%：第9-119・9-120図、NR100%：S50 第4-15・4-16図）で出します。表の×（Hp・Hd 8,000 ft 超など）は運用範囲外。片発（OEI）の図は 6,400 kg までです</li></ul></div>`; }
 function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0, fm=n=>Math.round(n).toLocaleString();
-  const seg=(k,obj)=>`<span class="xzseg" role="group">${Object.entries(obj).map(([v,o])=>`<button type="button" data-ymo="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${o.nm}${o.sub?`<small>${o.sub}</small>`:''}</button>`).join('')}</span>`;
+  const seg=(k,obj)=>`<span class="xzseg" role="group">${Object.entries(obj).map(([v,o])=>`<button type="button" data-ymo="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${o.nm}</button>`).join('')}</span>`;
   const tog=A.sw.map(([k,nm])=>`<button type="button" class="cgt" data-ymb="${k}" aria-pressed="${!!s[k]}">${nm}</button>`).join('');
   const bow=C.R.filter(r=>r[4]==='ac').reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]);
-  return `<div class="cghead"><b>${A.nm}</b> の飛行計画書（${A.src}）のデータで計算します。最大全備重量 ${fm(A.mtow)} kg${A.hoistMax?`（ホイストは ${fm(A.hoistMax)} kg まで）`:''}。</div>
-  <div class="cgsec"><div class="cgst">① 機体の形態</div>
+  return `<div class="cghead"><b>${A.nm}</b> 飛行計画書（${A.src}）で計算。最大全備重量 ${fm(A.mtow)} kg${A.hoistMax?`（ホイストは ${fm(A.hoistMax)} kg まで）`:''}</div>
+  <div class="cgsec ymbform"><div class="cgst">① 機体の形態</div>
   ${acSel()}
   <div class="cgrow"><span class="cglb">形態</span>${seg('f',A.forms)}</div>
   <div class="cgrow"><span class="cglb">ヘリテレ</span>${seg('tv',A.tvs)}</div>
   <div class="cgrow"><span class="cglb">装備</span>${tog}<button type="button" class="cgt" id="cgHoist" aria-pressed="${hoistOn}">ホイスト運用</button></div>
   <div class="cgsum">BOW（空虚重量＋装備）<b>${bow[0].toFixed(2)} kg</b>・アーム <b>${(bow[1]/bow[0]).toFixed(4)} m</b></div>
-  <div class="cgnote">見取り図の薄い席は、この形態では座席を付けていない位置です（物品を積むときは、その位置に重量を入れます）。${s.tv!=='none'&&(A.seatOff[s.tv]||[]).length?'ヘリテレ搭載時は 1列目右前の座席を外します。':''}</div>
+  <div class="cgnote">座席：${(A.forms[s.f]||A.forms.res).sub}${s.tv!=='none'&&(A.seatOff[s.tv]||[]).length?'（ヘリテレ時は右前なし）':''}。薄い席＝座席なし。${CGM.ac==='YMB1'?'「なし」はカーゴラックベース込み、「キャビンラック」はカーゴ＋キャビンラック（限変仕様）。':''}</div>
   ${s.ibf?'<div class="cgnote">IBF：双発の離陸出力・連続最大の限界重量から、やまびこ１号の計算表にある IBF 有無の性能差（OGE・NR100%）を差し引きます。片発（OEI）の図には反映しません。</div>':''}
   ${heavyNote(C)}</div>`; }
 
