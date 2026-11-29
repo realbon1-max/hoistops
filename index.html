@@ -7832,9 +7832,10 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
 
 
 
+
 <style id="ymbCss">
 .cgseat.ynos>rect:nth-of-type(2){fill:transparent;stroke-dasharray:5 4;opacity:.55}.cgseat.ynos text{opacity:.5}
-.ymbform .xzseg{flex-wrap:wrap}.ymbform .xzseg button{white-space:nowrap;min-width:0;padding-left:14px;padding-right:14px}.ymbform .cglb{flex:0 0 auto;white-space:nowrap}
+.ymbform .xzseg{flex-wrap:wrap}.ymbform .xzseg button{white-space:nowrap;min-width:0;padding-left:14px;padding-right:14px}.ymbform .cglb{flex:0 0 auto;white-space:nowrap}#cgTop .ymbhead{min-height:2lh}.ymbform>.cgnote{min-height:2lh}#cgTop,#cgBox,section[aria-label="全備重量の内訳"]{overflow-anchor:none}
 .ymbheavy{border:2px solid #e8a33a;background:color-mix(in srgb,#e8a33a 12%,var(--panel));border-radius:10px;padding:8px 12px;font-size:13.5px}
 .ymbheavy.hi{border-color:#d4361e;background:color-mix(in srgb,#d4361e 10%,var(--panel))}
 .ymbheavy ul{margin:4px 0 0;padding-left:1.2em}.ymbheavy li{margin:2px 0}
@@ -7920,7 +7921,7 @@ function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0,
   const seg=(k,obj)=>`<span class="xzseg" role="group">${Object.entries(obj).map(([v,o])=>`<button type="button" data-ymo="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${o.nm}</button>`).join('')}</span>`;
   const tog=A.sw.map(([k,nm])=>`<button type="button" class="cgt" data-ymb="${k}" aria-pressed="${!!s[k]}">${nm}</button>`).join('');
   const bow=C.R.filter(r=>r[4]==='ac').reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]);
-  return `<div class="cghead"><b>${A.nm}</b> 飛行計画書（${A.src}）で計算。最大全備重量 ${fm(A.mtow)} kg${A.hoistMax?`（ホイストは ${fm(A.hoistMax)} kg まで）`:''}</div>
+  return `<div class="cghead ymbhead"><b>${A.nm}</b> 飛行計画書（${A.src}）で計算。最大全備重量 ${fm(A.mtow)} kg${A.hoistMax?`（ホイストは ${fm(A.hoistMax)} kg まで）`:''}</div>
   <div class="cgsec ymbform"><div class="cgst">① 機体の形態</div>
   ${acSel()}
   <div class="cgrow"><span class="cglb">形態</span>${seg('f',A.forms)}</div>
@@ -7931,7 +7932,7 @@ function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0,
   ${s.ibf?'<div class="cgnote">IBF：双発の離陸出力・連続最大の限界重量から、やまびこ１号の計算表にある IBF 有無の性能差（OGE・NR100%）を差し引きます。片発（OEI）の図には反映しません。</div>':''}
   ${heavyNote(C)}</div>`; }
 
-const _draw=cgDraw;
+const _draw=cgDraw; window.addEventListener('resize',()=>{ window._ymbTopH=0; });
 window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box||box.hidden) return; const top=$('cgTop'); if(!top) return;
   if(isY()){ top.innerHTML=formSec();
     const re=()=>{ cgSave(); cgApply(); try{ fuelLim(); }catch(e){} update(); };
@@ -7940,10 +7941,17 @@ window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box
     const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ const M=CGM; if((+CFG.load||0)>0){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
     const nt=box.querySelector('.cgtab .cgnote'); if(nt) nt.textContent='燃料のアームは重量データー（補助タンクあり）から直線補間。飛行計画書の計算表は、離陸時は表の段階値（LOOKUP）、途中は回帰直線（TREND）を使うため、重心が小数点以下3桁目で少し違うことがあります。';
   } else { const sec=top.querySelector('.cgsec'); if(sec&&!sec.querySelector('.ymbac')){ const st=sec.querySelector('.cgst'); if(st) st.insertAdjacentHTML('afterend',acSel()); } }
+  // 機体を切り替えても下の見取り図が上下に動かないよう、①の高さはこれまでで一番高いところに揃える
+  top.style.minHeight=''; const hh=top.offsetHeight; if(hh>(window._ymbTopH||0)) window._ymbTopH=hh; top.style.minHeight=window._ymbTopH+'px';
   top.querySelectorAll('[data-ymbac]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ymbac; if(k===CGM.ac) return; CGM.ac=k; const A=cgA();
     CFG.mtow=A.mtow>6400?A.mtow:6400; const sel=$('w_mtow'); if(sel) sel.value=String(CFG.mtow); save();
     CGU.sel=null; cgSave(); cgApply(); try{ fuelLim(); }catch(e){} try{ drawEq(); }catch(e){} update(); });
 };
+// ボタンを押したとき、上の欄（性能など）の高さが変わっても、押したボタンが画面の同じ位置に残るようにする
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#cgBox [data-ymbac],#cgBox [data-ymo],#cgBox [data-ymb],#cgBox [data-cgo],#cgBox [data-cgb],#cgBox #cgHoist,[data-cgm]'); if(!b) return;
+  const at=['data-ymbac','data-ymo','data-ymb','data-cgo','data-cgb','data-cgm'].find(k=>b.hasAttribute(k)); const sel=at?`[${at}="${b.getAttribute(at)}"]`+(b.dataset.v!=null?`[data-v="${b.dataset.v}"]`:''):'#'+b.id; const y0=b.getBoundingClientRect().top;
+  const fix=()=>{ const n=document.querySelector(sel); if(!n) return; const d=n.getBoundingClientRect().top-y0; if(Math.abs(d)>0.5) scrollBy(0,d); };
+  requestAnimationFrame(()=>{ fix(); setTimeout(fix,150); }); },true);
 // 重量の入れ方の見出し
 document.querySelectorAll('[data-cgm="1"]').forEach(b=>{ if(/JA139M/.test(b.textContent)) b.textContent='重量・重心（機体別の計算表）'; });
 
