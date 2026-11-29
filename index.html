@@ -7985,4 +7985,12 @@ if(typeof update==='function'){ const _up=update; window.update=update=function(
 if(CGM.on){ try{ cgApply(); }catch(e){} try{ fuelLim(); }catch(e){} update(); }
 })();
 </script>
-<style id="cgOverCss">.cghull.over{stroke:#d4361e;stroke-width:5}.cghull.over.blink{animation:cgblink .7s steps(2,start) infinite}@keyframes cgblink{50%{stroke:var(--ink);stroke-width:2.2}}</style>
+<style id="cgOverCss">.cghull.over{stroke:#d4361e;stroke-width:5}.cghull.over.blink{animation:cgblink .7s steps(2,start) infinite}@keyframes cgblink{50%{stroke:var(--ink);stroke-width:2.2}}</style><style id="tabOnCss">.mtabs .ib.tabon:not([aria-selected=true]){background:#1c6fb8!important;border-color:#1c6fb8!important;color:#fff!important}.mtabs .ib.tabon:not([aria-selected=true]) svg{color:#fff}</style><script id="tabOnJs">
+// 地図の設定ボタン：中で何か使っているときは、閉じていても青く（航空図と同じ）
+(function(){ const R={gov:()=>!!document.querySelector('.govbox input[type=checkbox]:checked'),
+  radio:()=>{ const e=document.getElementById('rdShow'); return !!(e&&e.checked); },
+  site:()=>{ const e=document.getElementById('mOvOn'); return !!(e&&e.checked); }};
+ function run(){ Object.entries(R).forEach(([k,f])=>{ const t=document.querySelector('.mtabs [data-mt="'+k+'"]'); if(!t) return; let v=false; try{ v=f(); }catch(e){} t.classList.toggle('tabon',v); }); }
+ document.addEventListener('change',()=>setTimeout(run,0),true); document.addEventListener('click',()=>setTimeout(run,50),true);
+ setInterval(run,2000); setTimeout(run,800); window.tabOnRun=run; })();
+</script>
