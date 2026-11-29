@@ -7833,9 +7833,10 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
 
 
 
+
 <style id="ymbCss">
 .cgseat.ynos>rect:nth-of-type(2){fill:transparent;stroke-dasharray:5 4;opacity:.55}.cgseat.ynos text{opacity:.5}
-.ymbform .xzseg{flex-wrap:wrap}.ymbform .xzseg button{white-space:nowrap;min-width:0;padding-left:14px;padding-right:14px}.ymbform .cglb{flex:0 0 auto;white-space:nowrap}#cgTop .ymbhead{min-height:2lh}.ymbform>.cgnote{min-height:2lh}#cgTop,#cgBox,section[aria-label="全備重量の内訳"]{overflow-anchor:none}
+.ymbform .xzseg{flex-wrap:wrap}.ymbform .xzseg button{white-space:nowrap;min-width:0;padding-left:14px;padding-right:14px}.ymbform .cglb{flex:0 0 auto;white-space:nowrap}#cgTop,#cgBox,section[aria-label="全備重量の内訳"]{overflow-anchor:none}
 .ymbheavy{border:2px solid #e8a33a;background:color-mix(in srgb,#e8a33a 12%,var(--panel));border-radius:10px;padding:8px 12px;font-size:13.5px}
 .ymbheavy.hi{border-color:#d4361e;background:color-mix(in srgb,#d4361e 10%,var(--panel))}
 .ymbheavy ul{margin:4px 0 0;padding-left:1.2em}.ymbheavy li{margin:2px 0}
@@ -7932,7 +7933,7 @@ function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0,
   ${s.ibf?'<div class="cgnote">IBF：双発の離陸出力・連続最大の限界重量から、やまびこ１号の計算表にある IBF 有無の性能差（OGE・NR100%）を差し引きます。片発（OEI）の図には反映しません。</div>':''}
   ${heavyNote(C)}</div>`; }
 
-const _draw=cgDraw; window.addEventListener('resize',()=>{ window._ymbTopH=0; });
+const _draw=cgDraw;
 window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box||box.hidden) return; const top=$('cgTop'); if(!top) return;
   if(isY()){ top.innerHTML=formSec();
     const re=()=>{ cgSave(); cgApply(); try{ fuelLim(); }catch(e){} update(); };
@@ -7941,8 +7942,7 @@ window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box
     const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ const M=CGM; if((+CFG.load||0)>0){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
     const nt=box.querySelector('.cgtab .cgnote'); if(nt) nt.textContent='燃料のアームは重量データー（補助タンクあり）から直線補間。飛行計画書の計算表は、離陸時は表の段階値（LOOKUP）、途中は回帰直線（TREND）を使うため、重心が小数点以下3桁目で少し違うことがあります。';
   } else { const sec=top.querySelector('.cgsec'); if(sec&&!sec.querySelector('.ymbac')){ const st=sec.querySelector('.cgst'); if(st) st.insertAdjacentHTML('afterend',acSel()); } }
-  // 機体を切り替えても下の見取り図が上下に動かないよう、①の高さはこれまでで一番高いところに揃える
-  top.style.minHeight=''; const hh=top.offsetHeight; if(hh>(window._ymbTopH||0)) window._ymbTopH=hh; top.style.minHeight=window._ymbTopH+'px';
+  top.style.minHeight='';
   top.querySelectorAll('[data-ymbac]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ymbac; if(k===CGM.ac) return; CGM.ac=k; const A=cgA();
     CFG.mtow=A.mtow>6400?A.mtow:6400; const sel=$('w_mtow'); if(sel) sel.value=String(CFG.mtow); save();
     CGU.sel=null; cgSave(); cgApply(); try{ fuelLim(); }catch(e){} try{ drawEq(); }catch(e){} update(); });
