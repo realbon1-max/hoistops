@@ -7684,7 +7684,7 @@ function cgItems(){ const A=cgA(), M=CGM, ultra=M.tv!=='no', it={};
   it.ff={k:'ff',lb:'燃料消費',sub:'巡航など',unit:'kg/h',min:0,max:800,step:10,perRev:200,get:()=>+M.ff||0,set:v=>{ M.ff=v; },pre:[[350,'350'],[400,'400'],[450,'450'],[500,'500'],[520,'520']]};
   it.ft={k:'ft',lb:'飛行時間',sub:'離陸から着陸',unit:'時間',min:0,max:5,step:0.1,perRev:2,get:()=>+M.ft||0,set:v=>{ M.ft=v; },pre:[[0.5,'0.5'],[1,'1'],[1.5,'1.5'],[2,'2'],[2.5,'2.5'],[3,'3']]};
   it.st={k:'st',lb:'始動時の消費',sub:'始動〜離陸',unit:'kg',min:0,max:300,step:10,perRev:100,get:()=>+M.st||0,set:v=>{ M.st=v; },pre:[[50,'50'],[100,'100'],[150,'150']]};
-  const hoistOn=(+CFG.load||0)>0; if(hoistOn) it.hw={k:'hw',lb:'ホイスト吊り上げ',sub:'隊員＋要救助者',unit:'kg',min:0,max:300,step:5,perRev:100,get:()=>+CFG.load||0,set:v=>{ CFG.load=Math.max(0,v); if(v>0) M.hw=v; const w=$('w_load'); if(w) w.value=CFG.load; save(); },pre:[[80,'1名'],[160,'2名'],[200,'200'],[250,'250']]};
+  const hoistOn=((+CFG.load||0)>0||!!CGM.hoistOn); if(hoistOn) it.hw={k:'hw',lb:'ホイスト吊り上げ',sub:'隊員＋要救助者',unit:'kg',min:0,max:300,step:5,perRev:100,get:()=>+CFG.load||0,set:v=>{ CFG.load=Math.max(0,v); M.hoistOn=true; if(v>0) M.hw=v; const w=$('w_load'); if(w) w.value=CFG.load; save(); },pre:[[80,'1名'],[160,'2名'],[200,'200'],[250,'250']]};
   return it; }
 const CG_ORDER=['PI','CO','A','B','C','D','E','F','G','H','I','L','M','N','bag','hw','fuel'];
 function cgMap(C,portrait){ const A=cgA(), M=CGM, ultra=M.tv!=='no', mx10=M.tv==='u2', fm=n=>Math.round(n).toLocaleString(), f=n=>n.toFixed(1);
@@ -7731,7 +7731,7 @@ function cgMap(C,portrait){ const A=cgA(), M=CGM, ultra=M.tv!=='no', mx10=M.tv==
   A.rows.flat().forEach(k=>{ if(ultra&&A.rack.includes(k)) return; const s=A.seats[k]; h+=seat(k,s[0]*1000,s[1]*1000,false); });
   if(!portrait){ const ly={737:56,254:176,'-254':644,'-737':764}; [[737,'I'],[254,'L'],[-254,'M'],[-737,'N']].forEach(([b,k])=>{ const s=A.seats[k], c=P(s[0]*1000,b), t=[VW-46,ly[b]]; h+=`<path d="M${f(c[0]+S/2)} ${f(c[1])} L${f(t[0]-10)} ${f(t[1]+(b>0?12:-18))}" stroke="var(--ink)" stroke-width="1" opacity=".55" fill="none"/><text x="${f(t[0])}" y="${f(t[1])}" font-size="16" fill="var(--ink)" text-anchor="middle">BL</text><text x="${f(t[0])}" y="${f(t[1]+18)}" font-size="16" fill="var(--ink)" text-anchor="middle">${b.toFixed(1)}</text>`; }); }
   // ホイスト（右ドア）
-  if((+CFG.load||0)>0){ const a=P(4250,1000), b=portrait?P(4150,780):P(4250,1330), sel=CGU.sel==='hw', r=portrait?28:30; h+=`<g class="cgtap" data-cgi="hw" role="button" tabindex="0" aria-label="ホイスト吊り上げ ${fm(+CFG.load)} kg">${L(a,b,'stroke="var(--c-load)" stroke-width="7" stroke-linecap="round"')}<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${r+6}" fill="transparent"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${r}" fill="var(--c-load)" stroke="${sel?'#1c6fb8':'var(--panel)'}" stroke-width="${sel?5:2.5}"/><text x="${f(b[0])}" y="${f(b[1]-5)}" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ホイスト</text><text x="${f(b[0])}" y="${f(b[1]+15)}" font-size="19" text-anchor="middle" fill="#fff" font-weight="800">${fm(+CFG.load)}</text></g>`; }
+  if(((+CFG.load||0)>0||!!CGM.hoistOn)){ const a=P(4250,1000), b=portrait?P(4150,780):P(4250,1330), sel=CGU.sel==='hw', r=portrait?28:30; h+=`<g class="cgtap" data-cgi="hw" role="button" tabindex="0" aria-label="ホイスト吊り上げ ${fm(+CFG.load)} kg">${L(a,b,'stroke="var(--c-load)" stroke-width="7" stroke-linecap="round"')}<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${r+6}" fill="transparent"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${r}" fill="var(--c-load)" stroke="${sel?'#1c6fb8':'var(--panel)'}" stroke-width="${sel?5:2.5}"/><text x="${f(b[0])}" y="${f(b[1]-5)}" font-size="12" text-anchor="middle" fill="#fff" font-weight="700">ホイスト</text><text x="${f(b[0])}" y="${f(b[1]+15)}" font-size="19" text-anchor="middle" fill="#fff" font-weight="800">${fm(+CFG.load)}</text></g>`; }
   // 重心：この重量での許容範囲（破線）と全備・着陸時の重心
   const p0=C.P[0], pl=C.P.filter(p=>!p.ng).slice(-1)[0];
   if(p0&&!p0.ng){ const lr=cgRange(A.env.lon,p0.w), br=cgRange(cgLatPoly(C.hoist),p0.w);
@@ -7780,7 +7780,7 @@ function cgDraw(){ const box=$('cgBox'), sec=box&&box.closest('section'); if(!bo
   if(CGU.sel&&!its[CGU.sel]) CGU.sel=null;
   const seg=(k,opts)=>`<span class="xzseg" role="group">${opts.map(([v,t,dis])=>`<button type="button" data-cgo="${k}" data-v="${v}" aria-pressed="${String(M[k])===v}" ${dis?'disabled':''}>${t}</button>`).join('')}</span>`;
   const tog=(k,t,dis)=>`<button type="button" class="cgt" data-cgb="${k}" aria-pressed="${!!M[k]}" ${dis?'disabled':''}>${t}</button>`;
-  const hoistOn=(+CFG.load||0)>0;
+  const hoistOn=((+CFG.load||0)>0||!!CGM.hoistOn);
   $('cgTop').innerHTML=`<div class="cghead"><b>${A.nm}</b> の重量重心計算表（${A.src}）のデータで計算します。最大全備重量 ${fm(A.mtow)} kg。</div>
     <div class="cgsec"><div class="cgst">① 機体の形態</div>
     <div class="cgrow"><span class="cglb">ヘリテレ</span>${seg('tv',Object.entries(A.tv).map(([k,v])=>[k,v.nm+(v.sub?`<small>${v.sub}</small>`:'')]))}</div>
@@ -7807,7 +7807,7 @@ function cgDraw(){ const box=$('cgBox'), sec=box&&box.closest('section'); if(!bo
   box.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>{ M[b.dataset.cgo]=b.dataset.v; if(M.tv!=='no'){ if(M.seat==='12') M.seat='9'; A.rack.forEach(k=>{ delete M.p[k]; }); } re(); });
   box.querySelectorAll('[data-cgb]').forEach(b=>b.onclick=()=>{ M[b.dataset.cgb]=!M[b.dataset.cgb]; re(); });
   box.querySelectorAll('[data-cgsel]').forEach(b=>b.onclick=()=>{ cgSelect(b.dataset.cgsel); cgDraw(); });
-  const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ if((+CFG.load||0)>0){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
+  const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ if(((+CFG.load||0)>0||!!CGM.hoistOn)){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
   const cl=$('cgClr'); if(cl) cl.onclick=()=>{ if(!confirm('乗員・搭乗者の体重と荷物を全部消しますか？')) return; M.p={}; M.bag=0; re(); }; }
 let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setTimeout(()=>{ if(CGM.on) cgPaint(); },150); });
 
@@ -7829,6 +7829,7 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
   try{ ifrPanel(); hpDraw(); }catch(e){} setTimeout(()=>{ try{ aipTabMark(); }catch(e){} },600); })();
 </script>
 <style id="aipMergeCss">.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]){background:#1c6fb8!important;border-color:#1c6fb8!important;color:#fff!important}.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]) svg{color:#fff}</style>
+
 
 
 
@@ -7918,7 +7919,7 @@ function heavyNote(C){ const A=cgA(); if(!(A.mtow>6400)) return ''; const wmax=M
   <ul>${hi?'<li>ホイスト禁止。オートパイロットの HOV・TDH・MOT・WTR・TU は使用禁止</li><li>最大運用高度 6,000 ft（Hp または Hd）・離着陸 4,500 ft（TB）／2,500 ft（クリアエリア）・クリアエリアのみ</li><li>Vne 147 kt・横風 IGE 35 kt／TA 15 kt・OGE は性能表なし</li><li>タクシー 通常 20 kt・非常 60 kt・草地禁止</li>'
   :'<li>ホイストは制限なし（6,800 kg まで）</li><li>最大運用高度 8,000 ftHp または 11,000 ftHd・離着陸 8,000 ft</li><li>タクシー 通常 20 kt・非常 60 kt</li>'}
   <li>運航責任者の承認・確認整備士への報告・記録が要ります（整備上のペナルティあり）</li><li>双発の OGE ホバリング（離陸出力・連続最大）は、6,400 kg を超える分を計算表の「6,800kg OGE HOVデータ」（NR102%：第9-119・9-120図、NR100%：S50 第4-15・4-16図）で出します。表の×（Hp・Hd 8,000 ft 超など）は運用範囲外。片発（OEI）の図は 6,400 kg までです</li></ul></div>`; }
-function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0, fm=n=>Math.round(n).toLocaleString();
+function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=((+CFG.load||0)>0||!!CGM.hoistOn), fm=n=>Math.round(n).toLocaleString();
   const seg=(k,obj)=>`<span class="xzseg" role="group">${Object.entries(obj).map(([v,o])=>`<button type="button" data-ymo="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${o.nm}</button>`).join('')}</span>`;
   const tog=A.sw.map(([k,nm])=>`<button type="button" class="cgt" data-ymb="${k}" aria-pressed="${!!s[k]}">${nm}</button>`).join('');
   const bow=C.R.filter(r=>r[4]==='ac').reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]);
@@ -7939,7 +7940,7 @@ window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box
     const re=()=>{ cgSave(); cgApply(); try{ fuelLim(); }catch(e){} update(); };
     top.querySelectorAll('[data-ymo]').forEach(b=>b.onclick=()=>{ ys()[b.dataset.ymo]=b.dataset.v; re(); });
     top.querySelectorAll('[data-ymb]').forEach(b=>b.onclick=()=>{ const s=ys(); s[b.dataset.ymb]=!s[b.dataset.ymb]; re(); });
-    const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ const M=CGM; if((+CFG.load||0)>0){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
+    const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ const M=CGM; if(((+CFG.load||0)>0||!!CGM.hoistOn)){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
     const nt=box.querySelector('.cgtab .cgnote'); if(nt) nt.textContent='燃料のアームは重量データー（補助タンクあり）から直線補間。飛行計画書の計算表は、離陸時は表の段階値（LOOKUP）、途中は回帰直線（TREND）を使うため、重心が小数点以下3桁目で少し違うことがあります。';
   } else { const sec=top.querySelector('.cgsec'); if(sec&&!sec.querySelector('.ymbac')){ const st=sec.querySelector('.cgst'); if(st) st.insertAdjacentHTML('afterend',acSel()); } }
   top.style.minHeight='';
