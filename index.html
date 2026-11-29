@@ -1319,7 +1319,7 @@ a{color:#7cc4ff}
     <div class="grph" id="g_fuel">⑥ 重量・燃料</div>
     <section class="box" aria-label="全備重量の内訳">
       <h2>重量・燃料</h2>
-      <div class="cgmode"><span>重量の入れ方</span><span class="xzseg" role="group" aria-label="重量の入れ方"><button type="button" data-cgm="0" aria-pressed="true">簡易（重量だけ）</button><button type="button" data-cgm="1" aria-pressed="false">重量・重心（JA139M 計算表）</button></span></div>
+      <div class="cgmode"><span>重量の入れ方</span><span class="xzseg" role="group" aria-label="重量の入れ方"><button type="button" data-cgm="0" aria-pressed="true">簡易（重量だけ）</button><button type="button" data-cgm="1" aria-pressed="false">重量・重心（機体別の計算表）</button></span></div>
       <div id="cgBox" hidden></div>
       <div class="wtop">
         <div class="cabwrap"><svg id="cabin" viewBox="0 0 900 318" role="img" aria-label="機内の配置と重量（上から見た図・機首が左）"></svg><div class="cabnote">上から見た図（機首が左）。座席は飛行規程 第6-1図の位置（STA・BL）で、80 kg＝1名として人数を表示。図の人や燃料を押すと、その重量の入力欄へ移ります。</div></div>
@@ -2165,7 +2165,7 @@ function update(){ try{ fuelFill(); hhFill(); }catch(e){} try{ mkHeli(); }catch(
     if(!r.err&&tp.cap&&H>tp.cap){r={err:'14,000 ftを超える高度はこの図の範囲外'}}
     if(!r.err&&tp.wind){const s=shiftAt(Math.min(40,wind)); r.base=r.W; r.W=Math.min(6400,r.raw+s); r.capped=r.raw+s>=6400; flags.push(`向かい風成分 ${wind.toFixed(0)} kt`); if(wind>40)flags.push('向かい風は40 ktまでで計算');}
     if(!r.err&&tp.hd){const hw_=hdW(D[tp.hd],H); if(hw_!==null&&r.raw<hw_) flags.push('原図の点線域（離着陸エンベロープ外の計算値）');}
-    if(!r.err&&r.ext) flags.push('曲線を左へ延長した値');
+    if(!r.err&&r.ext) flags.push('曲線を左へ延長した値'); if(!r.err&&r.ibf!=null) flags.push(r.ibf<0?'IBF装備：'+(-r.ibf)+' kg 減（やまびこ１号の計算表の性能差・OGE NR100%）':'IBF装備：この高度・気温では計算表の性能差なし'); if(!r.err&&r.ibfNA) flags.push('IBF装備：計算表に性能差のない範囲（IBFの影響を含まない値）');
     if(!r.err&&r.capped) flags.push('性能図の上限6,400 kgで頭打ち（6,400 kg超の図が必要）');
     if(T>isa+35) flags.push('MAX OAT限界を超える外気温度');
     state.res[tp.key]=r;
@@ -7657,11 +7657,11 @@ function cgMode(on){ if(on===!!CGM.on) return; if(on){ CGM.simple={empty:CFG.emp
   else { const s=CGM.simple; CGM.on=false; if(s){ CFG.empty=s.empty; CFG.crew=s.crew; CFG.pax=s.pax; CFG.load=s.load; CFG.aux=s.aux; (s.eq||[]).forEach((o,i)=>{ if(CFG.eq[i]) CFG.eq[i].on=o; }); } save(); ['empty','crew','pax','load'].forEach(k=>{ const el=$('w_'+k); if(el) el.value=CFG[k]; }); }
   cgSave(); try{ fuelLim(); }catch(e){} try{ drawEq(); }catch(e){} update(); }
 function cgChart(C,kind){ const A=cgA(), lon=kind==='lon', W0=440, H0=300, L=48, R=12, T=14, B=36, pw=W0-L-R, ph=H0-T-B;
-  const xr=lon?[4.9,5.7]:[-0.12,0.22], yr=[4200,6500], X=v=>L+(v-xr[0])/(xr[1]-xr[0])*pw, Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*ph, f=n=>n.toFixed(1);
+  const xr=lon?[4.9,5.7]:[-0.12,0.22], yr=[4200,(cgA().mtow>6400?7100:6500)], X=v=>L+(v-xr[0])/(xr[1]-xr[0])*pw, Y=v=>T+(yr[1]-v)/(yr[1]-yr[0])*ph, f=n=>n.toFixed(1);
   let h=`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="var(--paper)" stroke="var(--rule)"/>`;
   const xs=lon?[4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7]:[-0.1,-0.05,0,0.05,0.1,0.15,0.2];
   xs.forEach(v=>{ h+=`<line x1="${f(X(v))}" y1="${T}" x2="${f(X(v))}" y2="${T+ph}" stroke="var(--rule)" stroke-width=".6"/><text x="${f(X(v))}" y="${T+ph+14}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${lon?v.toFixed(1):v.toFixed(2)}</text>`; });
-  for(let v=4400;v<=6400;v+=400) h+=`<line x1="${L}" y1="${f(Y(v))}" x2="${L+pw}" y2="${f(Y(v))}" stroke="var(--rule)" stroke-width=".6"/><text x="${L-5}" y="${f(Y(v)+4)}" font-size="10.5" text-anchor="end" fill="var(--muted)">${v}</text>`;
+  for(let v=4400;v<=(cgA().mtow>6400?7000:6400);v+=(cgA().mtow>6400?200:400)) h+=`<line x1="${L}" y1="${f(Y(v))}" x2="${L+pw}" y2="${f(Y(v))}" stroke="var(--rule)" stroke-width=".6"/><text x="${L-5}" y="${f(Y(v)+4)}" font-size="10.5" text-anchor="end" fill="var(--muted)">${v}</text>`;
   const poly=(P,st)=>`<path d="${P.map((p,i)=>(i?'L':'M')+f(X(p[0]))+' '+f(Y(p[1]))).join(' ')}" ${st}/>`;
   if(lon) h+=poly(A.env.lon,'fill="rgba(46,160,90,.12)" stroke="#2e9a5a" stroke-width="2"');
   else { h+=poly(A.env.lat,'fill="rgba(46,160,90,.12)" stroke="#2e9a5a" stroke-width="2"'); h+=poly(A.env.latH,`fill="none" stroke="#e8590c" stroke-width="${C.hoist?2:1.3}" stroke-dasharray="6 4" opacity="${C.hoist?1:.6}"`); h+=`<text x="${f(X(0.165))}" y="${f(Y(5300))}" font-size="10.5" fill="#e8590c" text-anchor="middle">ホイスト時</text>`; }
@@ -7829,3 +7829,134 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
   try{ ifrPanel(); hpDraw(); }catch(e){} setTimeout(()=>{ try{ aipTabMark(); }catch(e){} },600); })();
 </script>
 <style id="aipMergeCss">.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]){background:#1c6fb8!important;border-color:#1c6fb8!important;color:#fff!important}.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]) svg{color:#fff}</style>
+<style id="ymbCss">
+.cgseat.ynos>rect:nth-of-type(2){fill:transparent;stroke-dasharray:5 4;opacity:.55}.cgseat.ynos text{opacity:.5}
+.ymbac .xzseg button{min-width:6.5em}
+.ymbheavy{border:2px solid #e8a33a;background:color-mix(in srgb,#e8a33a 12%,var(--panel));border-radius:10px;padding:8px 12px;font-size:13.5px}
+.ymbheavy.hi{border-color:#d4361e;background:color-mix(in srgb,#d4361e 10%,var(--panel))}
+.ymbheavy ul{margin:4px 0 0;padding-left:1.2em}.ymbheavy li{margin:2px 0}
+</style><script id="ymbJs">
+// ==== やまびこ１号・２号の重量重心（機体の切り替え）====
+// 元データ：やまびこ１号（JA01EE）・やまびこ２号（JA220E）の「飛行計画書兼安全観察チェックリスト」(.xlsm) の
+// W&Bシート・E.W 計算表・重量データー・ホバーシーリングデーター。座席・乗員のアームは JA139M と同じ（飛行規程 第6-1図）。
+(function(){
+if(typeof CGA==='undefined') return;
+const J=CGA.JA139M, mm=(nm,w,x,y)=>[nm,w,w*x/1000,w*y/1000];
+const ENV64=J.env;
+const ENV70={lon:[[5.0,4660],[5.0,5170],[5.266,7000],[5.469,7000],[5.595,4850],[5.536,4400],[5.071,4400],[5.0,4660]],
+  lat:[[-0.088,4400],[0.12,4400],[0.09,6400],[0.084,6800],[0.081,7000],[-0.064,7000],[-0.066,6800],[-0.07,6400],[-0.088,4400]],
+  latH:[[0.12,4400],[0.185,4900],[0.145,6400],[0.134,6800],[0.084,6800]],
+  latHP:[[-0.088,4400],[0.12,4400],[0.185,4900],[0.145,6400],[0.134,6800],[-0.066,6800],[-0.07,6400],[-0.088,4400]]};
+const base={kind:'ymb',tv:{},fix:[],crew:J.crew,seats:J.seats,rows:J.rows,rack:[],bag:J.bag,opt:J.opt,hoist:J.hoist,fuelMax:1670,start:100,fuel:J.fuel};
+// やまびこ２号（JA220E）最大全備重量 6,400 kg
+CGA.YMB2=Object.assign({},base,{nm:'やまびこ２号（JA220E）',short:'やまびこ２号',src:'やまびこ２号 飛行計画書（E.W 計算表 2023.2.3）',mtow:6400,env:ENV64,
+  forms:{std:{nm:'標準形態',sub:'椅子 1列目右前1・2列目3',w:4450.22,mx:23663.031,my:121.63024,seats:['A','E','F','G']},
+         res:{nm:'救助形態',sub:'椅子 右前1のみ',w:4440.72,mx:23639.3995,my:110.94374,seats:['A']}},
+  tvs:{none:{nm:'なし'},vis:{nm:'可視カメラのみ'},full:{nm:'可視・赤外'}},
+  items:[[['vis','full'],mm('可視カメラ',50.84,1929,1342)],[['full'],mm('赤外カメラ',30.39,2009,-1224)],[['vis','full'],mm('アンテナ',13.34,7336,-102)],
+    [['vis','full'],mm('キャビンラック LH',42.53,3460,229)],[['vis','full'],mm('キャビンラック RH',45.64,3460,686)],[['vis','full'],mm('1列目 右側椅子 取外し',-14.5,3415,-737)]],
+  seatOff:{vis:['A'],full:['A']},
+  sw:[['spF','スピーカー FWD',[mm('スピーカー FWD',31.75,7457,179),mm('ブランクパネル FWD 取外し',-1.1,7496,814)]],
+      ['spA','スピーカー AFT',[mm('スピーカー AFT',32.8,7874,59),mm('ブランクパネル AFT 取外し',-1.07,7867,693)]]]});
+// やまびこ１号（JA01EE）全備重量限界の拡張 7,000 kg（6,800 kg を超えるとホイスト禁止）
+CGA.YMB1=Object.assign({},base,{nm:'やまびこ１号（JA01EE）',short:'やまびこ１号',src:'やまびこ１号 飛行計画書（E.W 計算表 R8.3 測定）',mtow:7000,hoistMax:6800,env:ENV70,
+  forms:{std:{nm:'標準形態',sub:'椅子 1列目右前1・2列目3',w:4506.69,mx:23958.05387,my:119.4215,seats:['A','E','F','G']},
+         res:{nm:'救助形態',sub:'椅子 右前1のみ',w:4521.69,mx:23994.16487,my:92.1525,seats:['A']}},
+  tvs:{none:{nm:'なし',sub:'カーゴラックベースは含む'},vis:{nm:'可視のみ'},ir:{nm:'赤外のみ'},full:{nm:'可視・赤外'},cargo:{nm:'カーゴラックのみ'},cab:{nm:'カーゴ・キャビンラック',sub:'限変仕様'}},
+  items:[[['vis','full'],mm('可視カメラ',39.5,1844,1402)],[['ir','full'],mm('赤外カメラ',37.1,1966,-1256)],[['vis','ir','full'],mm('アンテナ昇降装置',18.3,7538,-142)],
+    [['vis','ir','full','cab'],mm('キャビンラック組立',36.8,3444,486)],[['vis','ir','full','cargo','cab'],mm('カーゴラック組立',31.1,7438,122)],
+    [['none','vis','ir','full','cargo','cab'],mm('ベース組立',4.7,7459,96)],[['vis','ir','full'],mm('カバー組立',-0.22,3538,-981)],
+    [['vis','ir','full','cargo','cab'],mm('カバーアッシー1',-0.19,6715,-280)],[['vis','ir','full','cargo','cab'],mm('カバーアッシー2',-0.13,7101,-588)],
+    [['vis','ir','full','cab'],mm('配線カバー',0.7,3265,-388)],[['vis','ir','full','cab'],mm('1列目 右側椅子 取外し',-11,3415,737)]],
+  seatOff:{vis:['A'],ir:['A'],full:['A'],cab:['A']},
+  sw:[['ibf','IBF（カウリング＆スクリーン）',[mm('IBF',33.85,6584,0),mm('IBF 取外し部品1',-1.32,5297,0),mm('IBF 取外し部品2',-0.75,2732,0)]],
+      ['spF','スピーカー FWD',[mm('スピーカー FWD',30.2,7437,112),mm('ブランクパネル 前 取外し',-1.4,7479,826)]],
+      ['spA','スピーカー AFT',[mm('スピーカー AFT',31.1,7867,-28),mm('ブランクパネル 後 取外し',-1.4,7911,678)]],
+      ['fr','ファストロープキット',[mm('ファストロープキット',26.16,5105,0),mm('ファストロープキット（2）',6.69,4582,0)]]]});
+const AC_LIST=[['JA139M','JA139M'],['YMB1','やまびこ１号'],['YMB2','やまびこ２号']];
+const Y0={f:'res',tv:'none',spF:false,spA:false,ibf:false,fr:false};
+const ys=()=>{ const k=CGM.ac; CGM.ymb=CGM.ymb||{}; CGM.ymb[k]=Object.assign({},Y0,CGM.ymb[k]||{}); return CGM.ymb[k]; };
+const isY=()=>cgA().kind==='ymb';
+window.ymbIbf=()=>!!(CGM.on&&CGM.ac==='YMB1'&&ys().ibf);
+function ySeats(){ const A=cgA(), s=ys(), f=A.forms[s.f]||A.forms.res, off=(A.seatOff&&A.seatOff[s.tv])||[]; return f.seats.filter(k=>!off.includes(k)); }
+
+// 計算表の行
+const _rows=cgRows;
+window.cgRows=cgRows=function(){ if(!isY()) return _rows(); const A=cgA(), M=CGM, s=ys(), R=[]; const f=A.forms[s.f]||A.forms.res;
+  R.push(['空虚重量（'+f.nm+'）',f.w,f.mx,f.my,'ac']);
+  A.items.forEach(([on,it])=>{ if(on.includes(s.tv)) R.push(it.concat('ac')); });
+  A.sw.forEach(([k,nm,its])=>{ if(s[k]) its.forEach(it=>R.push(it.concat('ac'))); });
+  ['PI','CO'].forEach(k=>{ const c=A.crew[k], w=+M.p[k]||0; R.push([c[0],w,w*c[1],w*c[2],'crew']); });
+  A.rows.forEach((row,i)=>{ let w=0,mx=0,my=0; row.forEach(k=>{ const v=+M.p[k]||0, st=A.seats[k]; w+=v; mx+=v*st[0]; my+=v*st[1]; }); R.push(['客室第'+(i+1)+'列',w,mx,my,'pax']); });
+  const bw=Math.max(0,+M.bag||0); R.push(['荷物室',bw,bw*A.bag[0],0,'pax']);
+  const hw=Math.max(0,+CFG.load||0); if(hw>0) R.push(['ホイスト吊り上げ（吊荷）',hw,hw*A.hoist[0],hw*A.hoist[1],'load']);
+  return R; };
+// ホイスト時の左右の範囲（7,000 kg 図は専用の多角形）
+const _lat=cgLatOK;
+window.cgLatOK=cgLatOK=function(x,w,hoist){ const E=cgA().env; if(!E.latHP) return _lat(x,w,hoist); return cgPip([x,w],hoist?E.latHP:E.lat); };
+const _latP=cgLatPoly;
+window.cgLatPoly=cgLatPoly=function(hoist){ const E=cgA().env; if(!E.latHP) return _latP(hoist); return hoist?E.latHP:E.lat; };
+// 6,800 kg を超えるとホイスト禁止
+const _calc=cgCalc;
+window.cgCalc=cgCalc=function(){ const C=_calc(), A=cgA(); if(A.hoistMax&&C.hoist) C.P.forEach(p=>{ if(!p.ng&&p.w>A.hoistMax+0.01){ p.wOK=false; p.ok=false; p.hoistOver=true; } }); return C; };
+// 見取り図：やまびこはカメラ・ラックの絵を描かず、座席のない位置を薄くする
+const _map=cgMap;
+window.cgMap=cgMap=function(C,portrait){ if(!isY()) return _map(C,portrait); const t=CGM.tv; CGM.tv='no'; try{ return _map(C,portrait); } finally{ CGM.tv=t; } };
+const _paint=cgPaint;
+window.cgPaint=cgPaint=function(){ _paint(); if(!isY()) return; const host=$('cgMapHost'); if(!host) return; const on=ySeats();
+  host.querySelectorAll('.cgseat').forEach(g=>{ const k=g.dataset.cgi; if(k==='PI'||k==='CO') return; g.classList.toggle('ynos',!on.includes(k)); }); };
+
+function acSel(){ return `<div class="cgrow ymbac"><span class="cglb">機体</span><span class="xzseg" role="group" aria-label="機体">${AC_LIST.map(([k,t])=>`<button type="button" data-ymbac="${k}" aria-pressed="${CGM.ac===k}">${t}</button>`).join('')}</span></div>`; }
+function heavyNote(C){ const A=cgA(); if(!(A.mtow>6400)) return ''; const wmax=Math.max(...C.P.filter(p=>!p.ng).map(p=>p.w)); if(!(wmax>6400)) return '';
+  const hi=wmax>6800;
+  return `<div class="ymbheavy ${hi?'hi':''}"><b>${hi?'6,800 kg 超（〜7,000 kg）':'6,400 kg 超（〜6,800 kg）'}の運用です</b>
+  <ul>${hi?'<li>ホイスト禁止。オートパイロットの HOV・TDH・MOT・WTR・TU は使用禁止</li><li>最大運用高度 6,000 ft（Hp または Hd）・離着陸 4,500 ft（TB）／2,500 ft（クリアエリア）・クリアエリアのみ</li><li>Vne 147 kt・横風 IGE 35 kt／TA 15 kt・OGE は性能表なし</li><li>タクシー 通常 20 kt・非常 60 kt・草地禁止</li>'
+  :'<li>ホイストは制限なし（6,800 kg まで）</li><li>最大運用高度 8,000 ftHp または 11,000 ftHd・離着陸 8,000 ft</li><li>タクシー 通常 20 kt・非常 60 kt</li>'}
+  <li>運航責任者の承認・確認整備士への報告・記録が要ります（整備上のペナルティあり）</li><li>このアプリの性能図は 6,400 kg までです。6,400 kg を超える重量のホバリング性能は飛行計画書の「6800kg OGE」表で確かめてください</li></ul></div>`; }
+function formSec(){ const A=cgA(), s=ys(), C=cgCalc(), hoistOn=(+CFG.load||0)>0, fm=n=>Math.round(n).toLocaleString();
+  const seg=(k,obj)=>`<span class="xzseg" role="group">${Object.entries(obj).map(([v,o])=>`<button type="button" data-ymo="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${o.nm}${o.sub?`<small>${o.sub}</small>`:''}</button>`).join('')}</span>`;
+  const tog=A.sw.map(([k,nm])=>`<button type="button" class="cgt" data-ymb="${k}" aria-pressed="${!!s[k]}">${nm}</button>`).join('');
+  const bow=C.R.filter(r=>r[4]==='ac').reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]);
+  return `<div class="cghead"><b>${A.nm}</b> の飛行計画書（${A.src}）のデータで計算します。最大全備重量 ${fm(A.mtow)} kg${A.hoistMax?`（ホイストは ${fm(A.hoistMax)} kg まで）`:''}。</div>
+  <div class="cgsec"><div class="cgst">① 機体の形態</div>
+  ${acSel()}
+  <div class="cgrow"><span class="cglb">形態</span>${seg('f',A.forms)}</div>
+  <div class="cgrow"><span class="cglb">ヘリテレ</span>${seg('tv',A.tvs)}</div>
+  <div class="cgrow"><span class="cglb">装備</span>${tog}<button type="button" class="cgt" id="cgHoist" aria-pressed="${hoistOn}">ホイスト運用</button></div>
+  <div class="cgsum">BOW（空虚重量＋装備）<b>${bow[0].toFixed(2)} kg</b>・アーム <b>${(bow[1]/bow[0]).toFixed(4)} m</b></div>
+  <div class="cgnote">見取り図の薄い席は、この形態では座席を付けていない位置です（物品を積むときは、その位置に重量を入れます）。${s.tv!=='none'&&(A.seatOff[s.tv]||[]).length?'ヘリテレ搭載時は 1列目右前の座席を外します。':''}</div>
+  ${s.ibf?'<div class="cgnote">IBF：双発の離陸出力・連続最大の限界重量から、やまびこ１号の計算表にある IBF 有無の性能差（OGE・NR100%）を差し引きます。片発（OEI）の図には反映しません。</div>':''}
+  ${heavyNote(C)}</div>`; }
+
+const _draw=cgDraw;
+window.cgDraw=cgDraw=function(){ _draw(); const box=$('cgBox'); if(!CGM.on||!box||box.hidden) return; const top=$('cgTop'); if(!top) return;
+  if(isY()){ top.innerHTML=formSec();
+    const re=()=>{ cgSave(); cgApply(); try{ fuelLim(); }catch(e){} update(); };
+    top.querySelectorAll('[data-ymo]').forEach(b=>b.onclick=()=>{ ys()[b.dataset.ymo]=b.dataset.v; re(); });
+    top.querySelectorAll('[data-ymb]').forEach(b=>b.onclick=()=>{ const s=ys(); s[b.dataset.ymb]=!s[b.dataset.ymb]; re(); });
+    const hb=$('cgHoist'); if(hb) hb.onclick=()=>{ const M=CGM; if((+CFG.load||0)>0){ M.hw=+CFG.load; CFG.load=0; M.hoistOn=false; if(CGU.sel==='hw') CGU.sel=null; } else { CFG.load=+M.hw||160; M.hoistOn=true; CGU.sel='hw'; } const w=$('w_load'); if(w) w.value=CFG.load; save(); re(); };
+    const nt=box.querySelector('.cgtab .cgnote'); if(nt) nt.textContent='燃料のアームは重量データー（補助タンクあり）から直線補間。飛行計画書の計算表は、離陸時は表の段階値（LOOKUP）、途中は回帰直線（TREND）を使うため、重心が小数点以下3桁目で少し違うことがあります。';
+  } else { const sec=top.querySelector('.cgsec'); if(sec&&!sec.querySelector('.ymbac')){ const st=sec.querySelector('.cgst'); if(st) st.insertAdjacentHTML('afterend',acSel()); } }
+  top.querySelectorAll('[data-ymbac]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ymbac; if(k===CGM.ac) return; CGM.ac=k; const A=cgA();
+    CFG.mtow=A.mtow>6400?A.mtow:6400; const sel=$('w_mtow'); if(sel) sel.value=String(CFG.mtow); save();
+    CGU.sel=null; cgSave(); cgApply(); try{ fuelLim(); }catch(e){} try{ drawEq(); }catch(e){} update(); });
+};
+// 重量の入れ方の見出し
+document.querySelectorAll('[data-cgm="1"]').forEach(b=>{ if(/JA139M/.test(b.textContent)) b.textContent='重量・重心（機体別の計算表）'; });
+
+// ---- IBF 装備時のホバリング性能（やまびこ１号の計算表：IBF有と無の OGE 性能差、NR100%）
+const IBF={hp:[10000,9500,9000,8500,8000,7500,7000,6500,6000,5500,5000,4500,4000,3500,3000,2500,2000,1500,1000,500,0],t:[-20,-15,-10,-5,0,5,10,15,20,25,30,35,40],
+ top:[[0,0,0,-55,-80,-185,-280,-280,-250,-275,-250,null,null],[0,0,0,-5,0,-130,-250,-290,-270,-295,-260,null,null],[0,0,0,0,0,-90,-160,-255,-290,-285,-260,null,null],[0,0,0,0,10,-30,-80,-195,-290,-300,-280,null,null],[0,0,0,0,0,0,0,-150,-240,-310,-280,null,null],[0,0,0,0,0,0,0,-85,-150,-280,-290,-220,null],[0,0,0,0,0,0,0,-20,-50,-205,-310,-300,null],[0,0,0,0,0,0,0,0,0,-160,-310,-310,null],[0,0,0,0,0,0,0,0,0,-90,-250,-320,null],[0,0,0,0,0,0,0,0,0,0,-170,-250,null],[0,0,0,0,0,0,0,0,0,0,-70,-210,-320],[0,0,0,0,0,0,0,0,0,0,0,-170,-330],[0,0,0,0,0,0,0,0,0,0,0,-50,-320],[0,0,0,0,0,0,0,0,0,0,0,0,-200],[0,0,0,0,0,0,0,0,0,0,0,0,-80],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0]],
+ mcp:[[0,-5,0,-25,-60,-180,-280,-280,-240,-265,-250,null,null],[0,5,0,-5,-20,-115,-230,-265,-260,-270,-260,null,null],[0,-5,0,-5,-10,-75,-150,-255,-270,-285,-260,null,null],[0,0,0,5,0,-35,-60,-215,-260,-300,-260,null,null],[10,0,0,5,0,0,0,-155,-270,-330,-290,null,null],[10,-5,0,5,0,0,0,-150,-290,-320,-290,-290,null],[0,-5,10,0,0,10,10,-105,-200,-310,-280,-280,null],[0,0,0,-5,0,15,0,-65,-130,-305,-310,-250,null],[-10,5,0,-5,0,0,0,-15,-40,-260,-310,-280,null],[0,0,0,5,0,5,0,5,0,-195,-320,-320,null],[0,0,0,5,0,0,0,10,0,-185,-320,-340,-320],[0,5,0,10,0,5,0,10,0,-145,-300,-375,-330],[0,-5,0,10,0,10,0,5,0,-120,-210,-350,-320],[0,0,0,15,0,0,0,0,0,-70,-130,-345,-350],[0,0,0,5,0,0,0,10,0,-25,-40,-295,-320],[0,0,0,0,0,10,0,15,0,0,-10,-260,-330],[0,0,0,0,0,-5,0,10,0,10,-10,-230,-350],[0,0,0,0,0,0,0,10,0,5,0,-220,-360],[0,0,0,0,0,0,0,-5,0,-10,0,-190,-370],[0,0,0,0,0,0,0,0,0,0,0,-165,-310],[0,0,0,0,0,0,0,0,0,0,0,-120,-220]]};
+function ibfDelta(kind,H,T){ const tb=IBF[kind]; if(H<0) H=0; if(H>10000||T<-20||T>40) return null;
+  let i=0; while(i<IBF.hp.length-2&&IBF.hp[i+1]>=H) i++; let j=0; while(j<IBF.t.length-2&&IBF.t[j+1]<=T) j++;
+  const h0=IBF.hp[i], h1=IBF.hp[i+1], t0=IBF.t[j], t1=IBF.t[j+1], fh=(h0-H)/(h0-h1), ft=(T-t0)/(t1-t0);
+  const v=[tb[i][j],tb[i][j+1],tb[i+1][j],tb[i+1][j+1]]; if(v.some(x=>x==null)) return null;
+  const c=v.map(x=>Math.min(0,x)); return Math.round((c[0]*(1-ft)+c[1]*ft)*(1-fh)+(c[2]*(1-ft)+c[3]*ft)*fh); }
+if(typeof hoverW==='function'&&typeof D!=='undefined'){ const _hw=hoverW;
+  window.hoverW=hoverW=function(P,H,T){ const r=_hw(P,H,T); if(!r||r.err||!window.ymbIbf()) return r;
+    const kind=(P===D.p917||P===D.p412)?'top':(P===D.p918||P===D.p413)?'mcp':null; if(!kind) return r;
+    const d=ibfDelta(kind,H,T); if(d==null){ r.ibfNA=true; return r; } if(d<0){ r.W+=d; if(r.raw!=null) r.raw+=d; } r.ibf=d; return r; }; }
+if(CGM.on){ try{ cgApply(); }catch(e){} try{ fuelLim(); }catch(e){} update(); }
+})();
+</script>
