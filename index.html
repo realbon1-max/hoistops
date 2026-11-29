@@ -7830,6 +7830,7 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
 </script>
 <style id="aipMergeCss">.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]){background:#1c6fb8!important;border-color:#1c6fb8!important;color:#fff!important}.mtabs [data-mt="ifr"].ifron:not([aria-selected=true]) svg{color:#fff}</style>
 
+
 <style id="ymbCss">
 .cgseat.ynos>rect:nth-of-type(2){fill:transparent;stroke-dasharray:5 4;opacity:.55}.cgseat.ynos text{opacity:.5}
 .ymbac .xzseg button{min-width:6.5em}
@@ -7874,7 +7875,7 @@ CGA.YMB1=Object.assign({},base,{nm:'やまびこ１号（JA01EE）',short:'や�
       ['spF','スピーカー FWD',[mm('スピーカー FWD',30.2,7437,112),mm('ブランクパネル 前 取外し',-1.4,7479,826)]],
       ['spA','スピーカー AFT',[mm('スピーカー AFT',31.1,7867,-28),mm('ブランクパネル 後 取外し',-1.4,7911,678)]],
       ['fr','ファストロープキット',[mm('ファストロープキット',26.16,5105,0),mm('ファストロープキット（2）',6.69,4582,0)]]]});
-const AC_LIST=[['JA139M','JA139M'],['YMB1','やまびこ１号'],['YMB2','やまびこ２号']];
+const AC_LIST=[['YMB1','やまびこ１号'],['YMB2','やまびこ２号'],['JA139M','JA139M']];
 const Y0={f:'res',tv:'none',spF:false,spA:false,ibf:false,fr:false};
 const ys=()=>{ const k=CGM.ac; CGM.ymb=CGM.ymb||{}; CGM.ymb[k]=Object.assign({},Y0,CGM.ymb[k]||{}); return CGM.ymb[k]; };
 const isY=()=>cgA().kind==='ymb';
