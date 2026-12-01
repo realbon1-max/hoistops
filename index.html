@@ -2096,7 +2096,7 @@ const DK=tp=>D[tp.d||tp.key];
 // ---- hover ceiling at current weight (ISA deviation held constant)
 function ceilingFor(tp,W,dev,wind){
   const val=h=>{const T=ISA(h)+dev; const r=hoverW(DK(tp),h,T); if(r.err) return null; return tp.wind?Math.min(6400,r.raw+shiftAt(Math.min(40,wind))):r.W;};
-  const top=tp.cap||15000; let last=null, lastV=null, seen=false;
+  const top=(window.s51On&&s51On()&&(tp.key==='p917'||tp.key==='p918'))?19000:(tp.cap||15000); let last=null, lastV=null, seen=false;
   for(let h=-1000;h<=top;h+=50){const v=val(h); if(v===null){ if(seen) return {ceil:last,edge:'chart'}; continue;} seen=true;
     if(v>=W){last=h; lastV=v;} else { if(last===null) return {below:true,lowW:v}; const v0=lastV; const hh=last+50*(v0-W)/Math.max(1e-6,v0-v); return {ceil:Math.min(hh,h)}; } }
   if(!seen) return {err:'この気温の条件はチャートの範囲外'};
@@ -2161,8 +2161,8 @@ function update(){ try{ fuelFill(); hhFill(); }catch(e){} try{ mkHeli(); }catch(
   state.res={};
   TAPES.forEach(tp=>{
     let r=hoverW(DK(tp),H,T); const flags=[];
-    if(!r.err&&tp.hdc&&densAlt(H,T)>14000) flags.push('密度高度14,000 ftを超える（原図の点線域）');
-    if(!r.err&&tp.cap&&H>tp.cap){r={err:'14,000 ftを超える高度はこの図の範囲外'}}
+    if(!r.err&&tp.hdc&&densAlt(H,T)>14000&&!r.s51) flags.push('密度高度14,000 ftを超える（原図の点線域）'); if(!r.err&&r.s51) flags.push('14,000 ft超：追加飛行規程No.51 '+(tp.key==='p917'?'第4-10図':'第4-11図')+'（NR 100〜102%）');
+    if(!r.err&&tp.cap&&H>tp.cap&&!r.s51){r={err:'14,000 ftを超える高度はこの図の範囲外'}}
     if(!r.err&&tp.wind){const s=shiftAt(Math.min(40,wind)); r.base=r.W; r.W=Math.min(6400,r.raw+s); r.capped=r.raw+s>=6400; flags.push(`向かい風成分 ${wind.toFixed(0)} kt`); if(wind>40)flags.push('向かい風は40 ktまでで計算');}
     if(!r.err&&tp.hd){const hw_=hdW(D[tp.hd],H); if(hw_!==null&&r.raw<hw_) flags.push('原図の点線域（離着陸エンベロープ外の計算値）');}
     if(!r.err&&r.ext) flags.push('曲線を左へ延長した値'); if(!r.err&&r.ibf!=null) flags.push(r.ibf<0?'IBF装備：'+(-r.ibf)+' kg 減（やまびこ１号の計算表の性能差・OGE NR100%）':'IBF装備：この高度・気温では計算表の性能差なし'); if(!r.err&&r.ibfNA) flags.push('IBF装備：計算表に性能差のない範囲（IBFの影響を含まない値）'); if(!r.err&&r.x68) flags.push('6,400 kg 超はやまびこ１号の計算表（6,800kg OGE HOVデータ）から'); if(!r.err&&r.x68na) flags.push('6,800kg OGE 表では運用範囲外（×）：6,400 kg まで');
@@ -8046,5 +8046,62 @@ function draw(){
 window.piEst=est;
 const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{ draw(); }catch(err){ console.warn('pi',err); } };
 try{ draw(); }catch(e){}
+})();
+</script><style id="s51Css">
+#s51Row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;margin:-2px 0 10px}
+#s51Row label{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
+#s51Row small{color:var(--mute)}
+#s51Note{border:2px solid #1c6fb8;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:13.5px;background:color-mix(in srgb,#1c6fb8 8%,var(--panel))}
+#s51Note b.t{display:block;margin-bottom:3px}#s51Note ul{margin:2px 0 0;padding-left:1.2em}#s51Note li{margin:1px 0}
+</style><script id="s51Js">
+// ==== 追加飛行規程 No.51 離着陸高度限界の拡張（9乗客席形態）
+// 第4-10図（OGE・離陸出力・AEO）／第4-11図（OGE・連続最大出力・AEO）NR 100〜102%、HD LIMIT 19,000 ft。
+// 気圧高度または密度高度が 14,000 ft を超えるとき、双発の離陸出力・連続最大の帯はこの図で計算する。
+(function(){
+if(typeof D==='undefined'||typeof hoverW!=='function') return;
+const S={"s410":{"-40":[[5288,19000],[5300,18999],[5400,18549],[5500,18114],[5600,17683],[5700,17253],[5800,16835],[5900,16420],[6000,16006],[6100,15557],[6157,15360],[6400,12076]],"-30":[[5066,19000],[5100,18907],[5200,18453],[5300,18003],[5400,17559],[5500,17126],[5600,16696],[5700,16261],[5800,15836],[5900,15416],[6000,14995],[6100,14543],[6153,14351],[6400,11014]],"-20":[[4925,18700],[5000,18384],[5100,17928],[5200,17462],[5300,17005],[5400,16554],[5500,16110],[5600,15677],[5700,15244],[5800,14825],[5900,14409],[6000,13994],[6100,13525],[6151,13371],[6400,9989]],"-10":[[4880,17850],[5000,17395],[5100,16923],[5200,16456],[5300,15997],[5400,15544],[5500,15100],[5600,14671],[5700,14243],[5800,13818],[5900,13401],[6000,12987],[6100,12530],[6153,12356],[6400,8992]],"0":[[4840,16880],[4900,16679],[5000,16195],[5100,15723],[5200,15258],[5300,14810],[5400,14368],[5500,13934],[5600,13509],[5700,13085],[5800,12668],[5900,12254],[6000,11842],[6100,11427],[6169,11148],[6400,8040]],"10":[[4775,15850],[4900,15351],[5000,14871],[5100,14409],[5200,13951],[5300,13505],[5400,13065],[5500,12629],[5600,12196],[5700,11769],[5800,11357],[5900,10958],[6000,10574],[6100,10197],[6204,9810],[6400,7052]],"20":[[4645,15250],[4700,14943],[4800,14466],[4900,13999],[5000,13541],[5100,13094],[5200,12651],[5300,12215],[5400,11777],[5500,11340],[5600,10918],[5700,10514],[5800,10120],[5900,9715],[6000,9304],[6100,8892],[6200,8435],[6250,8276],[6400,6135]],"30":[[5344,10364],[5500,9730],[5600,9310],[5700,8882],[5800,8463],[5900,8045],[6000,7634],[6100,7228],[6200,6823],[6325,6312],[6400,5247]],"40":[[6120,5000],[6400,4100]]},"s411":{"-40":[[5060,19000],[5300,18057],[5400,17604],[5500,17162],[5600,16715],[5702,16258],[6400,6037]],"-30":[[4870,19000],[5000,18411],[5100,17943],[5200,17481],[5300,17022],[5400,16569],[5500,16116],[5600,15658],[5700,15202],[6400,4925]],"-20":[[4700,18750],[4800,18319],[4900,17832],[5000,17357],[5100,16886],[5200,16420],[5300,15958],[5400,15504],[5500,15054],[5600,14608],[5706,14139],[6400,3820]],"-10":[[4630,17850],[4700,17588],[4800,17089],[4900,16605],[5000,16131],[5100,15662],[5200,15198],[5300,14741],[5400,14296],[5500,13857],[5600,13424],[5725,12888],[6400,2773]],"0":[[4580,16900],[4700,16203],[4800,15709],[4900,15223],[5000,14751],[5100,14286],[5200,13826],[5300,13372],[5400,12928],[5500,12485],[5600,12045],[5700,11589],[5764,11341],[6400,1764]],"10":[[4450,16050],[4500,15753],[4600,15240],[4700,14747],[4800,14270],[4900,13802],[5000,13341],[5100,12888],[5200,12440],[5300,11994],[5400,11554],[5500,11118],[5600,10682],[5700,10250],[5804,9798],[6400,787]],"20":[[4400,14500],[4500,13903],[4600,13402],[4700,12912],[4800,12436],[4900,11966],[5000,11500],[5100,11037],[5200,10580],[5300,10132],[5400,9689],[5500,9249],[5600,8814],[5700,8386],[5800,7959],[5895,7557],[6400,-158]],"30":[[4750,10100],[4900,9483],[5000,9025],[5100,8573],[5200,8127],[5300,7684],[5400,7244],[5500,6811],[5600,6381],[5700,5961],[5800,5558],[6032,4571],[6394,-1000]],"40":[[5250,4950],[5300,4758],[5400,4321],[5500,3878],[5600,3446],[5700,3016],[5800,2590],[5900,2170],[6000,1754],[6100,1340],[6207,900],[6338,-1000]]}}; D.s410=S.s410; D.s411=S.s411;
+const KEY='hoistops-s51';
+window.s51On=()=>{ try{ return localStorage.getItem(KEY)!=='0'; }catch(e){ return true; } };
+const da=(H,T)=>{ try{ return densAlt(H,T); }catch(e){ return H+120*(T-(15-1.98*H/1000)); } };
+window.s51Active=(H,T)=>s51On()&&(H>14000||da(H,T)>14000);
+function s51W(P,H,T){
+  if(H>19000) return {err:'19,000 ftを超える高度はNo.51の図の範囲外'};
+  if(da(H,T)>19000) return {err:'密度高度19,000 ft超（No.51のHD LIMIT）'};
+  const ts=Object.keys(P).map(Number).sort((a,b)=>a-b);
+  if(T<ts[0]||T>ts[ts.length-1]) return {err:'この外気温度はNo.51の図の範囲外'};
+  let i=0; while(i<ts.length-1&&ts[i+1]<T) i++; const t0=ts[i], t1=ts[Math.min(i+1,ts.length-1)];
+  const lw=(p,H)=>{ if(H>p[0][1]) return null; for(let j=0;j<p.length-1;j++){ const a=p[j],b=p[j+1]; if(H<=a[1]&&H>=b[1]) return a[0]+(H-a[1])*(b[0]-a[0])/(b[1]-a[1]); } return p[p.length-1][0]>=6399?6400:null; };
+  const w0=lw(P[String(t0)],H), w1=lw(P[String(t1)],H);
+  if(w0==null||w1==null) return {err:'この高度・気温はNo.51の図の範囲外（HD LIMIT・MAX OAT）'};
+  const f=t1===t0?0:(T-t0)/(t1-t0), W=w0+(w1-w0)*f;
+  return {W:Math.min(W,6400),raw:W,ext:false,capped:W>=6400,t0,t1,s51:true};
+}
+const _hw=hoverW;
+window.hoverW=hoverW=function(P,H,T){
+  if((P===D.p917||P===D.p918)&&s51Active(H,T)) return s51W(P===D.p917?D.s410:D.s411,H,T);
+  return _hw(P,H,T);
+};
+function ui(){
+  const tapes=document.getElementById('tapes'); if(!tapes) return;
+  let row=document.getElementById('s51Row');
+  if(!row){ row=document.createElement('div'); row.id='s51Row';
+    row.innerHTML='<label><input type="checkbox" id="s51Chk"> 追加飛行規程 No.51（離着陸高度限界の拡張・9乗客席形態）を使う</label><small>14,000 ft（Hp・Hd）を超えると第4-10図・第4-11図で計算。テールローターのピッチ角増加改修（P/N 4G6722F00111）と9乗客席以下が条件</small>';
+    const anchor=document.getElementById('piBox')||tapes; anchor.parentNode.insertBefore(row,anchor);
+    const c=row.querySelector('#s51Chk'); c.checked=s51On(); c.onchange=()=>{ try{ localStorage.setItem(KEY,c.checked?'1':'0'); }catch(e){} update(); };
+  }
+  let note=document.getElementById('s51Note');
+  const H=+document.getElementById('hp').value, T=+document.getElementById('oat').value;
+  const on=s51Active(H,T);
+  if(!on){ if(note) note.remove(); return; }
+  if(!note){ note=document.createElement('div'); note.id='s51Note'; const anchor=document.getElementById('piBox')||tapes; anchor.parentNode.insertBefore(note,anchor); }
+  note.innerHTML=`<b class="t">14,000 ft（Hp/Hd）超：追加飛行規程 No.51 の限界</b><ul>
+  <li>ホバリング・低速はローター回転数 <b>102%</b> で行う</li>
+  <li>風：どの方向からも <b>17 kt</b> まで。それを超える風は機首±10°の向かい風に限る（第1-1図、最大45 kt）</li>
+  <li>ホイスト運用は可（NHEC/HEC のみ）。最大重量は <b>OGE・連続最大出力（第4-11図）</b></li>
+  <li>乗客席 9 名まで・離着陸は輸送TB級で 19,000 ft（Hp/Hd）まで（第1-2図）</li>
+  <li>双発の帯は第4-10図・第4-11図（NR 100〜102%）。片発（OEI）のOGEの図は No.51 にありません</li></ul>`;
+}
+const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{ ui(); }catch(e){ console.warn('s51',e); } };
+try{ ui(); update(); }catch(e){}
 })();
 </script>
