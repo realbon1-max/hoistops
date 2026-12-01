@@ -7799,4 +7799,58 @@ let cgRW=0; window.addEventListener('resize',()=>{ clearTimeout(cgRW); cgRW=setT
  function run(){ Object.entries(R).forEach(([k,f])=>{ const t=document.querySelector('.mtabs [data-mt="'+k+'"]'); if(!t) return; let v=false; try{ v=f(); }catch(e){} t.classList.toggle('tabon',v); }); }
  document.addEventListener('change',()=>setTimeout(run,0),true); document.addEventListener('click',()=>setTimeout(run,50),true);
  setInterval(run,2000); setTimeout(run,800); window.tabOnRun=run; })();
+</script><style id="piCss">
+#piBox{border:1.5px solid var(--rule);border-radius:12px;padding:10px 14px 8px;margin:0 0 12px;background:var(--panel)}
+#piBox .pih{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#piBox .pin{font-weight:800;font-size:15px}#piBox .pin small{font-weight:600;color:var(--mute);margin-left:4px}
+#piBox .piv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#piBox .pis{font-size:13.5px;color:var(--mute)}#piBox .pis b{color:var(--ink)}
+#piBox .pibar{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--rule) 55%,transparent);margin:8px 0 18px}
+#piBox .pibar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+#piBox .pibar .pk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#piBox .pibar .pkl{position:absolute;top:17px;font-size:11px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+#piBox .pibar .p0{position:absolute;top:-4px;width:3px;height:22px;background:#7a8696;border-radius:2px}
+#piBox .pinote{font-size:12px;color:var(--mute);margin-top:2px}
+#piBox .piw{color:#c2410c;font-weight:700}
+</style><script id="piJs">
+// ==== 予想PI（OGE・無風）：RFM のホバリング限界重量（MCP＝PI 100%、TOP＝PI 110%）から逆算した目安
+// 所要出力は重量のおよそ1.4乗に比例。MCP と TOP の限界重量の差から実際の指数を求め、高温でITT・NGが先に効く域を見分ける。
+(function(){
+const CAPW=()=>{ try{ return (window.ymb68&&window.ymb68())?6800:6400; }catch(e){ return 6400; } };
+function est(rm,rt,W){ // rm=MCP結果, rt=TOP結果
+  if(!rm||rm.err||!(rm.W>0)) return null;
+  const cap=CAPW(), capped=rm.capped||rm.W>=cap-0.5;
+  let a=1.4, itt=false;
+  if(!capped&&rt&&!rt.err&&!(rt.capped||rt.W>=cap-0.5)&&rt.W>rm.W+5){ const ae=Math.log(1.1)/Math.log(rt.W/rm.W); if(ae<1.15){ itt=true; a=ae; } else a=Math.min(1.6,ae); }
+  const pi=w=>100*Math.pow(w/rm.W, w>rm.W||itt?a:Math.max(1.3,Math.min(1.5,a)));
+  return {pi, capped, itt, Wm:rm.W, Wt:rt&&!rt.err?rt.W:null, a};
+}
+function draw(){
+  const tapes=document.getElementById('tapes'); if(!tapes||!state||!state.res) return;
+  let box=document.getElementById('piBox'); if(!box){ box=document.createElement('div'); box.id='piBox'; tapes.parentNode.insertBefore(box,tapes); }
+  const W=totalGW(), L=Math.max(0,+CFG.load||0), W0=W-L, fm=n=>Math.round(n).toLocaleString();
+  const e=est(state.res.p918,state.res.p917,W);
+  if(!e){ box.innerHTML='<div class="pih"><span class="pin">予想PI<small>OGE・無風・NR102%</small></span></div><div class="pis">この高度・気温は性能図の範囲外のため出せません。</div>'; return; }
+  const p=e.pi(W), p0=L>0?e.pi(W0):null, le=e.capped?'約 '+Math.round(p)+'% 以下':'約 '+Math.round(p)+'%';
+  const col=p>110?'var(--warn)':p>100?'var(--caution)':p>90?'#e8a33a':'var(--ok)';
+  const kgPer=e.Wm/(100*e.a); // PI 1% あたりの重量（MCP付近）
+  const pct=v=>Math.max(0,Math.min(100,v/120*100));
+  let s=[];
+  if(p<=100) s.push(`連続最大（PI 100%）まで <b>${Math.round(100-p)}%</b>${e.capped?'以上':''}（約 <b>${fm(Math.max(0,e.Wm-W))} kg</b>${e.capped?'以上':''}）`);
+  else if(p<=110) s.push(`<span class="piw">連続最大を超え、離陸出力（5分）の範囲</span>・TOP 110%まで <b>${Math.round(110-p)}%</b>`);
+  else s.push(`<span class="piw">離陸出力（PI 110%）を超える：OGEホバリング不可</span>`);
+  if(p0!=null) s.push(`吊り上げ前 <b>約 ${Math.round(p0)}%</b> → 吊り上げ後 <b>約 ${Math.round(p)}%</b>（吊荷 ${fm(L)} kg で +${(p-p0).toFixed(1)}%）`);
+  const notes=[];
+  if(e.itt) notes.push('<span class="piw">高温でITT・NGが先に制限になる域です。PIと重量の関係が変わるため、この目安の精度は低くなります（重量の余裕で判断してください）。</span>');
+  if(e.capped) notes.push('性能図の上限重量で頭打ちのため、実際のPIはこれより低くなります。');
+  notes.push(`目安：PI 1% ≒ ${Math.round(kgPer)} kg。RFMのOGEホバリング限界重量（連続最大＝PI 100%、離陸出力＝110%）から逆算した値で、風・乱気流・エンジンの状態で実際のPIは変わります。最終判断は現場でのパワーチェックで。`);
+  box.innerHTML=`<div class="pih"><span class="pin">予想PI<small>OGE・無風・NR102%・全備 ${fm(W)} kg</small></span><span class="piv" style="color:${col}">${le}</span></div>
+  <div class="pibar"><i style="width:${pct(p)}%;background:${col}"></i>${p0!=null?`<span class="p0" style="left:calc(${pct(p0)}% - 1px)" title="吊り上げ前"></span>`:''}
+  <span class="pk" style="left:${pct(100)}%"></span><span class="pkl" style="left:${pct(100)}%">MCP 100</span><span class="pk" style="left:${pct(110)}%"></span><span class="pkl" style="left:${pct(110)}%">TOP 110</span><span class="pkl" style="left:0;transform:none">0</span></div>
+  <div class="pis">${s.join('<br>')}</div><div class="pinote">${notes.join('<br>')}</div>`;
+}
+window.piEst=est;
+const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{ draw(); }catch(err){ console.warn('pi',err); } };
+try{ draw(); }catch(e){}
+})();
 </script>
