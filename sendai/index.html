@@ -7903,7 +7903,7 @@ function ui(){
   note.innerHTML=`<b class="t">14,000 ft（Hp/Hd）超：追加飛行規程 No.51 の限界</b><ul>
   <li>ホバリング・低速はローター回転数 <b>102%</b> で行う</li>
   <li>風：どの方向からも <b>17 kt</b> まで。それを超える風は機首±10°の向かい風に限る（第1-1図、最大45 kt）</li>
-  <li>ホイスト運用は可（NHEC/HEC のみ）。最大重量は <b>OGE・連続最大出力（第4-11図）</b></li>
+  <li>ホイスト運用は可（NHEC/HEC のみ）。最大重量は <b>OGE・連続最大出力（第4-11図）</b></li>${window.hsNote?hsNote():''}
   <li>乗客席 9 名まで・離着陸は輸送TB級で 19,000 ft（Hp/Hd）まで（第1-2図）</li>
   <li>双発の帯は第4-10図・第4-11図（NR 100〜102%）。片発（OEI）のOGEの図は No.51 にありません</li></ul>`;
 }
@@ -7931,6 +7931,12 @@ try{ ui(); update(); }catch(e){}
 // ==== 懸吊中の操作の遅れ・ケーブルのたるみの衝撃・地形別の突風の目安
 (function(){
 const G=9.80665, fm=n=>Math.round(n).toLocaleString(), f1=x=>x.toFixed(1);
+// 機体ごとのホイスト諸元（メーカーのFlight Line Operation and Maintenance Manual）
+const HSPEC={JA139M:{nm:'Breeze-Eastern HS-20200-431',src:'TD-08-002 Rev E 表3',fleet:15,clutch:544,clutchHi:816,op:272,vH:0.66,vL:1.1,alt:12000,tmin:-40,tmax:52}};
+const acNow=()=>(window.CGM&&CGM.ac)||'JA139M';
+window.hsSpec=()=>HSPEC[acNow()]||null;
+const ENDM=5, ATT=5; // 巻き上げの最後（フックの重心まで約5 m）、機体の傾きに残す角度
+window.hsNote=()=>{ const h=hsSpec(); return h?`<li><b>${acNow()}のホイスト（${h.nm}）の運用高度は ${fm(h.alt)} ft まで</b>（メーカー諸元）。機体の規程と合わせて確認</li>`:''; };
 const ld=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }, sv=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 // --- 1) 操作の遅れと揺れ、たるみの衝撃（ホイストワイヤー欄の中）
 let TAU=+ld('hhoTau','1.5')||1.5;
@@ -7944,17 +7950,28 @@ function swingHTML(wft){
   const p=ph(TAU), lim45=T/8, lim90=T/4;
   const load=Math.max(0,+((typeof CFG!=='undefined'&&CFG.load)||0)), m=load>0?load:100;
   const hs=[0.1,0.3,0.5,1.0].map(h=>[h,snatch(m,Lc,h)]);
-  const sc=v=>v/m<2?'ok':v/m<3?'cau':'bad';
+  const hs0=hsSpec();
+  const sc=v=>hs0?(v>=hs0.clutch?'bad':v/m<2?'ok':'cau'):(v/m<2?'ok':v/m<3?'cau':'bad');
+  let stop='';
+  if(hs0){ const tgt=hs0.fleet-ATT, ta=tgt*Math.pow(ENDM/Math.max(L,ENDM),0.75), dx=L*Math.sin(ta*Math.PI/180), tl=hs0.fleet*Math.pow(ENDM/Math.max(L,ENDM),0.75), dl=L*Math.sin(tl*Math.PI/180);
+    const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
+    stop=`<h4 style="margin-top:10px">巻き上げを止める振れ<small>${hs0.nm}・フリートアングル ${hs0.fleet}°</small></h4>
+    <div class="hrow"><div class="hc cau"><div class="l">今の長さで止める振れ</div><div class="v">${f1(dx)}<small> m</small></div><div class="s">真下からの横のずれ（${f1(ta)}°）</div></div>
+    <div class="hc bad"><div class="l">これを超えると限界</div><div class="v">${f1(dl)}<small> m</small></div><div class="s">巻き切ると ${hs0.fleet}° に達する（${f1(tl)}°）</div></div>
+    <div class="hc"><div class="l">巻き上げ時間</div><div class="v">${Math.round(tt)}<small> 秒</small></div><div class="s">${f1(v)} m/s・揺れ ${f1(tt/T)} 往復</div></div></div>
+    <div class="hn">揺れたまま巻くと振れ角は大きくなります（長さの−3/4乗）。最後（重心まで約${ENDM} m）で振れを ${tgt}° 以内に収める基準で、今の長さで許せる横のずれを出しています（フリートアングル ${hs0.fleet}° から機体の傾きのぶん ${ATT}° を残す）。フリートアングルは機体の傾きと振れの合計で効きます。</div>`; }
+  else stop=`<div class="hn" style="margin-top:8px">この機体のホイスト諸元は未設定のため、巻き上げを止める振れの目安は出していません（設定済み：JA139M）。</div>`;
   return `<div class="hho" id="hhoSwing"><h4>揺れを止める操作の遅れ<small>ワイヤー ${Math.round(Lc)} m・周期 ${f1(T)} 秒</small></h4>
   <div class="dl"><span>HOの発唱→操縦→機体が動くまでの遅れ</span><label><input type="number" id="hhoTau" value="${TAU}" step="0.1" min="0.2" max="5"> 秒</label></div>
   <div class="hrow"><div class="hc ${cls(p)}"><div class="l">遅れ ${f1(TAU)} 秒の位相</div><div class="v">${Math.round(p)}<small>°</small></div><div class="s">${vt(p)}</div></div>
   <div class="hc"><div class="l">止められる遅れ（45°）</div><div class="v">${f1(lim45)}<small> 秒</small></div><div class="s">これより速ければ止められる</div></div>
   <div class="hc"><div class="l">逆効果になる遅れ（90°）</div><div class="v">${f1(lim90)}<small> 秒</small></div><div class="s">周期の1/4</div></div></div>
   <div class="rule">揺れたら：機体は追いかけない・巻き上げを止める・必要なら少し繰り出す</div>
+  ${stop}
   <div class="hn">振り子が振れた「位置」を追って機体を動かすと、遅れのぶん揺れにエネルギーを足してしまいます（短いワイヤーほど周期が短く、すぐ逆効果になる）。巻き上げると振れ角は大きくなり、繰り出すと小さくなります。</div>
   <h4 style="margin-top:10px">ワイヤーがたるんだ後の衝撃<small>${load>0?'吊り荷 '+fm(m)+' kg':'救助員1名 100 kg として'}・ワイヤー ${Math.round(Lc)} m</small></h4>
-  <div class="hrow h4">${hs.map(([h,v])=>`<div class="hc ${sc(v)}"><div class="l">${h<1?Math.round(h*100)+' cm':'1 m'} 落ちて張る</div><div class="v">${fm(v)}<small> kg</small></div><div class="s">静荷重の ${f1(v/m)} 倍</div></div>`).join('')}</div>
-  <div class="hn">急なコレクティブ下げや下降気流でワイヤーがたるみ、再び張ったときの最大張力の目安です（鋼索と人体・ハーネスのばねで計算。ワイヤーが短いほど大きい）。過負荷クラッチの滑りやワイヤーの損傷につながります。衝撃を受けたら運用を止めて点検を。</div></div>`; }
+  <div class="hrow h4">${hs.map(([h,v])=>`<div class="hc ${sc(v)}"><div class="l">${h<1?Math.round(h*100)+' cm':'1 m'} 落ちて張る</div><div class="v">${fm(v)}<small> kg</small></div><div class="s">静荷重の ${f1(v/m)} 倍${hs0&&v>=hs0.clutch?'・クラッチが滑る域':''}</div></div>`).join('')}</div>
+  <div class="hn">急なコレクティブ下げや下降気流でワイヤーがたるみ、再び張ったときの最大張力の目安です（鋼索と人体・ハーネスのばねで計算。ワイヤーが短いほど大きい）。過負荷クラッチの滑りやワイヤーの損傷につながります。衝撃を受けたら運用を止めて点検を。${hs0?`${hs0.nm}の過負荷クラッチは ${fm(hs0.clutch)}〜${fm(hs0.clutchHi)} kg で滑ります（赤）。`:''}</div></div>`; }
 if(typeof pendHTML==='function'){ const _p=pendHTML;
   window.pendHTML=pendHTML=function(wft){ const h=_p.apply(this,arguments); let x=''; try{ x=swingHTML(wft); }catch(e){ console.warn('hho',e); }
     const i=h.lastIndexOf('<details class="wdet"'); return i<0?h+x:h.slice(0,i)+x+h.slice(i); }; }
@@ -7973,7 +7990,17 @@ function gust(){ const cb=document.getElementById('compBox'); if(!cb) return; le
   <div class="hc"><div class="l">突風率</div><div class="v">${gf.toFixed(1)}</div><div class="s">瞬間最大÷平均</div></div></div>
   <div class="hn">予報や観測の平均風速から、現場の瞬間最大を見積もる目安です（突風率は地形で変わり、山岳の稜線付近・風下では2.0を超えることもある）。変動幅（最大−最小）の基準例：米国の森林局等の運用基準 15 kt、夜間（NVG）ホイストの例 10 kt。風の許容範囲は、瞬間最大の風でも確かめてください。</div>`;
   b.querySelectorAll('[data-ter]').forEach(x=>x.onclick=()=>{ ter=x.dataset.ter; sv('hhoTer',ter); gust(); }); }
-const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{ gust(); }catch(e){ console.warn('gust',e); } };
+function hsWarn(){ const sec=document.getElementById('wireSec'); if(!sec) return; let b=document.getElementById('hsWarn');
+  if(!b){ b=document.createElement('div'); b.id='hsWarn'; const h2=sec.querySelector('h2'); sec.insertBefore(b,h2?h2.nextSibling:sec.firstChild); }
+  const h=hsSpec(); if(!h){ b.className='hn'; b.innerHTML=''; return; }
+  const H=+(document.getElementById('hp')||{}).value||0, T=+(document.getElementById('oat')||{}).value, bad=[];
+  if(H>h.alt) bad.push(`気圧高度 ${fm(H)} ft がホイストの運用高度（${fm(h.alt)} ft まで）を超えています`);
+  if(T<h.tmin||T>h.tmax) bad.push(`外気温度 ${T}℃ がホイストの運用温度（${h.tmin}〜+${h.tmax}℃）の範囲外です`);
+  b.className='hho'; b.style.borderColor=bad.length?'var(--warn)':''; 
+  b.innerHTML=bad.length?`<b style="color:var(--warn)">⚠ ${bad.join('<br>⚠ ')}</b><div class="hn">${acNow()}：${h.nm}（${h.src}）</div>`
+   :`<div class="hn" style="margin:0">${acNow()}：${h.nm}｜運用荷重 ${h.op} kg・フリートアングル ${h.fleet}°・運用高度 ${fm(h.alt)} ft まで・${h.tmin}〜+${h.tmax}℃・クラッチ ${fm(h.clutch)}〜${fm(h.clutchHi)} kg</div>`; }
+const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{ gust(); }catch(e){ console.warn('gust',e); } try{ hsWarn(); }catch(e){ console.warn('hsWarn',e); } };
+try{ hsWarn(); }catch(e){}
 try{ gust(); }catch(e){}
 })();
 </script>
