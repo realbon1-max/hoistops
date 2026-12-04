@@ -4697,9 +4697,10 @@ const TFS=[
      ab:v[8]?null:(v[7]!=null?v[7]/0.3048:null),ag:v[13]!=null&&!v[8]?v[13]/0.3048:null,gnd:!!v[8],gs:v[9]!=null?v[9]*1.943844:null,trk:v[10],vr:v[11]!=null?v[11]*196.85:null,
      cat:v[17]===8?'A7':'',t0:(v[3]?v[3]*1000:now)}).filter(Boolean)}];
 // 中継サーバー（Cloudflare Workerなど）：ブラウザから直接取れないとき、これを通して取る
-const tfPx=()=>{try{return localStorage.getItem('ifr-tfcproxy')||''}catch(e){return ''}};
+const TF_PX0='https://adsb-proxy.realbon1.workers.dev';
+const tfPx=()=>{try{const v=localStorage.getItem('ifr-tfcproxy');return v==null?TF_PX0:v}catch(e){return TF_PX0}};
 const tfUrl=u=>{const p=tfPx();return p?p+(p.includes('?')?'&':'?')+'u='+encodeURIComponent(u):u};
-const TF={ac:[],t:0,si:0,src:null,err:'',busy:false,timer:0,tick:0,last:{}};
+const TF={ac:[],t:0,si:0,src:null,err:'',busy:false,timer:0,tick:0,last:{},via:''};
 const tfOn=()=>FM.on&&FM.tfc&&document.visibilityState==='visible';
 function tfRad(){const [W,H]=size();const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);return Math.max(15,Math.min(60,Math.ceil(Math.hypot(W,H)/2*mpp/1852)+5))}
 function tfNorm(a,now){const lat=a.lat!=null?a.lat:(a.lastPosition||{}).lat,lon=a.lon!=null?a.lon:(a.lastPosition||{}).lon;if(lat==null||lon==null)return null;
@@ -4713,8 +4714,11 @@ async function tfFetch(){if(!tfOn()||TF.busy||!FM.c)return;TF.busy=true;const re
   const fails=[];let skipped=false;
   for(let k=0;k<TFS.length&&!ok;k++){const i=(TF.si+k)%TFS.length,s=TFS[i];
     if(s.min&&Date.now()-(TF.last[s.n]||0)<s.min){if(k===0&&TF.src===s&&!TF.err){TF.busy=false;return}skipped=true;continue}TF.last[s.n]=Date.now();
-    try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);const res=await fetch(tfUrl(s.u(la,lo,r)),{cache:'no-store',signal:ctl.signal,credentials:'omit'});clearTimeout(to);
-      if(!res.ok){fails.push(s.n+'（'+res.status+(res.status===429?' 回数制限':'')+'）');continue}const j=await res.json();const now=Date.now();
+    try{const u0=s.u(la,lo,r);const get=async u=>{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);try{const res=await fetch(u,{cache:'no-store',signal:ctl.signal,credentials:'omit'});if(!res.ok)return {st:res.status};return {j:await res.json()}}finally{clearTimeout(to)}};
+      // 中継サーバー経由で取り、だめなら直接
+      let g=null;if(tfPx()){try{g=await get(tfUrl(u0))}catch(e){g=null}if(g&&g.j)TF.via='中継';}
+      if(!g||!g.j){g=await get(u0);if(g.j)TF.via='直接'}
+      if(!g.j){fails.push(s.n+'（'+g.st+(g.st===429?' 回数制限':'')+'）');continue}const j=g.j;const now=Date.now();
       TF.ac=s.parse?s.parse(j,now):(j.ac||j.aircraft||[]).map(a=>tfNorm(a,now)).filter(Boolean);TF.t=now;TF.src=s;TF.si=i;TF.err='';ok=true}
     catch(e){fails.push(s.n+(e&&e.name==='AbortError'?'（応答なし）':'（受け取れない）'))}}
   if(skipped&&!fails.length){TF.busy=false;return}
@@ -4749,8 +4753,8 @@ function tfDraw(s,inV){if(!FM.tfc)return;const now=Date.now();const p=FM.pos;con
 function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle('on',!!FM.tfc);if(!FM.tfc){el.textContent='';b.textContent='他機';return}
   b.textContent='他機'+(TF.t?' '+(TF.n||0):'');const age=TF.t?Math.round((Date.now()-TF.t)/1000):null;
   if(!TF.t&&!TF.err){el.className='';el.textContent='他機：読み込み中…';return}
-  if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません — '+esc(TF.err)+'<br>'+(navigator.onLine===false?'インターネットにつながっていません':'「受け取れない」はデータ元がこのアプリへの直接の受け渡しを許していない状態です。中継サーバーを設定すると表示できます')+' <button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button>';return}
-  el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（5NM・±1200ft以内 '+TF.near+'機）':'')+' ・ '+age+'秒前 ・ データ：'+(TF.src?TF.src.lic:'')+' ・ 参考表示（衝突回避には使えません）'}
+  if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません — '+esc(TF.err)+'<br>'+(navigator.onLine===false?'インターネットにつながっていません':(tfPx()?'中継サーバー経由でも取れません。中継サーバーのコードが貼り付け・デプロイされているか確認してください':'「受け取れない」はデータ元がこのアプリへの直接の受け渡しを許していない状態です。中継サーバーを設定すると表示できます'))+' <button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button>';return}
+  el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（5NM・±1200ft以内 '+TF.near+'機）':'')+' ・ '+age+'秒前 ・ データ：'+(TF.src?TF.src.lic:'')+(TF.via==='中継'?'（中継）':'')+' ・ 参考表示（衝突回避には使えません）'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
 function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(v=>v.toFixed(1)).join(',')).join(' ');
   const inV=q=>{const [x,y]=scr(q);return x>-60&&y>-60&&x<W+60&&y<H+60};
@@ -4850,7 +4854,7 @@ $('fmAd').onclick=()=>{FM.ad=!FM.ad;saveP();req()};
 $('fmAdView').onclick=()=>{const ref=FM.pos?[FM.pos.lat,FM.pos.lon]:FM.c;const nr=near(ref,30);const a=nr?nr[0]:S.route.dst;const c=(CHX[a]||[]).find(e=>e[0]==='AD');if(!c){toast&&toast('この飛行場のADチャートはありません');return}window.open(chartBase()+a+'/'+c[2][0],'_blank')};
 $('fmClose').onclick=close;
 $('fmPl').onclick=()=>{FM.pl=FM.pl===false?true:false;saveP();req()};
-$('fmTfcInfo').addEventListener('click',e=>{if(e.target.id!=='fmPxBtn')return;const v=prompt('中継サーバーのURL（例：https://adsb-proxy.○○.workers.dev）。空にすると解除します',tfPx());if(v==null)return;try{const t=v.trim();if(t&&!/^https:\/\//.test(t)){alert('https:// で始まるURLを入れてください');return}t?localStorage.setItem('ifr-tfcproxy',t.replace(/\/+$/,'')):localStorage.removeItem('ifr-tfcproxy')}catch(x){}TF.si=0;TF.err='';TF.t=0;TF.last={};tfStart();req()});
+$('fmTfcInfo').addEventListener('click',e=>{if(e.target.id!=='fmPxBtn')return;const v=prompt('中継サーバーのURL（標準：'+TF_PX0+'）。空にすると中継を使いません',tfPx());if(v==null)return;try{const t=v.trim();if(t&&!/^https:\/\//.test(t)){alert('https:// で始まるURLを入れてください');return}t?localStorage.setItem('ifr-tfcproxy',t.replace(/\/+$/,'')):localStorage.removeItem('ifr-tfcproxy')}catch(x){}TF.si=0;TF.err='';TF.t=0;TF.last={};tfStart();req()});
 $('fmTfc').onclick=()=>{FM.tfc=!FM.tfc;saveP();if(FM.tfc){TF.t=0;TF.err='';tfStart()}else{tfStop();TF.ac=[]}req()};
 window.fmOpen=open;window.FM=FM;window.FMTF=TF;
 // ヘッダーに「飛行モード」ボタン
@@ -5024,7 +5028,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261204132909';
+window.APPV='20261204220316';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
