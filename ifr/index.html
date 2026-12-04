@@ -4702,7 +4702,7 @@ const tfPx=()=>{try{const v=localStorage.getItem('ifr-tfcproxy');return v==null?
 const tfUrl=u=>{const p=tfPx();return p?p+(p.includes('?')?'&':'?')+'u='+encodeURIComponent(u):u};
 const TF={ac:[],t:0,si:0,src:null,err:'',busy:false,timer:0,tick:0,last:{},via:''};
 const tfOn=()=>FM.on&&FM.tfc&&document.visibilityState==='visible';
-function tfRad(){const [W,H]=size();const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);return Math.max(15,Math.min(60,Math.ceil(Math.hypot(W,H)/2*mpp/1852)+5))}
+function tfRad(){const [W,H]=size();const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);return Math.max(15,Math.min(250,Math.ceil(Math.hypot(W,H)/2*mpp/1852)+5))}
 function tfNorm(a,now){const lat=a.lat!=null?a.lat:(a.lastPosition||{}).lat,lon=a.lon!=null?a.lon:(a.lastPosition||{}).lon;if(lat==null||lon==null)return null;
   const seen=+(a.seen_pos!=null?a.seen_pos:a.seen||0);const gnd=a.alt_baro==='ground';
   return {hex:a.hex,cs:String(a.flight||a.r||a.hex||'').trim(),reg:String(a.r||'').replace(/-/g,'').toUpperCase(),ty:a.t||'',lat:+lat,lon:+lon,
@@ -4789,7 +4789,7 @@ function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(
   if(FM.rot!==0){s.push('<g transform="translate('+(W-34)+','+(H-130)+') rotate('+(-FM.rot)+')"><circle r="16" fill="rgba(10,20,34,.8)" stroke="#fff" stroke-opacity=".5"/><path d="M0,-12 L5,2 L-5,2Z" fill="#FF5A5A"/><text y="12" font-size="10" fill="#fff" text-anchor="middle">N</text></g>')}
   // 縮尺
   const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);const nm=[0.05,0.1,0.25,0.5,1,2,5,10,20,50].find(v=>v*1852/mpp>70)||50;const L=nm*1852/mpp;
-  s.push('<g transform="translate(12,'+(H-96)+')"><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="'+L.toFixed(1)+'" y1="-5" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2"/><text x="'+(L/2).toFixed(1)+'" y="-7" font-size="11" fill="#fff" text-anchor="middle">'+(nm<1?Math.round(nm*1852)+'m':nm+'NM')+'</text></g>');
+  s.push('<g transform="translate(12,'+Math.round(FM.scY||(H-96))+')"><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="'+L.toFixed(1)+'" y1="-5" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2"/><text x="'+(L/2).toFixed(1)+'" y="-7" font-size="11" fill="#fff" text-anchor="middle">'+(nm<1?Math.round(nm*1852)+'m':nm+'NM')+'</text></g>');
   $('fmSvg').innerHTML=s.join('')}
 function gcDest(p,brg,nm){const d=nm/3440.065,b=brg*R,la=p[0]*R,lo=p[1]*R;const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));return [la2/R,(lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2)))/R]}
 /* ---- 表示（数値・地上走行） ---- */
@@ -4815,7 +4815,8 @@ function render(){if(!FM.on)return;if(!FM.c){FM.c=(FM.pos?[FM.pos.lat,FM.pos.lon
   // 進行方向が上のときは、自機を画面の下寄りにして前方を広く見せる
   if(FM.follow&&FM.pos){FM.c=[FM.pos.lat,FM.pos.lon];if(FM.rot){const [W,H]=size();const mpp=156543.03*Math.cos(FM.pos.lat*R)/Math.pow(2,FM.z);FM.c=gcDest(FM.c,FM.rot,H*0.22*mpp/1852)}}
   drawTiles();drawAdc();drawVec();readouts();tfInfo();
-  {const bh=$('fmBot').offsetHeight||64,nt=$('fmNote'),ti=$('fmTfcInfo');nt.style.bottom=(bh+6)+'px';ti.style.bottom=(bh+10+(nt.offsetHeight||14))+'px'}
+  {const bh=$('fmBot').offsetHeight||64,nt=$('fmNote'),ti=$('fmTfcInfo');nt.style.bottom=(bh+6)+'px';ti.style.bottom=(bh+10+(nt.offsetHeight||14))+'px';
+   const sg=$('fmSvg'),m=sg.getScreenCTM&&sg.getScreenCTM(),top=(ti.textContent?ti:nt).getBoundingClientRect().top;if(m&&m.d){const y=Math.min(size()[1]-96,(top-14-m.f)/m.d);if(Math.abs(y-(FM.scY||0))>2){FM.scY=y;req()}}}
   $('fmUp').textContent=FM.up==='track'?'進行方向':'北上';$('fmFollow').classList.toggle('on',FM.follow);$('fmAd').classList.toggle('on',FM.ad);$('fmPl').classList.toggle('on',FM.pl!==false);
   $('fmNote').textContent='参考表示（GPS）。航法・地上走行は承認された計器とチャート・管制の指示に従ってください。背景・地名：国土地理院'}
 let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
@@ -5028,7 +5029,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261204220316';
+window.APPV='20261204221637';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
