@@ -4600,6 +4600,8 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fmMsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:14px 18px;border-radius:14px;background:rgba(10,20,34,.9);text-align:center;font-size:15px;line-height:1.6;display:none}
 #fmNote{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);font-size:10.5px;color:#C9D6E3;text-shadow:0 0 3px #000;pointer-events:none}
 #fmBtn{white-space:nowrap}
+#fmTfcInfo{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);font-size:12px;color:#BFE9FF;text-shadow:0 0 3px #000;pointer-events:none;max-width:70%}
+#fmTfcInfo.err{color:#FFB547}
 </style>
 <div id="fm" aria-hidden="true">
   <div id="fmMap"><div id="fmRot"></div><svg id="fmSvg"></svg></div>
@@ -4617,12 +4619,14 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
     <button type="button" id="fmZout" aria-label="縮小">－</button>
   </div>
   <div id="fmMsg"></div>
+  <div id="fmTfcInfo"></div>
   <div id="fmNote"></div>
   <div id="fmBot">
     <button type="button" id="fmClose">閉じる</button>
     <select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
     <button type="button" id="fmPl" class="on">地名</button>
+    <button type="button" id="fmTfc" title="ADS-Bの公開データで周りの航空機を表示（参考）">他機</button>
     <button type="button" id="fmAdView">ADチャート</button>
     <span class="sp"></span>
   </div>
@@ -4631,8 +4635,8 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 (function(){
 const FMB={photo:['seamlessphoto','jpg',18],std:['std','png',18],pale:['pale','png',18]};
 const FM={on:false,z:13,c:null,rot:0,up:'north',follow:true,base:'photo',ad:true,adOp:.85,trail:[],pos:null,wl:null,watch:null,tiles:new Map(),adc:new Map(),dirty:true,route:null,autoZ:false};
-try{const s=JSON.parse(localStorage.getItem('ifr-fm')||'{}');['up','base','ad','adOp','z','pl'].forEach(k=>{if(s[k]!=null)FM[k]=s[k]})}catch(e){}
-const saveP=()=>{try{localStorage.setItem('ifr-fm',JSON.stringify({up:FM.up,base:FM.base,ad:FM.ad,adOp:FM.adOp,z:FM.z,pl:FM.pl}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('ifr-fm')||'{}');['up','base','ad','adOp','z','pl','tfc'].forEach(k=>{if(s[k]!=null)FM[k]=s[k]})}catch(e){}
+const saveP=()=>{try{localStorage.setItem('ifr-fm',JSON.stringify({up:FM.up,base:FM.base,ad:FM.ad,adOp:FM.adOp,z:FM.z,pl:FM.pl,tfc:FM.tfc}))}catch(e){}};
 const $=id=>document.getElementById(id);const R=Math.PI/180;
 const wx=(lon,z)=>(lon+180)/360*256*Math.pow(2,z);
 const wy=(lat,z)=>{const s=Math.sin(lat*R);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*Math.pow(2,z)};
@@ -4679,6 +4683,61 @@ function adcWarp(g,img){const G=g.g;const m=g.m;const det=m[0]*m[3]-m[1]*m[2];
       ctx.setTransform(M[0],M[1],M[2],M[3],M[4],M[5]);ctx.drawImage(img,0,0);ctx.restore()}}
   cv.className='adc white';cv.__geo={E0,N1,ppm};return cv}
 function drawAdc(){}
+/* ---- 他機（ADS-Bの公開データ） ----
+   みんなの受信機が集めたADS-Bの位置を、無料の公開APIから8秒ごとに取る。
+   受信機のない所・低い高度・ADS-Bを出していない機体は表示されない。衝突回避には使えない参考表示。 */
+const TFS=[
+  {n:'adsb.lol',u:(la,lo,r)=>'https://api.adsb.lol/v2/point/'+la+'/'+lo+'/'+r,lic:'adsb.lol (ODbL)'},
+  {n:'adsb.fi',u:(la,lo,r)=>'https://opendata.adsb.fi/api/v3/lat/'+la+'/lon/'+lo+'/dist/'+r,lic:'adsb.fi'},
+  {n:'airplanes.live',u:(la,lo,r)=>'https://api.airplanes.live/v2/point/'+la+'/'+lo+'/'+r,lic:'airplanes.live'}];
+const TF={ac:[],t:0,si:0,src:null,err:'',busy:false,timer:0,tick:0};
+const tfOn=()=>FM.on&&FM.tfc&&document.visibilityState==='visible';
+function tfRad(){const [W,H]=size();const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);return Math.max(15,Math.min(60,Math.ceil(Math.hypot(W,H)/2*mpp/1852)+5))}
+function tfNorm(a,now){const lat=a.lat!=null?a.lat:(a.lastPosition||{}).lat,lon=a.lon!=null?a.lon:(a.lastPosition||{}).lon;if(lat==null||lon==null)return null;
+  const seen=+(a.seen_pos!=null?a.seen_pos:a.seen||0);const gnd=a.alt_baro==='ground';
+  return {hex:a.hex,cs:String(a.flight||a.r||a.hex||'').trim(),reg:String(a.r||'').replace(/-/g,'').toUpperCase(),ty:a.t||'',lat:+lat,lon:+lon,
+    ab:gnd?null:(typeof a.alt_baro==='number'?a.alt_baro:null),ag:typeof a.alt_geom==='number'?a.alt_geom:null,gnd,
+    gs:a.gs!=null?+a.gs:null,trk:a.track!=null?+a.track:(a.true_heading!=null?+a.true_heading:null),vr:a.baro_rate!=null?+a.baro_rate:(a.geom_rate!=null?+a.geom_rate:null),
+    cat:a.category||'',t0:now-seen*1000}}
+async function tfFetch(){if(!tfOn()||TF.busy||!FM.c)return;TF.busy=true;const ref=FM.pos?[FM.pos.lat,FM.pos.lon]:FM.c;
+  const la=ref[0].toFixed(3),lo=ref[1].toFixed(3),r=tfRad();let ok=false,last='';
+  for(let k=0;k<TFS.length&&!ok;k++){const s=TFS[(TF.si+k)%TFS.length];
+    try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);const res=await fetch(s.u(la,lo,r),{cache:'no-store',signal:ctl.signal,credentials:'omit'});clearTimeout(to);
+      if(!res.ok){last=s.n+' '+res.status;continue}const j=await res.json();const now=Date.now();
+      TF.ac=(j.ac||j.aircraft||[]).map(a=>tfNorm(a,now)).filter(Boolean);TF.t=now;TF.src=s;TF.si=(TF.si+k)%TFS.length;TF.err='';ok=true}
+    catch(e){last=s.n+(e&&e.name==='AbortError'?' 応答なし':' 接続できません')}}
+  if(!ok){TF.err=last;if(Date.now()-TF.t>60000)TF.ac=[]}
+  TF.busy=false;req()}
+function tfStart(){tfStop();if(!tfOn())return;tfFetch();TF.timer=setInterval(tfFetch,8000);TF.tick=setInterval(req,1000)}
+function tfStop(){clearInterval(TF.timer);clearInterval(TF.tick);TF.timer=TF.tick=0}
+function tfDraw(s,inV){if(!FM.tfc)return;const now=Date.now();const p=FM.pos;const me=((S&&S.fpl&&S.fpl.id)||'').replace(/-/g,'').toUpperCase();
+  const myA=p&&p.alt!=null?p.alt/0.3048:null;let n=0,near=0;
+  for(const a of TF.ac){const age=(now-a.t0)/1000;if(age>60)continue;let q=[a.lat,a.lon];
+    if(a.gs>30&&a.trk!=null)q=gcDest(q,a.trk,a.gs*Math.min(age,30)/3600);
+    // 自機を除く（登録記号が一致、または自機のすぐそばで高度もほぼ同じ）
+    if(me&&a.reg&&a.reg===me)continue;
+    const alt=a.ag!=null?a.ag:a.ab;const dA=myA!=null&&alt!=null?alt-myA:null;
+    if(p&&gc([p.lat,p.lon],q)<0.3&&(dA!=null?Math.abs(dA)<400:(a.gnd?!(p.gs>40):true)))continue;
+    n++;if(!inV(q))continue;const [x,y]=scr(q);
+    const dist=p?gc([p.lat,p.lon],q):null;const close=!a.gnd&&dist!=null&&dist<5&&dA!=null&&Math.abs(dA)<1200;if(close)near++;
+    const col=a.gnd?'#AAB4BE':close?'#FFB547':'#6FE3FF';const op=age>20?0.45:1;
+    const heli=a.cat==='A7';const rot=(a.trk!=null?a.trk:0)-FM.rot;
+    let g='<g opacity="'+op+'" transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">';
+    if(a.trk==null)g+='<path d="M0,-8 L8,0 L0,8 L-8,0Z" fill="'+col+'" stroke="#000" stroke-width="1.5"/>';
+    else if(heli)g+='<g transform="rotate('+rot.toFixed(1)+')"><circle r="6" fill="'+col+'" stroke="#000" stroke-width="1.5"/><line x1="0" y1="-6" x2="0" y2="-13" stroke="'+col+'" stroke-width="3"/><line x1="-9" y1="-9" x2="9" y2="9" stroke="#000" stroke-width="1.2"/><line x1="9" y1="-9" x2="-9" y2="9" stroke="#000" stroke-width="1.2"/></g>';
+    else g+='<path transform="rotate('+rot.toFixed(1)+')" d="M0,-11 L7,9 L0,5 L-7,9Z" fill="'+col+'" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>';
+    // ラベル：便名（型式）と高度。自機の高度がわかるときはTCASのように差を100ft単位で出す
+    let al='';if(a.gnd)al='地上';else if(dA!=null){const h=Math.round(dA/100);al=(h>=0?'+':'−')+String(Math.abs(h)).padStart(2,'0')}else if(a.ab!=null)al=a.ab>=14000?'FL'+String(Math.round(a.ab/100)).padStart(3,'0'):Math.round(a.ab/100)*100+'ft';
+    if(!a.gnd&&a.vr!=null&&Math.abs(a.vr)>=500)al+=a.vr>0?'↑':'↓';
+    const l2=al+(a.gs!=null&&!a.gnd?' '+Math.round(a.gs)+'kt':'');
+    if(FM.z>=8||close)g+='<text x="11" y="-2" font-size="12" fill="'+col+'" font-weight="700">'+esc(a.cs)+(a.ty&&FM.z>=10?' <tspan font-size="10" font-weight="400">'+esc(a.ty)+'</tspan>':'')+'</text><text x="11" y="12" font-size="12" fill="'+col+'">'+esc(l2)+'</text>';
+    s.push(g+'</g>')}
+  TF.n=n;TF.near=near}
+function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle('on',!!FM.tfc);if(!FM.tfc){el.textContent='';b.textContent='他機';return}
+  b.textContent='他機'+(TF.t?' '+(TF.n||0):'');const age=TF.t?Math.round((Date.now()-TF.t)/1000):null;
+  if(!TF.t&&!TF.err){el.className='';el.textContent='他機：読み込み中…';return}
+  if(TF.err&&(!TF.t||age>30)){el.className='err';el.textContent='他機：取得できません（'+TF.err+'）。機内でインターネットにつながっていないと表示できません';return}
+  el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（5NM・±1200ft以内 '+TF.near+'機）':'')+' ・ '+age+'秒前 ・ データ：'+(TF.src?TF.src.lic:'')+' ・ 参考表示（衝突回避には使えません）'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
 function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(v=>v.toFixed(1)).join(',')).join(' ');
   const inV=q=>{const [x,y]=scr(q);return x>-60&&y>-60&&x<W+60&&y<H+60};
@@ -4702,6 +4761,7 @@ function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(
       const fs=k==='c'?(t===1?15:t===2?13:12):(t===1?14:12);const w=n.length*fs+(k==='m'?14:10);if(!fits(x,y,w))continue;
       if(k==='c')s.push('<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><circle r="'+(t===1?4:3)+'" fill="#fff" stroke="#000" stroke-width="1.2"/><text x="6" y="4" font-size="'+fs+'" fill="#fff" font-weight="'+(t<3?800:600)+'">'+n+'</text></g>');
       else s.push('<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><path d="M0,-6 L6,4 L-6,4Z" fill="#8B5A2B" stroke="#fff" stroke-width="1.2"/><text x="8" y="4" font-size="'+fs+'" fill="#FFE2B8" font-weight="700">'+n+'</text></g>')}}
+  tfDraw(s,inV);
   if(FM.trail.length>1)s.push('<polyline points="'+P(FM.trail)+'" fill="none" stroke="#FFD666" stroke-width="2.5" stroke-opacity=".85"/>');
   const p=FM.pos;if(p){const q=[p.lat,p.lon];const [x,y]=scr(q);
     if(p.acc&&p.acc>15){const rpx=p.acc/(156543.03*Math.cos(p.lat*R)/Math.pow(2,FM.z));if(rpx>8)s.push('<circle cx="'+x+'" cy="'+y+'" r="'+Math.min(rpx,400).toFixed(1)+'" fill="#3FA9FF" fill-opacity=".15" stroke="#3FA9FF" stroke-opacity=".6"/>')}
@@ -4737,7 +4797,8 @@ function render(){if(!FM.on)return;if(!FM.c){FM.c=(FM.pos?[FM.pos.lat,FM.pos.lon
   FM.rot=FM.up==='track'&&FM.pos&&FM.pos.trk!=null&&FM.pos.gs>3?FM.pos.trk:0;
   // 進行方向が上のときは、自機を画面の下寄りにして前方を広く見せる
   if(FM.follow&&FM.pos){FM.c=[FM.pos.lat,FM.pos.lon];if(FM.rot){const [W,H]=size();const mpp=156543.03*Math.cos(FM.pos.lat*R)/Math.pow(2,FM.z);FM.c=gcDest(FM.c,FM.rot,H*0.22*mpp/1852)}}
-  drawTiles();drawAdc();drawVec();readouts();
+  drawTiles();drawAdc();drawVec();readouts();tfInfo();
+  {const bh=$('fmBot').offsetHeight||64,nt=$('fmNote'),ti=$('fmTfcInfo');nt.style.bottom=(bh+6)+'px';ti.style.bottom=(bh+10+(nt.offsetHeight||14))+'px'}
   $('fmUp').textContent=FM.up==='track'?'進行方向':'北上';$('fmFollow').classList.toggle('on',FM.follow);$('fmAd').classList.toggle('on',FM.ad);$('fmPl').classList.toggle('on',FM.pl!==false);
   $('fmNote').textContent='参考表示（GPS）。航法・地上走行は承認された計器とチャート・管制の指示に従ってください。背景・地名：国土地理院'}
 let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
@@ -4753,9 +4814,9 @@ function onPos(e){const c=e.coords;const now=e.timestamp||Date.now();const prev=
 function onErr(e){const m=$('fmMsg');m.innerHTML=e&&e.code===1?'位置情報の使用が許可されていません。<br>設定でこのアプリ（ブラウザ）に位置情報を許可してください。<br><span style="font-size:12px">地図とルートは表示できます</span>':'GPSの位置を取得できません。空が見える場所で待ってください。';m.style.display='block';setTimeout(()=>{m.style.display='none'},6000)}
 function startGps(){if(!navigator.geolocation){onErr({code:2});return}try{FM.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){onErr({code:2})}}
 async function wake(){try{if('wakeLock' in navigator){FM.wl=await navigator.wakeLock.request('screen')}}catch(e){}}
-function open(){FM.on=true;$('fm').classList.add('on');$('fm').setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';buildRoute();FM.c=null;FM.follow=true;FM.autoZ=false;$('fmBase').value=FM.base;startGps();wake();req()}
-function close(){FM.on=false;$('fm').classList.remove('on');$('fm').setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(FM.watch!=null)try{navigator.geolocation.clearWatch(FM.watch)}catch(e){}FM.watch=null;try{FM.wl&&FM.wl.release()}catch(e){}FM.wl=null;saveP()}
-document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityState==='visible')wake()});
+function open(){FM.on=true;$('fm').classList.add('on');$('fm').setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';buildRoute();FM.c=null;FM.follow=true;FM.autoZ=false;$('fmBase').value=FM.base;startGps();wake();tfStart();req()}
+function close(){FM.on=false;$('fm').classList.remove('on');$('fm').setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(FM.watch!=null)try{navigator.geolocation.clearWatch(FM.watch)}catch(e){}FM.watch=null;try{FM.wl&&FM.wl.release()}catch(e){}FM.wl=null;tfStop();saveP()}
+document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityState==='visible'){wake();tfStart()}else tfStop()});
 window.addEventListener('resize',req);
 /* ---- 操作 ---- */
 function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
@@ -4776,6 +4837,7 @@ $('fmAd').onclick=()=>{FM.ad=!FM.ad;saveP();req()};
 $('fmAdView').onclick=()=>{const ref=FM.pos?[FM.pos.lat,FM.pos.lon]:FM.c;const nr=near(ref,30);const a=nr?nr[0]:S.route.dst;const c=(CHX[a]||[]).find(e=>e[0]==='AD');if(!c){toast&&toast('この飛行場のADチャートはありません');return}window.open(chartBase()+a+'/'+c[2][0],'_blank')};
 $('fmClose').onclick=close;
 $('fmPl').onclick=()=>{FM.pl=FM.pl===false?true:false;saveP();req()};
+$('fmTfc').onclick=()=>{FM.tfc=!FM.tfc;saveP();if(FM.tfc){TF.t=0;TF.err='';tfStart()}else{tfStop();TF.ac=[]}req()};
 window.fmOpen=open;window.FM=FM;
 // ヘッダーに「飛行モード」ボタン
 const tb=document.getElementById('themeBtn');if(tb&&!document.getElementById('fmBtn')){const b=document.createElement('button');b.className='sub';b.id='fmBtn';b.type='button';b.textContent='飛行モード';b.title='写真・地図に自機の位置を出します（GPS）';b.onclick=open;tb.parentNode.insertBefore(b,tb)}
@@ -4948,7 +5010,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261201033539';
+window.APPV='20261204132301';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
