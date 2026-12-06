@@ -4595,6 +4595,10 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fmBtns button.on,#fmBot button.on{background:#2F6FB2;border-color:#7FB2E8}
 #fmBot{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(0deg,rgba(6,12,20,.92),rgba(6,12,20,.7))}
 #fmBot .sp{flex:1}
+#fmErcOpL{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.82);color:#fff!important;font-size:13px!important;font-weight:700}
+#fmErcOpL[hidden]{display:none}
+#fmErcOp{width:150px;height:32px;accent-color:#7FB2E8}
+#fmErcOpV{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 #fmBot label{font-size:12px;color:#A9BCD0;display:flex;align-items:center;gap:6px}
 #fmBot input[type=range]{width:110px}
 #fmTaxi{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);max-width:min(62%,420px);padding:8px 12px;border-radius:12px;background:rgba(10,20,34,.86);border:1px solid rgba(255,214,102,.6);font-size:14px;line-height:1.5;display:none}
@@ -4628,6 +4632,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
     <button type="button" id="fmClose">閉じる</button>
     <select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select>
     <button type="button" id="fmErcBtn" title="エンルートチャートを重ねる（ARCのある所はARC、ほかはENRC）">チャート</button>
+    <label id="fmErcOpL" hidden>濃さ <input type="range" id="fmErcOp" min="10" max="100" step="5" value="100" aria-label="チャートの濃さ"> <span id="fmErcOpV">100%</span></label>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
     <button type="button" id="fmPl" class="on">地名</button>
     <button type="button" id="fmTfc" title="ADS-Bの公開データで周りの航空機を表示（参考）">他機</button>
@@ -4639,8 +4644,8 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 (function(){
 const FMB={photo:['seamlessphoto','jpg',18],std:['std','png',18],pale:['pale','png',18]};
 const FM={on:false,z:13,c:null,rot:0,up:'north',follow:true,base:'photo',ad:true,adOp:.85,trail:[],pos:null,wl:null,watch:null,tiles:new Map(),adc:new Map(),dirty:true,route:null,autoZ:false};
-try{const s=JSON.parse(localStorage.getItem('ifr-fm')||'{}');['up','base','ad','adOp','z','pl','tfc','erc'].forEach(k=>{if(s[k]!=null)FM[k]=s[k]})}catch(e){}
-const saveP=()=>{try{localStorage.setItem('ifr-fm',JSON.stringify({up:FM.up,base:FM.base,ad:FM.ad,adOp:FM.adOp,z:FM.z,pl:FM.pl,tfc:FM.tfc,erc:FM.erc}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('ifr-fm')||'{}');['up','base','ad','adOp','z','pl','tfc','erc','ercOp'].forEach(k=>{if(s[k]!=null)FM[k]=s[k]})}catch(e){}
+const saveP=()=>{try{localStorage.setItem('ifr-fm',JSON.stringify({up:FM.up,base:FM.base,ad:FM.ad,adOp:FM.adOp,z:FM.z,pl:FM.pl,tfc:FM.tfc,erc:FM.erc,ercOp:FM.ercOp}))}catch(e){}};
 const $=id=>document.getElementById(id);const R=Math.PI/180;
 const wx=(lon,z)=>(lon+180)/360*256*Math.pow(2,z);
 const wy=(lat,z)=>{const s=Math.sin(lat*R);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*Math.pow(2,z)};
@@ -4680,6 +4685,8 @@ function ercIdx(){if(ERC.asked)return;ERC.asked=true;fetch(ERCB+'index.json').th
 function drawErc(){const box=ercBox();const want=new Set();
   // 1つのボタンで重ねる：細かいARCがある所はARC、その外はENRCで埋める
   const layers=FM.erc?['enrc','arc']:[];$('fmErcBtn').classList.toggle('on',!!FM.erc);
+  // 濃さ（スライダー）：チャート全体の不透明度。下の写真・地図が透けて見える
+  {const op=FM.ercOp==null?100:FM.ercOp;box.style.opacity=op/100;$('fmErcOpL').hidden=!FM.erc;if(document.activeElement!==$('fmErcOp'))$('fmErcOp').value=op;$('fmErcOpV').textContent=op+'%'}
   if(layers.length)ercIdx();
   const [W,H]=size();
   for(const L of layers){const cf=ERCL[L];if(L==='arc'&&FM.z<cf.min-0.6)continue;
@@ -4882,6 +4889,8 @@ $('fmZin').onclick=()=>zoomAt(Math.round(FM.z)+1);$('fmZout').onclick=()=>zoomAt
 $('fmFollow').onclick=()=>{FM.follow=true;if(FM.pos)FM.c=[FM.pos.lat,FM.pos.lon];req()};
 $('fmUp').onclick=()=>{FM.up=FM.up==='track'?'north':'track';saveP();req()};
 $('fmBase').onchange=e=>{FM.base=e.target.value;saveP();req()};
+$('fmErcOp').oninput=e=>{FM.ercOp=+e.target.value;const b=$('fmErc');if(b)b.style.opacity=FM.ercOp/100;$('fmErcOpV').textContent=FM.ercOp+'%'};
+$('fmErcOp').onchange=()=>saveP();
 $('fmErcBtn').onclick=()=>{const was=FM.erc;FM.erc=FM.erc?'':'arc';if(FM.erc&&!was)FM.pl=false;/* チャートに地名が重なって読みにくいので、重ね始めたら地名は消す（ボタンで戻せる） */saveP();req()};
 $('fmAd').onclick=()=>{FM.ad=!FM.ad;saveP();req()};
 $('fmAdView').onclick=()=>{const ref=FM.pos?[FM.pos.lat,FM.pos.lon]:FM.c;const nr=near(ref,30);const a=nr?nr[0]:S.route.dst;const c=(CHX[a]||[]).find(e=>e[0]==='AD');if(!c){toast&&toast('この飛行場のADチャートはありません');return}window.open(chartBase()+a+'/'+c[2][0],'_blank')};
@@ -5061,7 +5070,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261206230244';
+window.APPV='20261206232052';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
