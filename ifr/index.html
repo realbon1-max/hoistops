@@ -254,6 +254,13 @@ svg.mini .plc{fill:#9A6508}svg.mini .pls{fill:#1F6FA8}svg.mini .plcr{font-size:c
 #chView.on{display:flex}
 #chView .bar{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px);background:var(--card);color:var(--ink);flex-wrap:wrap;padding-top:calc(8px + env(safe-area-inset-top))}
 #chView .bar b{flex:1;min-width:140px;font-size:14px}
+#chNav{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 10px;background:var(--card);border-top:1px solid var(--line,rgba(127,127,127,.25));-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#chNav:empty{display:none}
+#chNav .lb{font-size:11px;color:var(--muted,#888);white-space:nowrap;margin-left:4px}
+#chNav button{flex:none;min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.14);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+#chNav button.cn{border-color:#C0009A;box-shadow:inset 0 0 0 1px #C0009A}
+#chNav button.bk{background:transparent}
+#chNav .sep{flex:none;width:1px;align-self:stretch;background:var(--line,rgba(127,127,127,.35));margin:0 4px}
 #chView .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;touch-action:pan-x pan-y pinch-zoom}
 #chView img{display:block;width:100%;height:auto;max-width:none;filter:none}
 .chbtn{white-space:nowrap}
@@ -3538,13 +3545,37 @@ function plCtx(which){const P=procSel(),C=routeCalc();const rp=new Set([...(C.r&
 function chartBase(){return (/github\.io$/.test(location.hostname)&&/\/IFR\//i.test(location.pathname))||/^(localhost|127\.)/.test(location.hostname)?'charts/':'https://realbon1-max.github.io/IFR/charts/'}
 function chartsFor(apt,kind,short){const L=CHX[apt]||[];if(!short)return null;const n=nsp(short);const x=L.find(c=>c[0]===kind&&nsp(c[1])===n)||L.find(c=>c[0]===kind&&nsp(c[1]).includes(n))||L.find(c=>c[0]===kind&&n.includes(nsp(c[1]))&&c[1]);return x?{apt,kind,name:x[1]||short,files:x[2]}:null}
 function chartBtn(apt,kind,short,label){const c=chartsFor(apt,kind,short);if(!c)return '';return `<button type="button" class="sub chbtn" data-chart="${esc(apt)}|${kind}|${esc(short)}">${label||'AIPチャートを見る'}</button>`}
-let CHZ=1;
-function chartOpen(apt,kind,short,pg){const c=chartsFor(apt,kind,short);if(!c)return;let v=$('chView');if(!v){v=document.createElement('div');v.id='chView';v.innerHTML='<div class="bar"><b id="chT"></b><button class="sub" type="button" id="chPrev">前</button><span id="chPg" class="code"></span><button class="sub" type="button" id="chNext">次</button><button class="sub" type="button" id="chOut">－</button><button class="sub" type="button" id="chIn">＋</button><button class="act" type="button" id="chX">閉じる</button></div><div class="sc" id="chSc"><img id="chImg" alt="AIPチャート"></div>';document.body.appendChild(v);
+let CHZ=1,CHH=[],CHNAV=false;
+/* チャートを見ている画面から、次に見るチャートへ直接移る（STARのあとに続くアプローチなど） */
+function chLinked(apt,kind,name){const A=DB[apt]||{};const L=CHX[apt]||[];const n=nsp(name);
+  const fx=new Set(),end=new Set();
+  if(kind==='STAR'){for(const s of A.star||[]){const k=nsp(s[0]);if(!(k===n||k.includes(n)||n.includes(k)))continue;for(const e of s[2]||[]){const f=e[1]||[];f.forEach(x=>fx.add(x));if(f.length)end.add(f[f.length-1])}}}
+  const iacName=q=>{const m=nsp(q.n);const c=L.find(c=>c[0]==='APP'&&nsp(c[1])===m)||L.find(c=>c[0]==='APP'&&(nsp(c[1]).includes(m)||m.includes(nsp(c[1]))));return c&&c[1]};
+  const con=[];
+  if(end.size)for(const q of A.iac||[]){const r=q.r||{};const ent=[...(r.IAF||[]),...(r.IF||[])];const hitE=ent.some(x=>end.has(x));const hitA=!hitE&&[...ent,...(q.cp||[])].some(x=>end.has(x));
+    if(hitE||hitA){const cn=iacName(q);if(cn&&!con.includes(cn))con.push(cn)}}
+  return con}
+function chNav(apt,kind,name){const el=$('chNav');if(!el)return;const L=CHX[apt]||[];const b=(k,s,lab,cls)=>'<button type="button" data-k="'+k+'" data-s="'+esc(s)+'"'+(cls?' class="'+cls+'"':'')+'>'+esc(lab)+'</button>';
+  let h='';if(CHH.length){const p=CHH[CHH.length-1];h+='<button type="button" class="bk" data-back="1">‹ '+esc(p[1]||'前のチャート')+'</button><span class="sep"></span>'}
+  const app=L.filter(c=>c[0]==='APP').map(c=>c[1]);
+  if(kind==='STAR'){const con=chLinked(apt,kind,name);
+    if(con.length)h+='<span class="lb">このSTARから続く進入</span>'+con.map(s=>b('APP',s,s,'cn')).join('');
+    const rest=app.filter(s=>!con.includes(s));if(rest.length)h+=(con.length?'<span class="sep"></span><span class="lb">ほかの進入</span>':'<span class="lb">進入</span>')+rest.map(s=>b('APP',s,s)).join('')}
+  else if(kind==='APP'){const m=(name.match(/RWY\s*(\d{2}[LRC]?)/)||[])[1];const same=app.filter(s=>s!==name&&m&&s.includes(m));
+    if(same.length)h+='<span class="lb">同じ滑走路の進入</span>'+same.map(s=>b('APP',s,s)).join('')+'<span class="sep"></span>';
+    h+=L.filter(c=>c[0]==='AD').map(c=>b('AD',c[1],/APDC/.test(c[1])?'駐機場チャート':/GMC/.test(c[1])?'地上走行チャート':'ADチャート'+(c[1].match(/-\s*(\d)/)?' '+c[1].match(/-\s*(\d)/)[1]:''))).join('')}
+  else if(kind==='SID'){h+=L.filter(c=>c[0]==='AD').map(c=>b('AD',c[1],/APDC/.test(c[1])?'駐機場チャート':/GMC/.test(c[1])?'地上走行チャート':'ADチャート'+(c[1].match(/-\s*(\d)/)?' '+c[1].match(/-\s*(\d)/)[1]:''))).join('')}
+  el.innerHTML=h.replace(/(<span class="sep"><\/span>)+$/,'')}
+function chartOpen(apt,kind,short,pg){const c=chartsFor(apt,kind,short);if(!c)return;let v=$('chView');if(!v){v=document.createElement('div');v.id='chView';v.innerHTML='<div class="bar"><b id="chT"></b><button class="sub" type="button" id="chPrev">前</button><span id="chPg" class="code"></span><button class="sub" type="button" id="chNext">次</button><button class="sub" type="button" id="chOut">－</button><button class="sub" type="button" id="chIn">＋</button><button class="act" type="button" id="chX">閉じる</button></div><div id="chNav"></div><div class="sc" id="chSc"><img id="chImg" alt="AIPチャート"></div>';document.body.appendChild(v);
+    $('chNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=v.dataset.a;
+      if(b.dataset.back){const p=CHH.pop();if(p){CHNAV=true;chartOpen(a,p[0],p[1],0);CHNAV=false}return}
+      CHH.push([v.dataset.k,v.dataset.s]);CHNAV=true;chartOpen(a,b.dataset.k,b.dataset.s,0);CHNAV=false});
     $('chX').onclick=()=>{v.classList.remove('on');document.body.style.overflow=''};$('chIn').onclick=()=>{CHZ=Math.min(4,CHZ*1.4);$('chImg').style.width=(CHZ*100)+'%'};$('chOut').onclick=()=>{CHZ=Math.max(1,CHZ/1.4);$('chImg').style.width=(CHZ*100)+'%'};
     $('chPrev').onclick=()=>chartOpen(v.dataset.a,v.dataset.k,v.dataset.s,(+v.dataset.p||0)-1);$('chNext').onclick=()=>chartOpen(v.dataset.a,v.dataset.k,v.dataset.s,(+v.dataset.p||0)+1)}
   const n=c.files.length;pg=Math.max(0,Math.min(n-1,pg||0));v.dataset.a=apt;v.dataset.k=kind;v.dataset.s=short;v.dataset.p=pg;
   $('chT').textContent=`${apt}　${({SID:'SID',STAR:'STAR',APP:'進入',AD:'飛行場'})[kind]}　${c.name}`;$('chPg').textContent=n>1?`${pg+1}/${n}`:'';$('chPrev').style.display=$('chNext').style.display=n>1?'':'none';
-  const img=$('chImg');img.onerror=()=>{$('chT').textContent+='（チャートを読み込めません。インターネット接続を確認してください）'};img.src=chartBase()+apt+'/'+c.files[pg];CHZ=1;img.style.width='100%';$('chSc').scrollTo(0,0);v.classList.add('on');document.body.style.overflow='hidden'}
+  const img=$('chImg');img.onerror=()=>{$('chT').textContent+='（チャートを読み込めません。インターネット接続を確認してください）'};img.src=chartBase()+apt+'/'+c.files[pg];CHZ=1;img.style.width='100%';$('chSc').scrollTo(0,0);v.classList.add('on');document.body.style.overflow='hidden';
+  if(!CHNAV&&!(v.dataset.a===apt&&v.dataset.pk===kind+'|'+short))CHH=[];v.dataset.pk=kind+'|'+short;chNav(apt,kind,c.name)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chart]');if(!b)return;e.preventDefault();const [a,k,s]=b.dataset.chart.split('|');chartOpen(a,k,s,0)});
 async function chartsSave(apts){const st=$('chSaveSt');const files=[];apts.filter(Boolean).forEach(a=>(CHX[a]||[]).forEach(c=>c[2].forEach(f=>files.push(chartBase()+a+'/'+f))));if(!files.length)return;
   try{const cc=await caches.open('ifr-charts');let n=0;for(const u of files){try{const hit=await cc.match(u);if(!hit){const r=await fetch(u);if(r.ok)await cc.put(u,r)}}catch(e){}n++;if(st)st.textContent=`保存中 ${n}/${files.length}`}if(st)st.textContent=`${files.length}枚を端末に保存しました（電波がなくても開けます）`}catch(e){if(st)st.textContent='この表示環境では保存できません'}}
@@ -5110,7 +5141,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261206234127';
+window.APPV='20261206235124';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
