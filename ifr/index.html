@@ -4627,7 +4627,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
   <div id="fmBot">
     <button type="button" id="fmClose">閉じる</button>
     <select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select>
-    <select id="fmErcSel" aria-label="チャートを重ねる"><option value="">チャートなし</option><option value="enrc">ENRC重ね</option><option value="arc">ARC重ね</option></select>
+    <button type="button" id="fmErcBtn" title="エンルートチャートを重ねる（ARCのある所はARC、ほかはENRC）">チャート</button>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
     <button type="button" id="fmPl" class="on">地名</button>
     <button type="button" id="fmTfc" title="ADS-Bの公開データで周りの航空機を表示（参考）">他機</button>
@@ -4672,17 +4672,20 @@ function drawTiles(){const B=FMB[FM.base]||FMB.photo;const zi=Math.max(5,Math.mi
 /* ---- エンルートチャート（ENRC・ARC）の重ね合わせ ----
    AIPのENRC・ARCのPDFを、地図と同じ256pxのタイルに切り直したもの（ランベルト図法から位置を合わせて変換済み）。
    ENRC：z5〜6はENRC4、z7〜10はENRC1〜3。ARC：z8〜11。より拡大したときは一番細かいタイルを引き伸ばす。 */
-const ERCB='https://realbon1-max.github.io/IFR/erc/20261126/';
+const ERCB='https://realbon1-max.github.io/IFR/erc/20261126-2/';
 const ERCL={enrc:{min:5,max:10},arc:{min:8,max:11}};
 const ERC={idx:null,tiles:new Map(),asked:false};
 function ercBox(){let b=$('fmErc');if(!b){b=document.createElement('div');b.id='fmErc';$('fmRot').appendChild(b)}return b}
 function ercIdx(){if(ERC.asked)return;ERC.asked=true;fetch(ERCB+'index.json').then(r=>r.ok?r.json():null).then(j=>{if(j){ERC.idx={};for(const k in j)ERC.idx[k]=new Set(j[k]);req()}}).catch(()=>{})}
 function drawErc(){const box=ercBox();const want=new Set();
-  const layers=FM.erc==='arc'?['enrc','arc']:FM.erc==='enrc'?['enrc']:[];
+  // 1つのボタンで重ねる：細かいARCがある所はARC、その外はENRCで埋める
+  const layers=FM.erc?['enrc','arc']:[];$('fmErcBtn').classList.toggle('on',!!FM.erc);
   if(layers.length)ercIdx();
   const [W,H]=size();
   for(const L of layers){const cf=ERCL[L];if(L==='arc'&&FM.z<cf.min-0.6)continue;
-    const zi=Math.max(cf.min,Math.min(cf.max,Math.floor(FM.z+0.15)));const f=Math.pow(2,FM.z-zi);const ts=256*f;
+    // 高精細の画面（iPadなど）では1段細かいタイルを縮めて使い、文字をくっきりさせる
+    const dz=Math.log2(Math.min(2,window.devicePixelRatio||1));
+    const zi=Math.max(cf.min,Math.min(cf.max,Math.floor(FM.z+dz+0.3)));const f=Math.pow(2,FM.z-zi);const ts=256*f;
     const r=Math.hypot(W,H)/2+ts;const cx=wx(FM.c[1],zi),cy=wy(FM.c[0],zi);
     const x0=Math.floor((cx-r/f)/256),x1=Math.floor((cx+r/f)/256),y0=Math.floor((cy-r/f)/256),y1=Math.floor((cy+r/f)/256);
     if((x1-x0+1)*(y1-y0+1)>400)continue;
@@ -4860,7 +4863,7 @@ function onPos(e){const c=e.coords;const now=e.timestamp||Date.now();const prev=
 function onErr(e){const m=$('fmMsg');m.innerHTML=e&&e.code===1?'位置情報の使用が許可されていません。<br>設定でこのアプリ（ブラウザ）に位置情報を許可してください。<br><span style="font-size:12px">地図とルートは表示できます</span>':'GPSの位置を取得できません。空が見える場所で待ってください。';m.style.display='block';setTimeout(()=>{m.style.display='none'},6000)}
 function startGps(){if(!navigator.geolocation){onErr({code:2});return}try{FM.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){onErr({code:2})}}
 async function wake(){try{if('wakeLock' in navigator){FM.wl=await navigator.wakeLock.request('screen')}}catch(e){}}
-function open(){FM.on=true;$('fm').classList.add('on');$('fm').setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';buildRoute();FM.c=null;FM.follow=true;FM.autoZ=false;$('fmBase').value=FM.base;$('fmErcSel').value=FM.erc||'';startGps();wake();tfStart();req()}
+function open(){FM.on=true;$('fm').classList.add('on');$('fm').setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';buildRoute();FM.c=null;FM.follow=true;FM.autoZ=false;$('fmBase').value=FM.base;startGps();wake();tfStart();req()}
 function close(){FM.on=false;$('fm').classList.remove('on');$('fm').setAttribute('aria-hidden','true');document.documentElement.style.overflow='';if(FM.watch!=null)try{navigator.geolocation.clearWatch(FM.watch)}catch(e){}FM.watch=null;try{FM.wl&&FM.wl.release()}catch(e){}FM.wl=null;tfStop();saveP()}
 document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityState==='visible'){wake();tfStart()}else tfStop()});
 window.addEventListener('resize',req);
@@ -4879,7 +4882,7 @@ $('fmZin').onclick=()=>zoomAt(Math.round(FM.z)+1);$('fmZout').onclick=()=>zoomAt
 $('fmFollow').onclick=()=>{FM.follow=true;if(FM.pos)FM.c=[FM.pos.lat,FM.pos.lon];req()};
 $('fmUp').onclick=()=>{FM.up=FM.up==='track'?'north':'track';saveP();req()};
 $('fmBase').onchange=e=>{FM.base=e.target.value;saveP();req()};
-$('fmErcSel').onchange=e=>{const was=FM.erc;FM.erc=e.target.value||'';if(FM.erc&&!was)FM.pl=false;/* チャートに地名が重なって読みにくいので、重ね始めたら地名は消す（ボタンで戻せる） */saveP();req()};
+$('fmErcBtn').onclick=()=>{const was=FM.erc;FM.erc=FM.erc?'':'arc';if(FM.erc&&!was)FM.pl=false;/* チャートに地名が重なって読みにくいので、重ね始めたら地名は消す（ボタンで戻せる） */saveP();req()};
 $('fmAd').onclick=()=>{FM.ad=!FM.ad;saveP();req()};
 $('fmAdView').onclick=()=>{const ref=FM.pos?[FM.pos.lat,FM.pos.lon]:FM.c;const nr=near(ref,30);const a=nr?nr[0]:S.route.dst;const c=(CHX[a]||[]).find(e=>e[0]==='AD');if(!c){toast&&toast('この飛行場のADチャートはありません');return}window.open(chartBase()+a+'/'+c[2][0],'_blank')};
 $('fmClose').onclick=close;
@@ -5058,7 +5061,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261205030044';
+window.APPV='20261206230244';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
