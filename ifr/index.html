@@ -4595,10 +4595,25 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fmBtns button.on,#fmBot button.on{background:#2F6FB2;border-color:#7FB2E8}
 #fmBot{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(0deg,rgba(6,12,20,.92),rgba(6,12,20,.7))}
 #fmBot .sp{flex:1}
-#fmErcOpL{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.82);color:#fff!important;font-size:13px!important;font-weight:700}
+#fmApM{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);width:min(420px,calc(100% - 24px));max-height:calc(100% - 240px);display:flex;flex-direction:column;background:rgba(10,20,34,.96);border:1px solid rgba(127,212,255,.5);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5;overflow:hidden}
+#fmApM[hidden]{display:none}
+#fmApM .hd{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+#fmApM .hd b{font-size:17px;color:#7FD4FF}#fmApM .hd span{flex:1;font-size:13px;color:#C9D6E3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fmApM .hd button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700}
+#fmApM .bd{overflow:auto;padding:8px 10px 12px;-webkit-overflow-scrolling:touch}
+#fmApM .cat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fmApM .cat button,#fmApM .it{min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;font-weight:700;text-align:left;padding:8px 12px}
+#fmApM .cat button small{display:block;font-size:11px;font-weight:400;color:#A9BCD0}
+#fmApM .cat button:disabled{opacity:.35}
+#fmApM .it{display:block;width:100%;min-height:46px;margin:0 0 6px;font-size:14px}
+#fmApM .it small{color:#A9BCD0;font-weight:400;margin-left:6px}
+#fmApM h4{margin:10px 2px 6px;font-size:12px;color:#7FD4FF;font-weight:700}
+#chView{z-index:260}
+#fmErcOpL{display:flex;align-items:center;gap:4px;min-height:48px;padding:0 8px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.82);color:#fff!important;font-size:12px!important;font-weight:700}
 #fmErcOpL[hidden]{display:none}
-#fmErcOp{width:150px;height:32px;accent-color:#7FB2E8}
-#fmErcOpV{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#fm #fmErcOp{width:72px!important;min-width:0;height:28px;margin:0;padding:0;accent-color:#7FB2E8}
+#fm #fmErcOpL:focus-within{outline:none}
+#fmErcOpV{min-width:2.4em;text-align:right;font-size:11px;font-variant-numeric:tabular-nums}
 #fmBot label{font-size:12px;color:#A9BCD0;display:flex;align-items:center;gap:6px}
 #fmBot input[type=range]{width:110px}
 #fmTaxi{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);max-width:min(62%,420px);padding:8px 12px;border-radius:12px;background:rgba(10,20,34,.86);border:1px solid rgba(255,214,102,.6);font-size:14px;line-height:1.5;display:none}
@@ -4626,13 +4641,14 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
     <button type="button" id="fmZout" aria-label="縮小">－</button>
   </div>
   <div id="fmMsg"></div>
+  <div id="fmApM" hidden></div>
   <div id="fmTfcInfo"></div>
   <div id="fmNote"></div>
   <div id="fmBot">
     <button type="button" id="fmClose">閉じる</button>
     <select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select>
     <button type="button" id="fmErcBtn" title="エンルートチャートを重ねる（ARCのある所はARC、ほかはENRC）">チャート</button>
-    <label id="fmErcOpL" hidden>濃さ <input type="range" id="fmErcOp" min="10" max="100" step="5" value="100" aria-label="チャートの濃さ"> <span id="fmErcOpV">100%</span></label>
+    <label id="fmErcOpL" hidden><input type="range" id="fmErcOp" min="10" max="100" step="5" value="100" aria-label="チャートの濃さ"> <span id="fmErcOpV">100%</span></label>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
     <button type="button" id="fmPl" class="on">地名</button>
     <button type="button" id="fmTfc" title="ADS-Bの公開データで周りの航空機を表示（参考）">他機</button>
@@ -4876,14 +4892,38 @@ document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityS
 window.addEventListener('resize',req);
 /* ---- 操作 ---- */
 function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
-const ptr=new Map();let pinch=null,lastTap=0;
+/* ---- 飛行場をタップ：ADチャート・SID・STAR・アプローチの一覧からチャートを開く ---- */
+const APK=[['AD','ADチャート'],['SID','SID'],['STAR','STAR'],['APP','アプローチ']];
+function apHit(cx,cy){if(FM.z<7.5)return null;const r=$('fmSvg').getBoundingClientRect();const tx=cx-r.left,ty=cy-r.top;let best=null,bd=1e9;
+  for(const k of Object.keys(DB)){const A=DB[k];if(!A||!A.p||!(CHX[k]||[]).length)continue;const [x,y]=scr(A.p);const dx=tx-x,dy=ty-y;
+    // 印（丸）と、その右上の空港コードの文字もタップできるように
+    if(dx<-24||dx>62||dy<-28||dy>22)continue;const d=Math.hypot(Math.max(0,Math.abs(dx)-(dx>0?30:0)),dy);if(d<bd){bd=d;best=k}}
+  return best}
+function apGroups(k,kind){const L=(CHX[k]||[]).filter(c=>c[0]===kind);const G=new Map();const add=(g,c,lab)=>{if(!G.has(g))G.set(g,[]);G.get(g).push([c,lab])};
+  for(const c of L){const n=c[1]||'';
+    if(kind==='AD'){const lab=/APDC/.test(n)?'駐機場チャート（APDC）':/GMC/.test(n)?'地上走行チャート（GMC）':'飛行場チャート（ADC）'+(n.match(/-\s*(\d)/)?' その'+n.match(/-\s*(\d)/)[1]:'');add('',c,lab)}
+    else if(kind==='APP'){const m=n.match(/RWY\s*(\d{2}[LRC]?)/);add(m?'RWY'+m[1]:'周回進入など（滑走路の指定なし）',c,n)}
+    else add(/RNAV|RNP/i.test(n)?'RNAV':'従来の航法（VOR など）',c,n)}
+  return [...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}))}
+function apMenu(k,kind){const M=$('fmApM');if(!k){M.hidden=true;return}const A=DB[k]||{};
+  let bd='';
+  if(!kind){bd='<div class="cat">'+APK.map(([kd,lab])=>{const n=(CHX[k]||[]).filter(c=>c[0]===kd).length;return '<button type="button" data-apk="'+kd+'"'+(n?'':' disabled')+'>'+lab+'<small>'+(n?n+'件':'なし')+'</small></button>'}).join('')+'</div>'}
+  else{for(const [g,items] of apGroups(k,kind)){if(g)bd+='<h4>'+esc(g)+'</h4>';bd+=items.map(([c,lab])=>'<button type="button" class="it" data-apc="'+esc(c[1])+'">'+esc(lab)+(c[2].length>1?'<small>'+c[2].length+'ページ</small>':'')+'</button>').join('')}}
+  M.innerHTML='<div class="hd">'+(kind?'<button type="button" data-apb="1" aria-label="戻る">‹ 戻る</button>':'')+'<b>'+esc(k)+'</b><span>'+esc(kind?(APK.find(x=>x[0]===kind)||[])[1]:(A.n||''))+'</span><button type="button" data-apx="1" aria-label="閉じる">✕</button></div><div class="bd">'+bd+'</div>';
+  M.dataset.k=k;M.dataset.kind=kind||'';M.hidden=false}
+$('fmApM').addEventListener('click',e=>{const M=$('fmApM');const b=e.target.closest('button');if(!b)return;const k=M.dataset.k;
+  if(b.dataset.apx)apMenu(null);else if(b.dataset.apb)apMenu(k);else if(b.dataset.apk)apMenu(k,b.dataset.apk);
+  else if(b.dataset.apc!=null)chartOpen(k,M.dataset.kind,b.dataset.apc,0)});
+const ptr=new Map();let pinch=null,lastTap=0;let tapS=null,tapT=0;
 const map=$('fmMap');
-map.addEventListener('pointerdown',e=>{map.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:FM.z}}
-  const t=Date.now();if(ptr.size===1&&t-lastTap<300){zoomAt(FM.z+1,e.clientX,e.clientY)}lastTap=t});
+map.addEventListener('pointerdown',e=>{clearTimeout(tapT);tapS=ptr.size===0?[e.clientX,e.clientY,Date.now()]:null;map.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:FM.z}}
+  const t=Date.now();if(ptr.size===1&&t-lastTap<300){zoomAt(FM.z+1,e.clientX,e.clientY);tapS=null;lastTap=0;return}lastTap=t});
 map.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const pr=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.z+Math.log2(d/pinch.d),(a[0]+b[0])/2,(a[1]+b[1])/2);return}
   if(ptr.size===1){const dx=e.clientX-pr[0],dy=e.clientY-pr[1];if(Math.abs(dx)+Math.abs(dy)<1)return;FM.follow=false;const [W,H]=size();const c=unscr(W/2-dx,H/2-dy);FM.c=c;req()}});
-const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+const up=e=>{const was=ptr.has(e.pointerId)&&ptr.size===1;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
+  // 動かさずに短く触れたら「タップ」。2回目のタップ（拡大）と区別するため少し待ってから飛行場を調べる
+  if(e.type==='pointerup'&&was&&tapS&&Math.hypot(e.clientX-tapS[0],e.clientY-tapS[1])<10&&Date.now()-tapS[2]<500){const x=e.clientX,y=e.clientY;tapT=setTimeout(()=>{const k=apHit(x,y);if(k)apMenu(k);else apMenu(null)},300)}tapS=null};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
 map.addEventListener('wheel',e=>{e.preventDefault();zoomAt(FM.z-e.deltaY/300,e.clientX,e.clientY)},{passive:false});
 $('fmZin').onclick=()=>zoomAt(Math.round(FM.z)+1);$('fmZout').onclick=()=>zoomAt(Math.round(FM.z)-1);
 $('fmFollow').onclick=()=>{FM.follow=true;if(FM.pos)FM.c=[FM.pos.lat,FM.pos.lon];req()};
@@ -5070,7 +5110,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261206232052';
+window.APPV='20261206234127';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
