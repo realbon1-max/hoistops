@@ -4624,8 +4624,11 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fmBtns{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 86px);display:flex;flex-direction:column;gap:8px}
 #fmBtns button,#fmBot button,#fmBot select{min-width:52px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,34,.82);color:#fff;font:inherit;font-size:14px;font-weight:700;padding:6px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #fmBtns button.on,#fmBot button.on{background:#2F6FB2;border-color:#7FB2E8}
-#fmBot{position:absolute;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:linear-gradient(0deg,rgba(6,12,20,.92),rgba(6,12,20,.7))}
+#fmBot{position:absolute;left:0;right:0;bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center;background:linear-gradient(0deg,rgba(6,12,20,.92),rgba(6,12,20,.7))}
 #fmBot .sp{flex:1}
+#fmBot::-webkit-scrollbar{display:none}
+#fmBot>*{flex:none}
+#fm #fmBot button,#fm #fmBot select{padding:6px 9px;font-size:13px;white-space:nowrap}
 #fmApM{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);width:min(420px,calc(100% - 24px));max-height:calc(100% - 240px);display:flex;flex-direction:column;background:rgba(10,20,34,.96);border:1px solid rgba(127,212,255,.5);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:5;overflow:hidden}
 #fmApM[hidden]{display:none}
 #fmApM .hd{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -5144,7 +5147,7 @@ setTimeout(all,600);
 })();
 </script>
 <script>
-window.APPV='20261207000246';
+window.APPV='20261207000547';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
