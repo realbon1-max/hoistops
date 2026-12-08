@@ -4011,7 +4011,7 @@ function v3Step(st,dt){ const T=THREE, ac=st.ac; if(!ac) return; const K=st.rc?s
 }
 function v3HudUpd(st,y,gy,h,f){
   if(!st.hudT||performance.now()-st.hudT>200){ st.hudT=performance.now(); const hud=$('v3Hud'); if(hud){ const agl=(y-gy)/st.ex, msl=(y/st.ex)+st.zc, vv=(st.vg&&!st.scn)?st.vg:st.v, gs=Math.hypot(vv[0],vv[1])/f*1.944, vs=vv[2]/f*196.85;
-      hud.innerHTML=`<span><small>機首</small><b>${String(Math.round(((h/RAD)%360+360)%360)||360).padStart(3,'0')}°</b></span><span><small>車輪高 AGL</small><b>${Math.round((agl-V3WH)*FT).toLocaleString()} ft</b></span>${(()=>{ const obs=+(($('mObs')||{}).value)||0, hw=agl-V3WH-obs, ige=hw<=ROTOR_D; return `<span class="${ige?'ige':'oge'}"><small>${obs>0?`障害物上 ${Math.round(Math.max(0,hw)*FT)} ft`:'ホバリング'}</small><b>${ige?'IGE':'OGE'}</b></span>`; })()}<span><small>海抜</small><b>${Math.round(msl*FT).toLocaleString()} ft</b></span><span><small>${st.vg&&!st.scn?'対地':'速度'}</small><b>${Math.round(gs)} kt</b></span>${st.vg&&!st.scn?`<span><small>対気</small><b>${Math.round(Math.hypot(st.v[0],st.v[1])*1.944)} kt</b></span><span><small>風の上下</small><b>${(st.wind3[1]>=0?'+':'')+Math.round(st.wind3[1]*196.85/50)*50} fpm</b></span>`:''}<span><small>昇降</small><b>${vs>=0?'+':''}${Math.round(vs/50)*50} fpm</b></span>${!st.scn&&Math.abs(st.bank||0)>2*RAD?`<span><small>バンク</small><b>${Math.round(Math.abs(st.bank)/RAD)}° ${(1/Math.cos(st.bank)).toFixed(1)}G</b></span>`:''}${f>1?`<span><small>早回し</small><b>×${f.toFixed(0)}</b></span>`:''}${st.hs&&st.H&&st.H.wind?`<span><small>現場の風</small><b>${String(Math.round(st.H.wind.wd)%360||360).padStart(3,'0')}°/${Math.round(st.H.wind.ws)} kt</b></span>`:''}${st.hs&&st.H?`<span class="hsh"><small>ワイヤー</small><b>${Math.round(st.H.L*FT)} ft</b></span><span class="hsh"><small>吊り荷 対地</small><b>${Math.round(st.H.agl*FT)} ft</b></span><span class="hsh${st.H.ang>15?' w':''}"><small>振れ角</small><b>${Math.round(st.H.ang)}°</b></span>${st.H.dw>0.5?`<span class="hsh${st.H.dw>17?' w':''}"><small>吊り荷の風</small><b>${Math.round(st.H.dw)} m/s</b></span>`:''}`:''}`; } } }
+      hud.innerHTML=`<span><small>機首</small><b>${String(Math.round(((h/RAD)%360+360)%360)||360).padStart(3,'0')}°</b></span><span><small>車輪高 AGL</small><b>${Math.round((agl-V3WH)*FT).toLocaleString()} ft</b></span>${(()=>{ const obs=+(($('mObs')||{}).value)||0, hw=agl-V3WH-obs, ige=hw<=ROTOR_D; return `<span class="${ige?'ige':'oge'}"><small>${obs>0?`障害物上 ${Math.round(Math.max(0,hw)*FT)} ft`:'ホバリング'}</small><b>${ige?'IGE':'OGE'}</b></span>`; })()}<span><small>海抜</small><b>${Math.round(msl*FT).toLocaleString()} ft</b></span><span><small>${st.vg&&!st.scn?'対地':'速度'}</small><b>${Math.round(gs)} kt</b></span>${st.vg&&!st.scn?`<span><small>対気</small><b>${Math.round(Math.hypot(st.v[0],st.v[1])*1.944)} kt</b></span><span><small>風の上下</small><b>${(st.wind3[1]>=0?'+':'')+Math.round(st.wind3[1]*196.85/50)*50} fpm</b></span>`:''}<span><small>昇降</small><b>${vs>=0?'+':''}${Math.round(vs/50)*50} fpm</b></span>${!st.scn&&Math.abs(st.bank||0)>2*RAD?`<span><small>バンク</small><b>${Math.round(Math.abs(st.bank)/RAD)}° ${(st.nG!=null?st.nG:1/Math.cos(st.bank)).toFixed(1)}G</b></span>`:''}${f>1?`<span><small>早回し</small><b>×${f.toFixed(0)}</b></span>`:''}${st.hs&&st.H&&st.H.wind?`<span><small>現場の風</small><b>${String(Math.round(st.H.wind.wd)%360||360).padStart(3,'0')}°/${Math.round(st.H.wind.ws)} kt</b></span>`:''}${st.hs&&st.H?`<span class="hsh"><small>ワイヤー</small><b>${Math.round(st.H.L*FT)} ft</b></span><span class="hsh"><small>吊り荷 対地</small><b>${Math.round(st.H.agl*FT)} ft</b></span><span class="hsh${st.H.ang>15?' w':''}"><small>振れ角</small><b>${Math.round(st.H.ang)}°</b></span>${st.H.dw>0.5?`<span class="hsh${st.H.dw>17?' w':''}"><small>吊り荷の風</small><b>${Math.round(st.H.dw)} m/s</b></span>`:''}`:''}`; } } }
 // ==== ホイスト：ワイヤーで吊った荷（救助員）を振り子として計算し、ダウンウォッシュ（吹き下ろし）を粒子で表示 ====
 function v3HoistVis(st,on){ const T=THREE; if(!st.sc) return;
   if(on&&!st.H){ const k=st.acK||1, g=new T.Group(); st.sc.add(g);
@@ -4032,7 +4032,7 @@ function v3Cut(st){ const H=st.H; if(!H||H.cutP||H.L<0.3) return; H.cutP=(H.snag
 function v3HReset(st){ const H=st.H; if(!H) return; if(H.cutP){ H.L=H.Lsave||H.L; H.cutP=null; } H.snag=null; H.P=null; v3HSnagUI(st); }
 function v3Hoist(st,dt){ const T=THREE, H=st.H, ac=st.ac; if(!H||!ac) return; const ex=st.ex, kx=111320*Math.cos(st.lat*RAD), ky=110540, k=st.acK||1;
   const gyR=(x,z)=>{ const q=st.yOf(st.lat-z/ky,st.lon+x/kx); return q?q[1]/ex:-1e9; };     // 地表の高さ（実寸 m・現場標高基準）
-  const Lmax=(+RC.cable||295)/FT; if(st.hw){ H.L=Math.max(0,Math.min(Lmax,H.L+st.hw*1.5*dt)); if(H.L>=Lmax||H.L<=0) st.hw=0; }
+  const Lmax=(+RC.cable||295)/FT; { const tv=(st.hw||0)*(window.v3HwSpd?v3HwSpd(st):1.5); H.wv=(H.wv||0)+Math.max(-1.2*dt,Math.min(1.2*dt,tv-(H.wv||0))); if(Math.abs(H.wv)>1e-4){ H.L=Math.max(0,Math.min(Lmax,H.L+H.wv*dt)); if(H.L>=Lmax||H.L<=0){ st.hw=0; H.wv=0; } } }
   const hb=ac.localToWorld(new T.Vector3(1.75,0.9,-0.4)), hk=new T.Vector3(hb.x,hb.y/ex,hb.z);   // フック位置（実寸）
   if(!H.P){ H.P=hk.clone(); H.V.set(0,0,0); H.hp=hk.clone(); }
   const vh=hk.clone().sub(H.hp).divideScalar(Math.max(dt,1e-3)); H.hp=hk.clone();
@@ -4050,13 +4050,13 @@ function v3Hoist(st,dt){ const T=THREE, H=st.H, ac=st.ac; if(!H||!ac) return; co
   else if(H.snag){ // 引っかかり中：末端は支点に固定。ワイヤーは支点まで（張れば機体を引く＝v3ScnStep 側で拘束）
     H.P.copy(H.snag); H.V.set(0,0,0); }
   else if(H.L<0.3){ H.P.copy(hk); H.V.copy(vh); }
-  else{ const n=6, h=dt/n; for(let it=0;it<n;it++){ const ua=air(H.P), rel=ua.clone().sub(H.V), dr=rel.clone().multiplyScalar(0.5*1.1*CdA*rel.length()/mL);
+  else{ const kS=window.hkS?hkS(H,mL):3e4, om=Math.sqrt(kS/mL), n=Math.min(80,Math.max(6,Math.ceil(dt*om/0.25))), h=dt/n; let Tmax=0, Tv=null; for(let it=0;it<n;it++){ const ua=air(H.P), rel=ua.clone().sub(H.V), dr=rel.clone().multiplyScalar(0.5*1.1*CdA*rel.length()/mL);
       H.V.addScaledVector(new T.Vector3(0,-9.81,0).add(dr),h); H.V.multiplyScalar(1-0.08*h); H.P.addScaledVector(H.V,h);
-      const d=H.P.clone().sub(hk), dl=d.length(); if(dl>H.L){ const nn=d.divideScalar(dl); H.P.copy(hk).addScaledVector(nn,H.L); const vr=H.V.clone().sub(vh).dot(nn); if(vr>0) H.V.addScaledVector(nn,-vr); }
+      const d=H.P.clone().sub(hk), dl=d.length(); if(dl>H.L){ const nn=d.divideScalar(dl), vr=H.V.clone().sub(vh).dot(nn); let Tn=Math.max(0,kS*(dl-H.L)+2*0.15*Math.sqrt(kS*mL)*(vr-(H.wv||0))); const Tc=(window.hkClutch?hkClutch(st):544)*9.80665; if(Tn>Tc&&!st.scn){ const sl=(dl-H.L)-Tc/kS; if(sl>0){ H.L+=sl; H.slip=(H.slip||0)+sl; H.slipT=performance.now(); } Tn=Tc; } H.V.addScaledVector(nn,-Tn/mL*h); if(dl-H.L>0.6){ H.P.copy(hk).addScaledVector(nn,H.L+0.6); } Tmax+=Tn/n; Tv=(Tv||new THREE.Vector3()).addScaledVector(nn,Tn/n); }
       const g=gyR(H.P.x,H.P.z); if(H.P.y<g){ H.P.y=g; if(H.V.y<0) H.V.y=0; H.V.x*=0.85; H.V.z*=0.85; }
       // 離脱操作中に末端が地面・樹木（障害物の高さ以内）に触れたら引っかかる
       if(st.scn&&!H.snag&&H.P.y<=g+Math.max(0.05,obsM)){ H.snag=H.P.clone(); st.scn.snagT=st.scn.t; st.scn.snagWhat=H.P.y<=g+0.05?'地面':'樹木・障害物'; v3HSnagUI(st); break; } }
-    if(!H.snag) H.dw=air(H.P).length(); }
+    H.Tkg=Tmax/9.80665; H.Tvec=Tv; if(!H.snag) H.dw=air(H.P).length(); }
   const g0=gyR(H.P.x,H.P.z); H.agl=Math.max(0,H.P.y-g0); const dd=H.P.clone().sub(hk); H.ang=H.L>0.3&&dd.length()>0.1?Math.acos(Math.min(1,-dd.y/dd.length()))/RAD:0;
   // 描画（縦の強調は y にだけ掛ける）
   const P2=new T.Vector3(H.P.x,H.P.y*ex,H.P.z), pa=H.wire.geometry.attributes.position; pa.setXYZ(0,hb.x,hb.y,hb.z); pa.setXYZ(1,P2.x,P2.y,P2.z); pa.needsUpdate=true; H.wire.visible=H.L>=0.3;
@@ -4179,15 +4179,15 @@ async function open3D(lat,lon,label){ const old=$('v3Ov'); if(old) old.remove();
   $('v3HSP').querySelectorAll('[data-kg]').forEach(b=>b.onclick=()=>{ st.hkg=Math.max(10,Math.min(HLMAX,st.hkg+ +b.dataset.kg)); kgUI(); }); kgUI();
   $('v3Home').onclick=()=>{ v3ScnClear(st); if(!st.home||!st.ac) return; const [x,y,z,h]=st.home, d=new THREE.Vector3(x,y,z).sub(st.ac.position); st.ac.position.set(x,y,z); st.hdg=h; st.v=[0,0,0]; st.bank=0; st.pitch=0; st.roll=0; st.in.rx=0; st.in.ry=0; st.knobR&&st.knobR(); v3HReset(st); st.cam.position.add(d); st.ctl.target.add(d); };
   const stick=(el,kx,ky,cyc)=>{ const knob=el.querySelector('i'); let id=null, b0=null; const R0=()=>el.getBoundingClientRect().width/2;
-    const draw=()=>{ const R=R0(); knob.style.transform=(st.in[kx]||st.in[ky])?`translate(${st.in[kx]*R*0.8}px,${-st.in[ky]*R*0.8}px)`:''; }; if(cyc) st.knobR=draw;
+    const draw=()=>{ const R=R0(); knob.style.transform=(st.in[kx]||st.in[ky])?`translate(${st.in[kx]*R*0.8}px,${-st.in[ky]*R*0.8}px)`:''; }; if(cyc) st.knobR=draw; else st.knobL=draw;
     const put=(x,y)=>{ const m=Math.hypot(x,y); if(m>1){ x/=m; y/=m; } st.in[kx]=x; st.in[ky]=y; draw(); };
-    const set=e=>{ const r=el.getBoundingClientRect(), R=r.width/2; if(cyc&&st.cycReal&&b0){ put(b0[0]+(e.clientX-b0[2])/(R*0.8), b0[1]-(e.clientY-b0[3])/(R*0.8)); return; } put((e.clientX-r.left-R)/(R*0.8), -(e.clientY-r.top-R)/(R*0.8)); };
-    el.addEventListener('pointerdown',e=>{ id=e.pointerId; el.setPointerCapture(id); b0=[st.in[kx],st.in[ky],e.clientX,e.clientY]; if(!(cyc&&st.cycReal)) set(e); e.preventDefault(); e.stopPropagation(); });
+    const set=e=>{ const r=el.getBoundingClientRect(), R=r.width/2; if(st.cycReal&&b0){ put(b0[0]+(e.clientX-b0[2])/(R*0.8), b0[1]-(e.clientY-b0[3])/(R*0.8)); return; } put((e.clientX-r.left-R)/(R*0.8), -(e.clientY-r.top-R)/(R*0.8)); };
+    el.addEventListener('pointerdown',e=>{ id=e.pointerId; el.setPointerCapture(id); b0=[st.in[kx],st.in[ky],e.clientX,e.clientY]; if(!st.cycReal) set(e); e.preventDefault(); e.stopPropagation(); });
     el.addEventListener('pointermove',e=>{ if(e.pointerId===id){ set(e); e.preventDefault(); } });
-    const up=e=>{ if(e.pointerId!==id) return; id=null; b0=null; if(cyc&&st.cycReal) return; st.in[kx]=0; st.in[ky]=0; draw(); }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); };
+    const up=e=>{ if(e.pointerId!==id) return; id=null; b0=null; if(st.cycReal){ if(!cyc){ st.in[kx]=0; draw(); } return; } st.in[kx]=0; st.in[ky]=0; draw(); }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); };
   stick($('v3JL'),'lx','ly'); stick($('v3JR'),'rx','ry',true);
   try{ st.cycReal=localStorage.getItem('aw139cyc')==='real'; }catch(e){}
-  const cycUI=()=>{ const b=$('v3Cyc'); b.innerHTML=st.cycReal?'<span>サイクリック：<b>リアル</b></span><small>離しても保持・風で流される</small>':'<span>サイクリック：<b>イージー</b></span><small>離すと中立に戻る・風なし</small>'; b.classList.toggle('real',!!st.cycReal); };
+  const cycUI=()=>{ const b=$('v3Cyc'); b.innerHTML=st.cycReal?'<span>操縦：<b>リアル</b></span><small>姿勢の制限なし・レバーは保持・風で流される</small>':'<span>操縦：<b>イージー</b></span><small>離すと中立・姿勢は制限・風なし</small>'; b.classList.toggle('real',!!st.cycReal); };
   $('v3Cyc').onclick=()=>{ st.cycReal=!st.cycReal; try{ localStorage.setItem('aw139cyc',st.cycReal?'real':'easy'); }catch(e){} if(!st.cycReal){ st.in.rx=0; st.in.ry=0; st.knobR&&st.knobR(); } cycUI(); }; cycUI();
   const kd=e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; if(st.hs&&(k==='z'||k==='x')){ st.hw=k==='z'?1:-1; e.preventDefault(); return; } if(!st.rc) return; if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){ st.keys.add(k); e.preventDefault(); } }, ku=e=>{ const k=e.key.length===1?e.key.toLowerCase():e.key; st.keys.delete(k); if(k==='z'||k==='x') st.hw=0; };
   addEventListener('keydown',kd); addEventListener('keyup',ku); st.unbind=()=>{ removeEventListener('keydown',kd); removeEventListener('keyup',ku); }; st.onKey=e=>{ if(e.key==='Escape') close(); }; document.addEventListener('keydown',st.onKey,{once:true});
@@ -8197,4 +8197,116 @@ const _u=update; window.update=update=function(){ _u.apply(this,arguments); try{
 try{ hsWarn(); }catch(e){}
 try{ gust(); }catch(e){}
 })();
+</script><style id="simCss">.v3ped{bottom:calc(max(46px,calc(env(safe-area-inset-bottom) + 40px)) + 226px)!important}.v3ped.real b{color:#ffb74d}.v3hud span.w b{color:#ff8a80}.v3hud span.c b{color:#ffb74d}</style><script id="simJs">
+// ==== 3D操縦のリアルモード：機体を剛体として計算（推力ベクトル・姿勢の制限なし・出力の上限・トルクの反作用）とホイスト・ワイヤーの弾性・張力・フリート角
+(function(){
+if(typeof v3Step!=='function'||typeof v3Hoist!=='function') return;
+const G0=9.80665, cl=(v,a,b)=>Math.max(a,Math.min(b,v)), sc=v=>Math.sign(v)*Math.pow(Math.abs(v),0.8), sm=(x,a,b)=>{ const t=cl((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const ld=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }, sv=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+// ---- 機体のパラメータ（目安）
+const F_PLATE=1.6, ROT_SPD=1.0;   // 等価有害抵抗面積 m²
+function perf(st){ const now=performance.now(); if(st.pf&&now-st.pf.t<1000) return st.pf;
+  let m=6000; try{ m=totalGW()||+$('gw').value||6000; }catch(e){ m=+(($('gw')||{}).value)||6000; }
+  let d={vi:11,rho:1.1}; try{ d=downwash((+$('hp').value||0)*0.3048,+$('oat').value||15,m); }catch(e){}
+  let Wm=m*1.15; try{ const r=state.res&&state.res.p918; if(r&&!r.err&&r.W>0) Wm=Math.max(r.raw||r.W,r.W); }catch(e){}
+  const vh=d.vi, P0=0.3*m*G0*vh, Ph=m*G0*vh+P0, Pmcp=Ph*Math.pow(Wm/m,1.5);
+  return st.pf={t:now,m,rho:d.rho,vh,P0,Ph,Pmcp,Ptop:Pmcp*1.1}; }
+// ---- リアルモード：1ステップ
+function realStep(st,dt){ const T=THREE, ac=st.ac; if(!ac) return; if(st.crash){ v3HudUpd(st,ac.position.y,ac.position.y,st.hdg||0,1); return; }
+  const K=st.keys, I=st.in, ex=st.ex, kx=111320*Math.cos(st.lat*RAD), ky=110540, pf=perf(st), m=pf.m;
+  const kX=(K.has('d')?1:0)-(K.has('a')?1:0), kY=(K.has('w')?1:0)-(K.has('s')?1:0), kC=(K.has('ArrowUp')?1:0)-(K.has('ArrowDown')?1:0);
+  if(kX||kY){ I.rx=cl(I.rx+kX*0.8*dt,-1,1); I.ry=cl(I.ry+kY*0.8*dt,-1,1); st.knobR&&st.knobR(); }
+  if(kC){ I.ly=cl(I.ly+kC*0.5*dt,-1,1); st.knobL&&st.knobL(); }
+  const ped=cl(I.lx+((K.has('ArrowRight')?1:0)-(K.has('ArrowLeft')?1:0)),-1,1);
+  if(!st.q){ st.q=ac.quaternion.clone(); const h=st.hdg||0, v=st.v||[0,0,0]; st.vw=new T.Vector3(Math.sin(h)*v[0]+Math.cos(h)*v[1],v[2]||0,-Math.cos(h)*v[0]+Math.sin(h)*v[1]); st.wb={p:0,q:0,r:0}; if(!st.trimmed){ st.trimmed=1; const W0=new T.Vector3(-Math.sin((mwVals().wd||0)*RAD)*(mwVals().ws||0)*0.514444,0,Math.cos((mwVals().wd||0)*RAD)*(mwVals().ws||0)*0.514444), f0=new T.Vector3(0,0,-1).applyQuaternion(st.q), u0=st.vw.clone().sub(W0).dot(f0), t=cl(u0/85,-1,1); let xx=t; for(let k=0;k<20;k++){ xx-=(0.25*xx+0.75*xx*xx*xx-t)/(0.25+2.25*xx*xx); } I.ry=cl(xx,-1,1); st.knobR&&st.knobR(); } }
+  const q=st.q, up=new T.Vector3(0,1,0).applyQuaternion(q), fw=new T.Vector3(0,0,-1).applyQuaternion(q), rt=new T.Vector3(1,0,0).applyQuaternion(q);
+  // 風（イージーと同じ：一様な風＋乱れ＋斜面の上昇・下降気流）
+  let MW={wd:0,ws:0}; try{ MW=mwVals(); }catch(e){} const wms=(MW.ws||0)*0.514444, wr=(MW.wd||0)*RAD, p0=ac.position.clone();
+  const tu=st.turb||(st.turb=[0,0,0]); for(let i=0;i<3;i++){ tu[i]+=(-tu[i]/2)*dt+(Math.random()-0.5)*Math.sqrt(dt)*wms*(i===1?0.25:0.45); }
+  let wX=-Math.sin(wr)*wms+tu[0], wZ=Math.cos(wr)*wms+tu[2], wY=0;
+  { const gy0=st.yOf(st.lat-p0.z/ky,st.lon+p0.x/kx), d=25, hA=st.yOf(st.lat-p0.z/ky,st.lon+(p0.x+d)/kx), hB=st.yOf(st.lat-p0.z/ky,st.lon+(p0.x-d)/kx), hC=st.yOf(st.lat-(p0.z+d)/ky,st.lon+p0.x/kx), hD=st.yOf(st.lat-(p0.z-d)/ky,st.lon+p0.x/kx);
+    if(gy0&&hA&&hB&&hC&&hD){ const gx=(hA[1]-hB[1])/ex/(2*d), gz=(hC[1]-hD[1])/ex/(2*d), agl=Math.max(0,(p0.y-gy0[1])/ex); wY=cl((wX*gx+wZ*gz)*Math.exp(-agl/250),-8,8); } }
+  wY+=tu[1]; const W=new T.Vector3(wX,wY,wZ), va=st.vw.clone().sub(W);
+  // 推力：コレクティブ（レバー位置を保持）→ 推力。上昇中は流入が増えて推力が減る（上下の減衰）。前進で転移揚力。
+  const c=(I.ly+1)/2, Tc=m*G0*(0.55+0.9*c), Vax=va.dot(up), Vip=va.clone().addScaledVector(up,-Vax).length(), vh=pf.vh;
+  let Tn=Tc*(1-0.03*cl(Vax,-10,15))*(1+0.1*sm(Vip,6,16));
+  // ボルテックス・リング（垂直に近い降下 0.5〜1.2 vh、前進速度が小さい）
+  const vrs=cl((-Vax/vh-0.5)/0.6,0,1)*cl(1-Vip/(0.8*vh),0,1)*(Vax<-0.5*vh&&Vax>-2.2*vh?1:0); Tn*=1-0.35*vrs; st.vrs=vrs;
+  // 必要出力：誘導（グラウエルト）＋形状＋有害。上限（離陸出力 PI 110%）を超えると回転数が下がり推力が減る
+  const mu=Vip/vh, r=Math.sqrt(Math.max(0,-mu*mu/2+Math.sqrt(mu*mu*mu*mu/4+1))), vi=Vax>=0?(-Vax/2+Math.sqrt(Vax*Vax/4+r*r*vh*vh)):r*vh;
+  const Va=va.length(); let P=Math.max(0.15*pf.Ph,Tn*(vi+Vax)+pf.P0*(1+3*mu*mu*0.01)+0.5*pf.rho*F_PLATE*Va*Va*Va);
+  st.droop=P>pf.Ptop; if(st.droop){ Tn*=Math.pow(pf.Ptop/P,2/3); } st.PI=100*P/pf.Pmcp; st.coll=c;
+  // 力：推力・抵抗（有害抵抗＋ローターの水平減衰）・ワイヤーの張力・重力
+  const F=up.clone().multiplyScalar(Tn).addScaledVector(va,-0.5*pf.rho*F_PLATE*Va).addScaledVector(va.clone().addScaledVector(up,-Vax),-0.03*m*G0/G0*1);
+  if(st.Hf&&st.hs) F.add(st.Hf);
+  const acc=F.divideScalar(m); acc.y-=G0; st.vw.addScaledVector(acc,dt); st.nG=Tn/(m*G0);
+  // 回転：サイクリック＝ディスクを傾けて角速度（ローターの減衰で落ち着く）。速度安定（前進で機首上げ）、尾翼の風見効果、ペダル
+  const wb=st.wb, uF=va.dot(fw), vS=va.dot(rt), Vh2=Math.hypot(uF,vS), ground=!!st.onGnd;
+  const Kq=1.0, Mq=3, Mu=Kq*Mq/85, Kp=1.4, Lp=4, ex3=v=>0.25*v+0.75*v*v*v;
+  wb.q+=(Mq*(-Kq*ex3(I.ry)-wb.q)+Mu*uF*(Vh2>3?1:Vh2/3)+(Math.random()-0.5)*6*vrs)*dt;
+  wb.p+=(Lp*(Kp*ex3(I.rx)-wb.p)+(Math.random()-0.5)*6*vrs)*dt;
+  const beta=Vh2>5?Math.atan2(vS,Math.max(1,Math.abs(uF))):0, Nv=0.002*Vh2*Vh2;
+  if(st.pedReal){ const Nq=0.8, Np=1.5, Nr=1.2; wb.r+=(Np*sc(ped)-Nr*wb.r+Nq*(P-pf.Ph)/pf.Ph*(ground&&Tn<0.6*m*G0?0:1)+Nv*beta)*dt; }
+  else wb.r+=(3*(1.0*sc(ped)-wb.r)+Nv*beta)*dt;
+  if(ground){ wb.p*=Math.max(0,1-6*dt); wb.q*=Math.max(0,1-6*dt); }
+  const om=new T.Vector3(wb.q,-wb.r,-wb.p), oa=om.length(); if(oa>1e-6){ q.multiply(new T.Quaternion().setFromAxisAngle(om.clone().divideScalar(oa),oa*dt)); q.normalize(); }
+  // 位置・地面
+  let x=p0.x+st.vw.x*dt, z=p0.z+st.vw.z*dt, y=p0.y+st.vw.y*dt*ex;
+  if(!st.yOf(st.lat-z/ky,st.lon+x/kx)){ x=p0.x; z=p0.z; st.vw.x=0; st.vw.z=0; }
+  const g=st.yOf(st.lat-z/ky,st.lon+x/kx), gy=g?g[1]:p0.y, minY=gy+V3WH*ex; st.onGnd=false;
+  if(y<=minY){ const vz=st.vw.y, tilt=Math.acos(cl(up.y,-1,1))/RAD, hs=Math.hypot(st.vw.x,st.vw.z);
+    if(!st.gndPrev&&(vz<-3.6||tilt>25||hs>15)){ y=minY; ac.position.set(x,y,z); st.crash=true; try{ v3Boom(st,ac.position.clone()); }catch(e){}
+      const r=$('v3Res'); if(r){ r.hidden=false; r.className='v3res bad'; r.innerHTML=`💥 墜落：接地時の降下率 ${Math.round(-vz*196.85)} fpm・傾き ${Math.round(tilt)}°・対地 ${Math.round(hs*1.944)} kt<small>着地の目安：降下率 700 fpm 未満・傾き 25° 未満・対地 30 kt 未満　↺ 元の位置で戻る</small>`; } return; }
+    y=minY; st.onGnd=true; if(st.vw.y<0) st.vw.y=0; const fr=Math.max(0,1-4*dt); st.vw.x*=fr; st.vw.z*=fr;
+    if(Tn<0.9*m*G0){ const h=Math.atan2(fw.x,-fw.z), ql=new T.Quaternion().setFromEuler(new T.Euler(0,-h,0)); q.slerp(ql,Math.min(1,5*dt)); } }
+  st.gndPrev=st.onGnd;
+  ac.position.set(x,y,z); ac.quaternion.copy(q);
+  const d=ac.position.clone().sub(p0); st.cam.position.add(d); st.ctl.target.add(d); st.heli=ac.position.clone();
+  if(st.acSh) st.acSh.position.set(x,gy+0.5,z);
+  if(st.acLine){ const pa=st.acLine.geometry.attributes.position; pa.setXYZ(0,x,gy,z); pa.setXYZ(1,x,y,z); pa.needsUpdate=true; st.acLine.computeLineDistances(); }
+  // 表示用（イージーと同じ変数に入れる）
+  const fw2=new T.Vector3(0,0,-1).applyQuaternion(q), rt2=new T.Vector3(1,0,0).applyQuaternion(q), up2=new T.Vector3(0,1,0).applyQuaternion(q);
+  st.hdg=Math.atan2(fw2.x,-fw2.z); st.pitch=Math.asin(cl(fw2.y,-1,1)); st.roll=Math.atan2(-rt2.y,up2.y); st.bank=st.roll;
+  st.v=[va.dot(fw2),va.dot(rt2),st.vw.y]; st.vg=[Math.hypot(st.vw.x,st.vw.z),0,st.vw.y]; st.wind3=[wX,wY,wZ];
+  v3HudUpd(st,y,gy,st.hdg,1); }
+// ---- v3Step を置き換え（リアル＝剛体、イージー＝これまで）
+const _st=v3Step;
+window.v3Step=v3Step=function(st,dt){ if(st.rc&&st.cycReal) return realStep(st,dt); st.q=null; st.nG=null; st.crash=false; return _st.apply(this,arguments); };
+const _sc=v3ScnStep; window.v3ScnStep=v3ScnStep=function(st){ st.q=null; return _sc.apply(this,arguments); };
+const _cl=v3ScnClear; window.v3ScnClear=v3ScnClear=function(st){ st.q=null; st.trimmed=0; st.crash=false; st.gndPrev=true; return _cl.apply(this,arguments); };
+// ---- ホイスト：巻き上げ速度（機体ごとの諸元）・ワイヤーの張力・フリート角
+window.v3HwSpd=function(st){ let h=null; try{ h=window.hsSpec&&hsSpec(); }catch(e){} const m=(st.H&&st.H.kg)||100; if(!h) return 1.5; return m<=113?h.vL:m>=272?h.vH:h.vL+(h.vH-h.vL)*(m-113)/(272-113); };
+window.hkS=(H,mL)=>{ const kc=735e3/Math.max(1,H.L), kh=mL<25?1e9:40e3; return Math.min(3e5,1/(1/kc+1/kh)); };
+window.hkClutch=st=>{ try{ const h=window.hsSpec&&hsSpec(); if(h) return h.clutch; }catch(e){} return 544; };
+const _ho=v3Hoist; window.v3Hoist=v3Hoist=function(st,dt){ const H=st.H; if(H){ H.Tkg=0; H.Tvec=null; } _ho.apply(this,arguments); if(!H||!st.ac) return; const T=THREE, ex=st.ex;
+  const hb=st.ac.localToWorld(new T.Vector3(1.75,0.9,-0.4)), hk=new T.Vector3(hb.x,hb.y/ex,hb.z), dd=H.P.clone().sub(hk), dl=dd.length();
+  const dn=new T.Vector3(0,-1,0).applyQuaternion(st.ac.quaternion); dn.y/=ex; dn.normalize();
+  H.fleet=H.L>=0.3&&dl>0.1&&!H.cutP?Math.acos(cl(dd.clone().normalize().dot(dn),-1,1))/RAD:0;
+  H.swing=H.L>=0.3&&!H.cutP&&!H.snag&&H.agl>0.3?Math.hypot(dd.x,dd.z):0;
+  const Lp=Math.max(5,H.L+1); H.stopX=Lp*Math.sin(10*RAD*Math.pow(5/Lp,0.75)); H.limX=Lp*Math.sin(15*RAD*Math.pow(5/Lp,0.75));
+  st.Hf=H.Tvec?H.Tvec.clone():null;
+  const now=performance.now(); H.Tpk=Math.max((H.Tpk||0)*Math.exp(-dt/2),H.Tkg||0); if(H.slip&&now-H.slipT>3000) H.slip=0; };
+// ---- 表示：リアルモードの計器とホイストの張力
+const _hu=v3HudUpd; window.v3HudUpd=v3HudUpd=function(st){ const t0=st.hudT; _hu.apply(this,arguments); if(st.hudT===t0) return; const hud=$('v3Hud'); if(!hud) return; let x='';
+  if(st.rc&&st.cycReal&&!st.scn){ const pi=Math.round(st.PI||0);
+    x+=`<span><small>ピッチ／バンク</small><b>${Math.round((st.pitch||0)/RAD)}°／${Math.round((st.roll||0)/RAD)}°</b></span><span class="${st.droop?'w':''}"><small>コレクティブ／PI</small><b>${Math.round((st.coll||0)*100)}%／${pi}%</b></span>`;
+    if(st.droop) x+=`<span class="w"><small>出力不足</small><b>NR低下</b></span>`; if((st.vrs||0)>0.3) x+=`<span class="w"><small>降下の気流</small><b>VRS</b></span>`; if(st.pedReal) x+=`<span><small>ペダル</small><b>リアル</b></span>`; }
+  const H=st.H; if(st.hs&&H&&!H.cutP&&H.L>=0.3){ const t=Math.round(H.Tkg||0), hs=(()=>{ try{ return window.hsSpec&&hsSpec(); }catch(e){ return null; } })(), cl1=hs?hs.clutch:544, op=hs?hs.op:272;
+    x+=`<span class="hsh${t>=cl1?' w':t>op?' c':''}"><small>張力</small><b>${t} kg</b></span><span class="hsh${H.fleet>15?' w':''}"><small>フリート角</small><b>${Math.round(H.fleet||0)}°</b></span>`;
+    if(H.swing>0.3) x+=`<span class="hsh${H.swing>H.limX?' w':H.swing>H.stopX?' c':''}"><small>振れ（真下から）</small><b>${H.swing.toFixed(1)} m</b></span>`;
+    if(H.slip) x+=`<span class="hsh w"><small>過負荷クラッチ</small><b>滑り ${H.slip.toFixed(1)} m</b></span>`;
+    if(st.hw<0&&H.swing>H.stopX) x+=`<span class="hsh w"><small>巻き上げ</small><b>止めろ（振れ ${H.stopX.toFixed(1)} m 超）</b></span>`;
+    if(H.Tkg<1&&H.agl>0.5) x+=`<span class="hsh c"><small>ワイヤー</small><b>たるみ</b></span>`; }
+  if(x) hud.insertAdjacentHTML('beforeend',x); };
+// ---- ペダルのリアル／イージー切り替えボタン（操縦モードでリアルのときに表示）
+function pedUI(st){ const ov=$('v3Ov'); if(!ov) return; let b=$('v3Ped');
+  if(!b){ b=document.createElement('button'); b.type='button'; b.id='v3Ped'; b.className='v3cyc v3ped'; ov.appendChild(b); b.onclick=()=>{ st.pedReal=!st.pedReal; sv('aw139ped',st.pedReal?'real':'easy'); pedUI(st); }; }
+  b.hidden=!(st.rc&&st.cycReal); b.classList.toggle('real',!!st.pedReal);
+  b.innerHTML=st.pedReal?'<span>ペダル：<b>リアル</b></span><small>コレクティブでトルクの反作用・速度で風見</small>':'<span>ペダル：<b>イージー</b></span><small>倒した分だけ旋回</small>'; }
+setInterval(()=>{ const st=V3.st; if(!st||!st.alive||!$('v3Ov')) return; if(st.pedReal==null) st.pedReal=ld('aw139ped','easy')==='real'; pedUI(st);
+  if(!st._rmHook){ st._rmHook=1; const c=$('v3Cyc'); if(c) c.addEventListener('click',()=>{ st.q=null; st.trimmed=0; if(!st.cycReal){ st.in.ly=0; st.in.lx=0; st.knobL&&st.knobL(); } pedUI(st); });
+    const r=$('v3RC'); if(r) r.addEventListener('click',()=>pedUI(st));
+    const hm=$('v3Home'); if(hm) hm.addEventListener('click',()=>{ st.q=null; st.crash=false; st.gndPrev=true; st.vw=null; st.wb=null; if(st.ac) st.ac.rotation.set(0,-st.hdg,0); if(st.cycReal){ st.in.ly=0; st.knobL&&st.knobL(); } }); } },500);
+})();
+
 </script>
