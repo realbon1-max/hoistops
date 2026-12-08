@@ -1,8 +1,8 @@
 // IFRブリーフィング service worker: keeps the app available offline.
 // Weather (wx.json on raw.githubusercontent.com) and external links are not cached here.
-const VERSION = 'ifr-20261207010335';
+const VERSION = 'ifr-20261208030000';
 const SCOPE = new URL(self.registration.scope).pathname;
-const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './jp.js', './lakes.js'];
+const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './jp.js', './lakes.js', './pgeo.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
 });
