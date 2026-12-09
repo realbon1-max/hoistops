@@ -1014,6 +1014,7 @@ section.subsec>h2::before{display:none!important}
 .cutsv{width:100%;height:auto;background:linear-gradient(#dfefff,#f4f8fb);border-radius:8px}
 .cutbar{width:100%;height:auto}.cutleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.cutleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .cutsl{display:block;font-size:12.5px;margin:4px 0}.cutsl input{width:100%}
+.wcur{border:1.5px solid #2f6fb0;border-radius:10px;padding:6px 10px 8px;margin:0 0 8px;background:rgba(47,111,176,.06)}.wcur .cutsl{font-size:13.5px;margin:0}.wcur .wcurf{margin-left:6px;color:var(--ok,#2e7d32);font-weight:700}.wcur #wcurFull{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:14px;border:1px solid #2f6fb0;background:#fff;color:#2f6fb0;cursor:pointer;margin-top:4px}.wcurn{font-size:11.5px;color:var(--muted,#667);margin-top:4px}
 .cutst{font-weight:800;font-size:14px;padding:6px 10px;border-radius:8px}.cutst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.cutst.cau{color:var(--caution);background:color-mix(in srgb,var(--caution) 14%,transparent)}.cutst.bad{color:#fff;background:var(--warn)}
 .cutn{font-size:11px;color:var(--muted);margin-top:6px}
 /* 折りたたみ */
@@ -5627,7 +5628,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 // swinging load on the hoist cable = simple pendulum: T = 2π√(L/g), L = cable paid out + hook-to-load CG
 function pendCalc(Lm,d){ const g=9.80665, th=Math.asin(Math.min(1,d/Lm)), T0=2*Math.PI*Math.sqrt(Lm/g), T=T0*(1+th*th/16+11*th**4/3072);
   return {L:Lm,th,T,v:Math.sqrt(2*g*Lm*(1-Math.cos(th))),q:T/4}; }
-function pendHTML(wft){ const L=Math.max(1,wft/FT+RC.pc), d=RC.po, P=pendCalc(L,d), deg=P.th/RAD, f1=x=>x.toFixed(1);
+function pendHTML(wft){ XS.wft=wft; const need0=Math.round(wft); wft=wireCur(wft); const L=Math.max(1,wft/FT+RC.pc), d=RC.po, P=pendCalc(L,d), deg=P.th/RAD, f1=x=>x.toFixed(1);
   const Lr=5, thR=Math.min(Math.PI/2,P.th*Math.pow(L/Lr,0.75)); // slowly reeled in to 5 m: angle grows ∝ L^-3/4
   const lst=[25,50,100,150,200,250,295].filter(x=>Math.abs(x-wft)>=3).map(x=>[x,0]).concat([[Math.round(wft),1]]).sort((a,b)=>a[0]-b[0]);
   const rows=lst.map(([ft,cur])=>{ const q=pendCalc(ft/FT+RC.pc,d); return `<tr class="${cur?'on':''}"><td>${cur?'▶今 ':''}${ft} ft<br><small>${Math.round(ft/FT)} m</small></td><td><b>${f1(q.T)}</b> 秒</td><td>${f1(q.q)} 秒</td><td>${f1(q.th/RAD)}°</td><td>${f1(q.v)} m/s<br><small>${Math.round(q.v*3.6)} km/h</small></td></tr>`; }).join('');
@@ -5644,9 +5645,10 @@ function pendHTML(wft){ const L=Math.max(1,wft/FT+RC.pc), d=RC.po, P=pendCalc(L,
    <text x="${Q.px+16}" y="${(Q.py+Q.hy)/2+34}" font-size="26" fill="#dfe9f5">${Math.round(wft)} ft</text>
    <text x="16" y="${Q.H-18}" font-size="32" fill="#ffd23f">±${f1(deg)}°</text>
    <text x="${Q.W-16}" y="${Q.H-18}" font-size="32" fill="#fff" text-anchor="end">${f1(P.T)} 秒</text></g></svg>`;
-  const need=Math.round(wft), ok=need<=RC.cable; XS.need=need; setTimeout(()=>{ try{ hlimRender(); }catch(e){} },0);
-  return `<div class="pend"><div class="pendtop">${svg}<div class="pendsum">
-   <div class="pt3"><div class="pt ${ok?'ok':'bad'}"><div class="l">${hIco('len')}ワイヤーに要る長さ</div><div class="v">${need}<small> ft</small></div><div class="s">${Math.round(need/FT)} m ／ ケーブル ${RC.cable} ft ${ok?'✓':'✗ 足りない'}</div></div>
+  const need=need0, ok=need<=RC.cable, isFull=Math.abs(wft-need)<3; XS.need=need; setTimeout(()=>{ try{ hlimRender(); }catch(e){} },0);
+  const Lmx=Math.max(need,(+RC.cable)||295);
+  return `<div class="wcur"><label class="cutsl">今のワイヤー繰り出し <b id="wcurL">${Math.round(wft)} ft（${Math.round(wft/FT)} m）</b>${isFull?'<small class="wcurf">＝地上まで</small>':''}<input type="range" id="wcurW" min="0" max="${Lmx}" step="5" value="${Math.round(wft)}"></label><button type="button" id="wcurFull">地上まで（${need} ft）に戻す</button><div class="wcurn">下の揺れ・止める振れ・巻き上げ時間・たるみの衝撃は、この長さで計算します（片発のカット判断のスライダーと共通）。</div></div><div class="pend" id="pendBody"><div class="pendtop">${svg}<div class="pendsum">
+   <div class="pt3"><div class="pt ${ok?'ok':'bad'}"><div class="l">${hIco('len')}ワイヤーに要る長さ</div><div class="v">${need}<small> ft</small></div><div class="s">${Math.round(need/FT)} m ／ ケーブル ${RC.cable} ft ${ok?'✓':'✗ 足りない'}${isFull?'':`<br><b>今 ${Math.round(wft)} ft（${Math.round(wft/FT)} m）で計算中</b>`}</div></div>
    <div class="pt per"><div class="l">${hIco('per')}揺れの周期（1往復）</div><div class="v">${f1(P.T)}<small> 秒</small></div><div class="s">真下まで ${f1(P.q)} 秒</div></div>
    <div class="pt"><div class="l">${hIco('ang')}${f1(d)} m ずれて放すと</div><div class="v">${f1(deg)}<small>°</small></div><div class="s">真下で ${f1(P.v)} m/s</div></div></div>
    <div class="ptbar"><button type="button" class="pendsnd" aria-pressed="${PEND.snd}">${PEND.snd?'🔊 真下で音：オン':'🔈 真下で音を鳴らす'}</button>
@@ -6544,12 +6546,22 @@ function lpClose(){ document.removeEventListener('pointerdown',lpOut,true); docu
 
 // ---- ワイヤーを出している最中の片発 → 離脱時に吊荷が地面・障害物に当たるか（ワイヤーカット判断の目安）
 const CUT={w:null};
+// 今のワイヤー繰り出し（カット判断と揺れの欄で共通。未設定なら地上までの長さ）
+function wireCur(need){ const Lm=Math.max(need,(+RC.cable)||295); return CUT.w==null?need:Math.max(0,Math.min(Lm,CUT.w)); }
+let WCUR_RAF=0;
+function wireRefresh(){ if(WCUR_RAF) return; WCUR_RAF=requestAnimationFrame(()=>{ WCUR_RAF=0;
+  const pb=document.getElementById('pendBody'); if(pb&&XS.wft!=null){ const t=document.createElement('div'); t.innerHTML=pendHTML(XS.wft); const nb=t.querySelector('#pendBody'); if(nb) pb.replaceWith(nb);
+    const sl=document.getElementById('wcurW'), lb=document.getElementById('wcurL'), w=wireCur(XS.wft); if(sl&&document.activeElement!==sl) sl.value=Math.round(w); if(lb) lb.textContent=`${Math.round(w)} ft（${Math.round(w/3.28084)} m）`;
+    const f=document.querySelector('.wcurf'); const full=Math.abs(w-Math.round(XS.wft))<3; if(f) f.hidden=!full; else if(full&&lb) lb.insertAdjacentHTML('afterend','<small class="wcurf">＝地上まで</small>'); }
+  const cs=document.getElementById('cutW'); if(cs&&document.activeElement!==cs&&CUT.w!=null) cs.value=CUT.w; }); }
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='wcurW'){ CUT.w=+e.target.value; CUT.only=true; try{ cutDraw(); }catch(err){} wireRefresh(); } });
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='wcurFull'&&XS.wft!=null){ CUT.w=Math.round(XS.wft); CUT.only=true; try{ cutDraw(); }catch(err){} wireRefresh(); } });
 function cutDraw(){ const box=$('cutBox'); if(!box) return; const hl=state.hl, hh=+$('hh').value||0;
   if(!hl||hl.err){ box.innerHTML=''; return; }
   const E=window.CUTE, FTm=3.28084, mg=+RC.mg||0, loadL=Math.round(((+RC.pc||1)+1)*FTm); // 吊荷の下端：フックから重心＋約1 m
   const flatClr=hh-hl.ft, terrOk=E&&E.hMinO!=null&&isFinite(E.hMinO), clr=terrOk?hh-(E.hMinO-mg):flatClr; // 機体の最低点の、離脱方向の地形・障害物からの高さ
   const need=Math.round((XS&&XS.need)||hh), Lmax=Math.max(need,(+RC.cable)||295), Wt=Math.max(0,Math.floor(clr-loadL));
-  if(CUT.w==null||CUT.w>Lmax) CUT.w=Math.round(need/2);
+  if(CUT.w==null||CUT.w>Lmax) CUT.w=Math.round(need);
   const w=CUT.w, gap=clr-w-loadL, st=gap>=20?'ok':gap>=0?'cau':'bad', fm=n=>Math.round(n).toLocaleString();
   // 上の「高度低下」の図に重ねる：ホバリング中のワイヤー・最低点でのワイヤー・地形込みの地面・✂ の線
   const hlOver=()=>{ const sv=$('hlsvg'), Q=window.HLG; if(!sv) return; const old=sv.querySelector('#hlcut'); if(old) old.remove(); sv.setAttribute('viewBox','0 0 520 220'); if(!Q||Q.ym==null) return;
@@ -6588,7 +6600,7 @@ function cutDraw(){ const box=$('cutBox'); if(!box) return; const hl=state.hl, h
    <label class="cutsl">今のワイヤー繰り出し <b id="cutWl">${fm(w)} ft（${fm(w/FTm)} m）</b><input type="range" id="cutW" min="0" max="${Lmax}" step="5" value="${w}"></label>
    <div class="cutst ${st}" id="cutSt">${stHtml}</div>
    <div class="cutn">最低点の高さ ${fm(clr)} ft は${terrOk?`地形込み（離脱方向 ${dirTxt(E.oOff)}）`:'平らな地面'}の値／吊荷の下端はフックから約 ${loadL} ft と仮定。巻き上げ中の短縮や揺れ、ワイヤーの後方への流れは含みません。カットの判断は部隊の手順と機長判断で。</div></div></div>`;
-  hlOver(); $('cutW').addEventListener('input',e=>{ CUT.w=+e.target.value; CUT.only=true; cutDraw(); }); }
+  hlOver(); $('cutW').addEventListener('input',e=>{ CUT.w=+e.target.value; CUT.only=true; cutDraw(); try{ wireRefresh(); }catch(err){} }); }
 // ---- メニューをピクトグラム＋短い文字に（全体をすっきり）
 const ICO=(()=>{ const P=(d,ex='')=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}${ex}</svg>`;
   return {
@@ -7973,7 +7985,7 @@ function swingHTML(wft){
   <div class="hrow h4">${hs.map(([h,v])=>`<div class="hc ${sc(v)}"><div class="l">${h<1?Math.round(h*100)+' cm':'1 m'} 落ちて張る</div><div class="v">${fm(v)}<small> kg</small></div><div class="s">静荷重の ${f1(v/m)} 倍${hs0&&v>=hs0.clutch?'・クラッチが滑る域':''}</div></div>`).join('')}</div>
   <div class="hn">急なコレクティブ下げや下降気流でワイヤーがたるみ、再び張ったときの最大張力の目安です（鋼索と人体・ハーネスのばねで計算。ワイヤーが短いほど大きい）。過負荷クラッチの滑りやワイヤーの損傷につながります。衝撃を受けたら運用を止めて点検を。${hs0?`${hs0.nm}の過負荷クラッチは ${fm(hs0.clutch)}〜${fm(hs0.clutchHi)} kg で滑ります（赤）。`:''}</div></div>`; }
 if(typeof pendHTML==='function'){ const _p=pendHTML;
-  window.pendHTML=pendHTML=function(wft){ const h=_p.apply(this,arguments); let x=''; try{ x=swingHTML(wft); }catch(e){ console.warn('hho',e); }
+  window.pendHTML=pendHTML=function(wft){ const h=_p.apply(this,arguments); let x=''; try{ x=swingHTML(wireCur(wft)); }catch(e){ console.warn('hho',e); }
     const i=h.lastIndexOf('<details class="wdet"'); return i<0?h+x:h.slice(0,i)+x+h.slice(i); }; }
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='hhoTau'){ const v=+e.target.value; if(v>0){ TAU=v; sv('hhoTau',String(v)); try{ drawXsec(XS.H,XS.T,XS.W); }catch(err){} } } });
 // --- 2) 地形別の突風の目安（風の入力の下）
