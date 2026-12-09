@@ -6616,15 +6616,15 @@ function wireRefresh(){ if(WCUR_RAF) return; WCUR_RAF=requestAnimationFrame(()=>
     const sl=document.getElementById('wcurW'), lb=document.getElementById('wcurL'), w=wireCur(XS.wft); if(sl&&document.activeElement!==sl) sl.value=Math.round(w); if(lb) lb.textContent=`${Math.round(w)} ft（${Math.round(w/3.28084)} m）`;
     const f=document.querySelector('.wcurf'); const full=Math.abs(w-Math.round(XS.wft))<3; if(f) f.hidden=!full; else if(full&&lb) lb.insertAdjacentHTML('afterend','<small class="wcurf">＝地上まで</small>'); }
   const cs=document.getElementById('cutW'); if(cs&&document.activeElement!==cs&&CUT.w!=null) cs.value=CUT.w; }); }
-// 真下を見た図の振れの円をドラッグで広げ・縮める（動かしている間は図だけ更新、離したら RC.po に入れて計算し直す）
+// 真下を見た図の隊員の印をドラッグ（動かしている間は図だけ更新、離したら RC.po に入れて計算し直す）
 (function(){ let D=null;
   const loc=(sv,e)=>{ const m=sv.getScreenCTM(); if(!m) return [0,0]; const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()); return [q.x,q.y]; };
-  const upd=(sv,x,y)=>{ const k=+sv.dataset.k, R=+sv.dataset.r, s=+sv.dataset.s, l=+sv.dataset.l; let r=Math.min(R-6,Math.hypot(x,y)); const m=r/k, c=m>=l?'#d32f2f':m>=s?'#e8a33a':'#2e7d32', q=r*0.7071, qq=Math.max(q,20);
-    sv.querySelector('.hdc').setAttribute('r',r.toFixed(1)); sv.querySelector('.hdc').setAttribute('stroke',c); sv.querySelector('.hdc2').setAttribute('r',r.toFixed(1));
-    sv.querySelector('.hdmk').setAttribute('transform',`translate(${q.toFixed(1)},${(-q).toFixed(1)})`); sv.querySelector('.hdmk circle').setAttribute('fill',c);
-    const ln=sv.querySelector('.hdln'); ln.setAttribute('x2',q.toFixed(1)); ln.setAttribute('y2',(-q).toFixed(1));
-    const t=sv.querySelector('.hdlb'); t.setAttribute('x',(qq+6).toFixed(1)); t.setAttribute('y',(-qq-6).toFixed(1)); t.setAttribute('text-anchor',q>R*0.45?'end':'start'); t.textContent=`振れ ${m.toFixed(1)} m`;
-    return [m,0]; };
+  const upd=(sv,x,y)=>{ const k=+sv.dataset.k, R=+sv.dataset.r, s=+sv.dataset.s, l=+sv.dataset.l; let r=Math.hypot(x,y); const rm=R-6; if(r>rm){ x*=rm/r; y*=rm/r; r=rm; }
+    const m=r/k, c=m>=l?'#d32f2f':m>=s?'#e8a33a':'#2e7d32';
+    sv.querySelector('.hdmk').setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`); sv.querySelector('.hdc').setAttribute('fill',c);
+    const ln=sv.querySelector('.hdln'); ln.setAttribute('x2',x.toFixed(1)); ln.setAttribute('y2',y.toFixed(1));
+    const t=sv.querySelector('.hdlb'); t.setAttribute('x',x.toFixed(1)); t.setAttribute('y',(y+(y<-R*0.5?22:-15)).toFixed(1)); t.setAttribute('text-anchor',x>R*0.35?'end':x<-R*0.35?'start':'middle'); t.textContent=`隊員（例）${m.toFixed(1)} m`;
+    return [m,Math.atan2(y,x)]; };
   document.addEventListener('pointerdown',e=>{ const sv=e.target.closest&&e.target.closest('svg.hdown'); if(!sv) return; e.preventDefault(); D={sv,id:e.pointerId,v:null}; try{ sv.setPointerCapture(e.pointerId); }catch(err){} const [x,y]=loc(sv,e); D.v=upd(sv,x,y); });
   document.addEventListener('pointermove',e=>{ if(!D||e.pointerId!==D.id) return; e.preventDefault(); const [x,y]=loc(D.sv,e); D.v=upd(D.sv,x,y); },{passive:false});
   const end=e=>{ if(!D||e.pointerId!==D.id) return; const v=D.v; D=null; if(!v) return; RC.po=Math.round(v[0]*10)/10; window.HDANG=v[1]; try{ localStorage.setItem('aw139rc',JSON.stringify(RC)); }catch(err){} try{ drawXsec(XS.H,XS.T,XS.W); }catch(err){} };
@@ -8241,8 +8241,8 @@ function swingHTML(wft){
   if(hs0){ const tgt=hs0.fleet-ATT, ta=tgt*Math.pow(ENDM/Math.max(L,ENDM),0.75), dx=L*Math.sin(ta*Math.PI/180), tl=hs0.fleet*Math.pow(ENDM/Math.max(L,ENDM),0.75), dl=L*Math.sin(tl*Math.PI/180);
     const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
     const po=Math.max(0,+((typeof RC!=='undefined'&&RC.po)||0)), R=100, mx=Math.max(dl*1.3,po*1.15,0.5), k=R/mx, rS=dx*k, rL=dl*k, pz=po>=dl?'bad':po>=dx?'cau':'ok', pc={ok:'#2e7d32',cau:'#e8a33a',bad:'#d32f2f'}[pz];
-    const pr=Math.min(po*k,R-6);
-    const view=`<svg class="hdown" viewBox="-115 -115 230 230" data-k="${k}" data-r="${R}" data-s="${dx}" data-l="${dl}" aria-label="真下を見た図（円をドラッグで広げ・縮めて振れの大きさを合わせる）">
+    const pr=Math.min(po*k,R-6), an=window.HDANG||0, mxp=pr*Math.cos(an), myp=pr*Math.sin(an), anc=mxp>R*0.35?'end':mxp<-R*0.35?'start':'middle', lyo=myp<-R*0.5?22:-15;
+    const view=`<svg class="hdown" viewBox="-115 -115 230 230" data-k="${k}" data-r="${R}" data-s="${dx}" data-l="${dl}" aria-label="真下を見た図（隊員の印はドラッグで動かせる）">
      <defs><radialGradient id="hdg0" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#8a8f6a"/><stop offset=".7" stop-color="#5f6b4a"/><stop offset="1" stop-color="#3c4630"/></radialGradient><clipPath id="hdc"><circle r="${R}"/></clipPath></defs>
      <circle r="${R+10}" fill="#1b2633"/><circle r="${R}" fill="url(#hdg0)"/>
      <g clip-path="url(#hdc)"><circle r="${rL}" fill="rgba(211,47,47,.18)"/><circle r="${rS}" fill="rgba(46,125,50,.28)"/>
@@ -8251,15 +8251,14 @@ function swingHTML(wft){
      <circle r="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M-9 0h-5M9 0h5M0 -9v-5M0 9v5" stroke="#fff" stroke-width="2"/>
      <text x="0" y="${-rS-5}" font-size="12" font-weight="800" fill="#ffd23f" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">停止 ${f1(dx)} m</text>
      <text x="0" y="${Math.min(R-4,rL+15)}" font-size="12" font-weight="800" fill="#ff7a70" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">限界 ${f1(dl)} m</text>
-     <circle class="hdc" r="${pr.toFixed(1)}" fill="none" stroke="${pc}" stroke-width="4"/><circle class="hdc2" r="${pr.toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 4"/>
-     <line class="hdln" x1="0" y1="0" x2="${(pr*0.7071).toFixed(1)}" y2="${(-pr*0.7071).toFixed(1)}" stroke="#fff" stroke-width="1.6"/>
-     <g class="hdmk" transform="translate(${(pr*0.7071).toFixed(1)},${(-pr*0.7071).toFixed(1)})"><circle r="7" fill="${pc}" stroke="#fff" stroke-width="2.5"/></g>
-     <text class="hdlb" x="${(Math.max(pr*0.7071,20)+6).toFixed(1)}" y="${(-Math.max(pr*0.7071,20)-6).toFixed(1)}" font-size="12" font-weight="800" fill="#fff" text-anchor="${pr*0.7071>R*0.45?'end':'start'}" paint-order="stroke" stroke="#1b2633" stroke-width="3">振れ ${f1(po)} m</text>
-     <text x="0" y="${R+8}" font-size="9.5" fill="#cfd8e3" text-anchor="middle">円を広げ・縮めて振れの大きさを合わせる</text>
+     <line class="hdln" x1="0" y1="0" x2="${mxp.toFixed(1)}" y2="${myp.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
+     <g class="hdmk" transform="translate(${mxp.toFixed(1)},${myp.toFixed(1)})" style="cursor:grab"><circle r="18" fill="transparent"/><circle class="hdc" r="9" fill="${pc}" stroke="#fff" stroke-width="2.5"/><circle r="3.5" fill="#fff"/></g>
+     <text class="hdlb" x="${mxp.toFixed(1)}" y="${(myp+lyo).toFixed(1)}" font-size="11" font-weight="800" fill="#fff" text-anchor="${anc}" paint-order="stroke" stroke="#1b2633" stroke-width="3">隊員（例）${f1(po)} m</text>
+     <text x="0" y="${R+8}" font-size="9.5" fill="#cfd8e3" text-anchor="middle">印をドラッグして動かせる</text>
      <text x="-${R-6}" y="-${R-16}" font-size="10.5" fill="#cfd8e3">真下を見た図</text></svg>`;
     h+=`<div class="hsec"><div class="hhd">${I(IC.side)}巻き上げを止める横のずれ<small>フリートアングル ${hs0.fleet}°</small></div>
      <div class="hdwrap">${view}<div class="hdtx">
-      <div class="hdl"><i style="background:#ffd23f"></i><span>振れが黄の輪を<br>超えたら巻き上げ停止</span><b>${f1(dx)} m</b></div>
+      <div class="hdl"><i style="background:#ffd23f"></i><span>黄の輪の外で<br>巻き上げ停止</span><b>${f1(dx)} m</b></div>
       <div class="hdl"><i style="background:#ff5a4f"></i><span>赤の輪＝限界<br>（${hs0.fleet}°）</span><b>${f1(dl)} m</b></div>
       <div class="hchips"><span>${I(IC.reel)}巻き上げ ${Math.round(tt)} 秒</span><span>${I(IC.pend)}揺れ ${f1(tt/T)} 往復</span></div></div></div></div>`; }
   // 3) たるみの衝撃
