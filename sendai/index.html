@@ -8048,9 +8048,18 @@ function swingHTML(wft){
     const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
     const po=Math.max(0,+((typeof RC!=='undefined'&&RC.po)||0)), R=100, mx=Math.max(dl*1.3,po*1.15,0.5), k=R/mx, rS=dx*k, rL=dl*k, pz=po>=dl?'bad':po>=dx?'cau':'ok', pc={ok:'#2e7d32',cau:'#e8a33a',bad:'#d32f2f'}[pz];
     const pr=Math.min(po*k,R-6), an=window.HDANG||0, mxp=pr*Math.cos(an), myp=pr*Math.sin(an), anc=mxp>R*0.35?'end':mxp<-R*0.35?'start':'middle', lyo=myp<-R*0.5?22:-15;
+    // 遠近感：図の倍率 k は隊員の深さ（ワイヤーの長さ）に合わせる。地面はそれより遠いので Hg/L 倍小さく見える
+    const Hg=Math.max(L+0.3,((typeof XS!=='undefined'&&XS.need)?XS.need/FTc:Lc)+1), sP=k, sG=k*L/Hg;
+    let gnd=''; { const sp=3.2, ext=(R+10)/sG, n=Math.min(14,Math.ceil(ext/sp)); const hsh=(a,b)=>{ const t=Math.sin(a*127.1+b*311.7)*43758.5453; return t-Math.floor(t); };
+      const cols=['#4b5a37','#6c7350','#3f4d31','#7d7a5c','#58663f','#8a8569'];
+      for(let i=-n;i<=n;i++) for(let j=-n;j<=n;j++){ const x=(i*sp+(hsh(i,j)-.5)*2.4)*sG, y=(j*sp+(hsh(j,i)-.5)*2.4)*sG; if(Math.hypot(x,y)>R+12) continue;
+        const sz=(0.5+hsh(i+7,j+3)*1.3)*sG, c=cols[Math.floor(hsh(i+1,j+9)*cols.length)];
+        gnd+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${Math.max(0.6,sz).toFixed(1)}" ry="${Math.max(0.5,sz*0.75).toFixed(1)}" fill="${c}" opacity=".85"/>`;
+        if(sz>4) gnd+=`<ellipse cx="${(x-sz*0.2).toFixed(1)}" cy="${(y-sz*0.2).toFixed(1)}" rx="${(sz*0.45).toFixed(1)}" ry="${(sz*0.3).toFixed(1)}" fill="#fff" opacity=".10"/>`; } }
+    const pw=Math.max(6,Math.min(30,0.3*sP)), ph=Math.max(3.5,Math.min(16,0.16*sP)), hr=Math.max(3,Math.min(12,0.12*sP));
     const view=`<svg class="hdown" viewBox="-115 -115 230 230" data-k="${k}" data-r="${R}" data-s="${dx}" data-l="${dl}" aria-label="真下を見た図（隊員の印はドラッグで動かせる）">
      <defs><radialGradient id="hdg0" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#8a8f6a"/><stop offset=".7" stop-color="#5f6b4a"/><stop offset="1" stop-color="#3c4630"/></radialGradient><clipPath id="hdc"><circle r="${R}"/></clipPath></defs>
-     <circle r="${R+10}" fill="#1b2633"/><circle r="${R}" fill="url(#hdg0)"/>
+     <circle r="${R+10}" fill="#1b2633"/><circle r="${R}" fill="url(#hdg0)"/><g clip-path="url(#hdc)">${gnd}</g>
      <g clip-path="url(#hdc)"><circle r="${rL}" fill="rgba(211,47,47,.18)"/><circle r="${rS}" fill="rgba(46,125,50,.28)"/>
       <circle r="${rL}" fill="none" stroke="#ff5a4f" stroke-width="3" stroke-dasharray="7 5"/><circle r="${rS}" fill="none" stroke="#ffd23f" stroke-width="3"/>
       <path d="M-${R} 0H${R}M0 -${R}V${R}" stroke="#fff" stroke-width="1" opacity=".35"/></g>
@@ -8058,10 +8067,10 @@ function swingHTML(wft){
      <text x="0" y="${-rS-5}" font-size="12" font-weight="800" fill="#ffd23f" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">停止 ${f1(dx)} m</text>
      <text x="0" y="${Math.min(R-4,rL+15)}" font-size="12" font-weight="800" fill="#ff7a70" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">限界 ${f1(dl)} m</text>
      <line class="hdln" x1="0" y1="0" x2="${mxp.toFixed(1)}" y2="${myp.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
-     <g class="hdmk" transform="translate(${mxp.toFixed(1)},${myp.toFixed(1)})" style="cursor:grab"><circle r="18" fill="transparent"/><circle class="hdc" r="9" fill="${pc}" stroke="#fff" stroke-width="2.5"/><circle r="3.5" fill="#fff"/></g>
+     <g class="hdmk" transform="translate(${mxp.toFixed(1)},${myp.toFixed(1)})" style="cursor:grab"><circle r="${Math.max(18,pw+4).toFixed(1)}" fill="transparent"/><ellipse rx="${pw.toFixed(1)}" ry="${ph.toFixed(1)}" fill="#e85d1f" stroke="#fff" stroke-width="${Math.max(1.2,pw/14).toFixed(1)}"/><circle class="hdc" r="${hr.toFixed(1)}" fill="${pc}" stroke="#fff" stroke-width="${Math.max(1.2,hr/5).toFixed(1)}"/></g>
      <text class="hdlb" x="${mxp.toFixed(1)}" y="${(myp+lyo).toFixed(1)}" font-size="11" font-weight="800" fill="#fff" text-anchor="${anc}" paint-order="stroke" stroke="#1b2633" stroke-width="3">隊員（例）${f1(po)} m</text>
      <text x="0" y="${R+8}" font-size="9.5" fill="#cfd8e3" text-anchor="middle">印をドラッグして動かせる</text>
-     <text x="-${R-6}" y="-${R-16}" font-size="10.5" fill="#cfd8e3">真下を見た図</text></svg>`;
+     <text x="-${R-6}" y="-${R-16}" font-size="10.5" fill="#cfd8e3">真下を見た図</text><text x="${R-6}" y="-${R-16}" font-size="10.5" fill="#cfd8e3" text-anchor="end">隊員 ${Math.round(Lc)} m・地面 ${Math.round(Hg)} m 下</text></svg>`;
     h+=`<div class="hsec"><div class="hhd">${I(IC.side)}巻き上げを止める横のずれ<small>フリートアングル ${hs0.fleet}°</small></div>
      <div class="hdwrap">${view}<div class="hdtx">
       <div class="hdl"><i style="background:#ffd23f"></i><span>黄の輪の外で<br>巻き上げ停止</span><b>${f1(dx)} m</b></div>
