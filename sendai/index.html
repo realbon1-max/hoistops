@@ -5746,9 +5746,14 @@ function escHTML(E,hft){ const mg=RC.mg/FT, ok=x=>x&&x.minC>=mg, fm=n=>Math.roun
     ${card('vuL','var(--muted)','（参考）左へ横に',"後退側・標準ではない",E.vuL,null,'',true)}</div>`; })()}
   <div class="hhsec"><div class="erl">ホバリング高度（障害物の上）の判定</div>
   ${bar}
-  ${(()=>{ const ra=E.rays.filter(r=>r.hO!=null).sort((a,c)=>a.hO-c.hO)[0];
-    const hb=ra&&E.hMinO!=null&&Math.abs(ra.off)>RC.ca&&ra.hO<=E.hMinO-30?ra:null, hv=hb?((Math.round((E.hdg+hb.off)/5)*5)%360+360)%360:null;
-    const hbtn=hb?`<button type="button" class="hdgb" data-sethdg="${hv}"><svg class="epic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 8h-6z" fill="currentColor"/><path d="M12 13v6"/></svg><span><small>片発有利 HDG</small><b>${String(hv).padStart(3,'0')}<i>°</i></b><small>要る高さ ${hb.hO} ft</small></span></button>`:'';
+  ${(()=>{ // 機首をその向きにしたとき、許容（±RC.ca）の中で要る高さ：クラシック法と片発の大きい方
+    const ad=(x,y)=>Math.abs(((x-y)%360+540)%360-180), fin=v=>v!=null&&isFinite(v);
+    const need3=o=>{ const R=E.rays.filter(r=>ad(r.off,o)<=RC.ca+0.1); if(!R.length) return null; const mn=k=>{ const v=R.map(r=>r[k]).filter(fin); return v.length?Math.min(...v):null; };
+      const c=mn('hC'), q=mn('hO'); if(c==null&&q==null) return null; return {off:o,hC:c,hO:q,n:Math.max(c??0,q??0)}; };
+    const cur=need3(0), cands=E.rays.map(r=>need3(r.off)).filter(Boolean).sort((a,c)=>a.n-c.n||Math.abs(a.off)-Math.abs(c.off));
+    const best=cands[0], better=best&&cur&&Math.abs(best.off)>=10&&(best.n<=cur.n-20||(cur.n>hft&&best.n<=hft));
+    const hb=better?{off:best.off,hO:Math.round(best.n)}:null, hv=hb?((Math.round((E.hdg+hb.off)/5)*5)%360+360)%360:null;
+    const hbtn=hb?`<button type="button" class="hdgb" data-sethdg="${hv}"><svg class="epic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 8h-6z" fill="currentColor"/><path d="M12 13v6"/></svg><span><small>おすすめ HDG</small><b>${String(hv).padStart(3,'0')}<i>°</i></b><small>要る高さ ${hb.hO} ft</small></span></button>`:'';
     if(E.hMinO==null||E.hMinO>E.hMax) return hbtn?`<div class="sethh2"><span class="shl">👆 タップで機首方位をセット</span><div class="shb">${hbtn}</div></div>`:''; const v=Math.min(E.hMinV??1e9,E.hMinC??1e9), b=[];
     const mid=Math.round((E.hMinO+E.hMax)/2/5)*5;
     b.push([E.hMinO,'oei','片発OK 最低']); if(v<1e9&&v>E.hMinO&&v<=E.hMax) b.push([v,'vrs','VRS回復も 最低']); if(mid>E.hMinO&&mid<E.hMax&&!b.some(x=>Math.abs(x[0]-mid)<10)) b.push([mid,'mid','推奨の中央']);
