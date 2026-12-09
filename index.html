@@ -8124,6 +8124,17 @@ try{ ui(); update(); }catch(e){}
 })();
 </script><style id="hhoCss">
 .hho{border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+.hho2 .hsec{border:1.5px solid var(--rule);border-radius:12px;padding:8px 10px;margin:8px 0}
+.hho2 .hhd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px}.hho2 .hhd small{font-weight:600;color:var(--mute);margin-left:auto;font-size:12px}
+.hho2 .hpi{width:20px;height:20px;flex:none}.hho2 .hpi.sm{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+.hho2 .hv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0;font-size:14px}.hho2 .hv b{font-size:17px}.hho2 .hv.ok b{color:#2e7d32}.hho2 .hv.cau>b{color:#c77c0e}.hho2 .hv.bad b{color:#d32f2f}
+.hho2 .hv input{width:52px;font:inherit;font-size:15px;padding:2px 4px}.hho2 .hvr{margin-left:auto;font-size:13px}.hho2 .hvr b{color:#d32f2f}
+.hho2 .hg{width:100%;max-width:440px;height:auto;display:block;margin:2px 0;color:var(--ink)}
+.hho2 .hchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.hho2 .hchips span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:14px;background:var(--paper);border:1px solid var(--rule)}.hho2 .hchips .hpi{width:16px;height:16px}
+.hho2 .hsn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}.hho2 .hsn>div{border:1.5px solid;border-radius:9px;padding:4px 6px;text-align:center}.hho2 .hsn small{display:block;font-size:12px;color:var(--mute)}.hho2 .hsn b{display:block;font-size:19px;line-height:1.2}.hho2 .hsn i{font-style:normal;font-size:11px;color:var(--mute)}
+.hho2 .hsn .ok{border-color:#2e7d32}.hho2 .hsn .ok b{color:#2e7d32}.hho2 .hsn .cau{border-color:#e8a33a}.hho2 .hsn .cau b{color:#c77c0e}.hho2 .hsn .bad{border-color:#d32f2f}.hho2 .hsn .bad b{color:#d32f2f}
+.hho2 .hkey{font-size:12px;margin-top:4px;color:var(--mute)}.hho2 .hkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.hho2 .hexp>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mute)}.hho2 .hexp ul{margin:4px 0 0;padding-left:18px;font-size:12px;color:var(--mute)}
 .hho h4{margin:0 0 6px;font-size:14.5px}.hho h4 small{font-weight:600;color:var(--mute);margin-left:6px}
 .hho .hrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
 .hho .hc{border-radius:9px;padding:6px 8px;border:1.5px solid var(--rule);min-width:0}
@@ -8157,33 +8168,49 @@ function snatch(m,Lc,h){ // m kg, Lc m（繰り出し長）, h m（たるみの�
   return (W+Math.sqrt(W*W+2*k*W*h))/G; } // kgf
 function swingHTML(wft){
   const FTc=(typeof FT!=='undefined'?FT:3.28084), Lc=wft/FTc, L=Lc+((typeof RC!=='undefined'&&+RC.pc)||1);
-  const T=2*Math.PI*Math.sqrt(L/G);
-  const ph=t=>360*t/T, cls=p=>p<45?'ok':p<90?'cau':'bad', vt=p=>p<45?'先回りで止められる':p<90?'効きが悪い・ずれると逆効果':'操作で揺れが大きくなる';
-  const p=ph(TAU), lim45=T/8, lim90=T/4;
+  const T=2*Math.PI*Math.sqrt(L/G), p=360*TAU/T, lim45=T/8, lim90=T/4;
   const load=Math.max(0,+((typeof CFG!=='undefined'&&CFG.load)||0)), m=load>0?load:100;
-  const hs=[0.1,0.3,0.5,1.0].map(h=>[h,snatch(m,Lc,h)]);
-  const hs0=hsSpec();
-  const sc=v=>hs0?(v>=hs0.clutch?'bad':v/m<2?'ok':'cau'):(v/m<2?'ok':v/m<3?'cau':'bad');
-  let stop='';
+  const hs=[0.1,0.3,0.5,1.0].map(h=>[h,snatch(m,Lc,h)]), hs0=hsSpec();
+  const I=(d,c='')=>`<svg class="hpi ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC={clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    pend:'<path d="M4 3h16M12 3l4 13"/><circle cx="16.6" cy="18" r="3"/>',
+    nochase:'<path d="M3 12h13M12 8l4 4-4 4"/><path d="M4 4l16 16" stroke="#e53935"/>',
+    pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+    down:'<path d="M12 4v14M7 13l5 5 5-5"/>',
+    side:'<path d="M12 2v12"/><circle cx="12" cy="17" r="3"/><path d="M3 21h18M15 17h5M18 15l2 2-2 2" />',
+    reel:'<circle cx="12" cy="9" r="6"/><circle cx="12" cy="9" r="1.5"/><path d="M12 15v6"/>',
+    slack:'<path d="M12 2c-4 3 4 5 0 8s4 5 0 8"/><path d="M8 19l4 3 4-3"/>'};
+  const C={ok:'#2e7d32',cau:'#e8a33a',bad:'#d32f2f'};
+  // ゲージ（0〜mx、緑・黄・赤の区間と、今の値の▼）
+  const gauge=(v,a,b,mx,la,lb,unit)=>{ const X=x=>8+Math.max(0,Math.min(1,x/mx))*284;
+    return `<svg class="hg" viewBox="0 0 300 46" aria-hidden="true"><rect x="8" y="14" width="284" height="12" rx="6" fill="${C.bad}"/><rect x="8" y="14" width="${X(b)-8}" height="12" rx="6" fill="${C.cau}"/><rect x="8" y="14" width="${X(a)-8}" height="12" rx="6" fill="${C.ok}"/>
+    <path d="M${X(v)-7},2 h14 l-7,10z" fill="currentColor"/>
+    <line x1="${X(a)}" y1="12" x2="${X(a)}" y2="30" stroke="#fff" stroke-width="2"/><line x1="${X(b)}" y1="12" x2="${X(b)}" y2="30" stroke="#fff" stroke-width="2"/>
+    <text x="${X(a)}" y="42" font-size="11" text-anchor="middle" fill="${C.ok}" font-weight="800">${la}</text><text x="${X(b)}" y="42" font-size="11" text-anchor="middle" fill="${C.bad}" font-weight="800">${lb}</text></svg>`; };
+  // 1) 操作の遅れ
+  const st=p<45?'ok':p<90?'cau':'bad', vt=p<45?'先回りで止められる':p<90?'効きが悪い':'逆効果（揺れが大きくなる）';
+  let h=`<div class="hho hho2" id="hhoSwing">
+  <div class="hsec"><div class="hhd">${I(IC.clock)}操作の遅れ<small>周期 ${f1(T)} 秒</small></div>
+   <div class="hv ${st}"><label>遅れ <input type="number" id="hhoTau" value="${TAU}" step="0.1" min="0.2" max="5"> 秒</label><b>${vt}</b></div>
+   ${gauge(TAU,lim45,lim90,Math.max(lim90*1.35,TAU*1.1),f1(lim45)+' 秒',f1(lim90)+' 秒')}
+   <div class="hchips"><span>${I(IC.nochase)}追わない</span><span>${I(IC.pause)}巻き上げ停止</span><span>${I(IC.down)}少し繰り出す</span></div></div>`;
+  // 2) 巻き上げを止める振れ
   if(hs0){ const tgt=hs0.fleet-ATT, ta=tgt*Math.pow(ENDM/Math.max(L,ENDM),0.75), dx=L*Math.sin(ta*Math.PI/180), tl=hs0.fleet*Math.pow(ENDM/Math.max(L,ENDM),0.75), dl=L*Math.sin(tl*Math.PI/180);
     const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
-    stop=`<h4 style="margin-top:10px">巻き上げを止める振れ<small>${hs0.nm}・フリートアングル ${hs0.fleet}°</small></h4>
-    <div class="hrow"><div class="hc cau"><div class="l">今の長さで止める振れ</div><div class="v">${f1(dx)}<small> m</small></div><div class="s">真下からの横のずれ（${f1(ta)}°）</div></div>
-    <div class="hc bad"><div class="l">これを超えると限界</div><div class="v">${f1(dl)}<small> m</small></div><div class="s">巻き切ると ${hs0.fleet}° に達する（${f1(tl)}°）</div></div>
-    <div class="hc"><div class="l">巻き上げ時間</div><div class="v">${Math.round(tt)}<small> 秒</small></div><div class="s">${f1(v)} m/s・揺れ ${f1(tt/T)} 往復</div></div></div>
-    <div class="hn">揺れたまま巻くと振れ角は大きくなります（長さの−3/4乗）。最後（重心まで約${ENDM} m）で振れを ${tgt}° 以内に収める基準で、今の長さで許せる横のずれを出しています（フリートアングル ${hs0.fleet}° から機体の傾きのぶん ${ATT}° を残す）。フリートアングルは機体の傾きと振れの合計で効きます。</div>`; }
-  else stop=`<div class="hn" style="margin-top:8px">この機体のホイスト諸元は未設定のため、巻き上げを止める振れの目安は出していません（設定済み：JA139M）。</div>`;
-  return `<div class="hho" id="hhoSwing"><h4>揺れを止める操作の遅れ<small>ワイヤー ${Math.round(Lc)} m・周期 ${f1(T)} 秒</small></h4>
-  <div class="dl"><span>HOの発唱→操縦→機体が動くまでの遅れ</span><label><input type="number" id="hhoTau" value="${TAU}" step="0.1" min="0.2" max="5"> 秒</label></div>
-  <div class="hrow"><div class="hc ${cls(p)}"><div class="l">遅れ ${f1(TAU)} 秒の位相</div><div class="v">${Math.round(p)}<small>°</small></div><div class="s">${vt(p)}</div></div>
-  <div class="hc"><div class="l">止められる遅れ（45°）</div><div class="v">${f1(lim45)}<small> 秒</small></div><div class="s">これより速ければ止められる</div></div>
-  <div class="hc"><div class="l">逆効果になる遅れ（90°）</div><div class="v">${f1(lim90)}<small> 秒</small></div><div class="s">周期の1/4</div></div></div>
-  <div class="rule">揺れたら：機体は追いかけない・巻き上げを止める・必要なら少し繰り出す</div>
-  ${stop}
-  <div class="hn">振り子が振れた「位置」を追って機体を動かすと、遅れのぶん揺れにエネルギーを足してしまいます（短いワイヤーほど周期が短く、すぐ逆効果になる）。巻き上げると振れ角は大きくなり、繰り出すと小さくなります。</div>
-  <h4 style="margin-top:10px">ワイヤーがたるんだ後の衝撃<small>${load>0?'吊り荷 '+fm(m)+' kg':'救助員1名 100 kg として'}・ワイヤー ${Math.round(Lc)} m</small></h4>
-  <div class="hrow h4">${hs.map(([h,v])=>`<div class="hc ${sc(v)}"><div class="l">${h<1?Math.round(h*100)+' cm':'1 m'} 落ちて張る</div><div class="v">${fm(v)}<small> kg</small></div><div class="s">静荷重の ${f1(v/m)} 倍${hs0&&v>=hs0.clutch?'・クラッチが滑る域':''}</div></div>`).join('')}</div>
-  <div class="hn">急なコレクティブ下げや下降気流でワイヤーがたるみ、再び張ったときの最大張力の目安です（鋼索と人体・ハーネスのばねで計算。ワイヤーが短いほど大きい）。過負荷クラッチの滑りやワイヤーの損傷につながります。衝撃を受けたら運用を止めて点検を。${hs0?`${hs0.nm}の過負荷クラッチは ${fm(hs0.clutch)}〜${fm(hs0.clutchHi)} kg で滑ります（赤）。`:''}</div></div>`; }
+    h+=`<div class="hsec"><div class="hhd">${I(IC.side)}巻き上げを止める横のずれ<small>フリートアングル ${hs0.fleet}°</small></div>
+     <div class="hv cau"><b>${f1(dx)} m</b> で巻き上げ停止<span class="hvr">限界 <b>${f1(dl)} m</b></span></div>
+     ${gauge(-1,dx,dl,dl*1.35,'停止 '+f1(dx)+' m','限界 '+f1(dl)+' m').replace(/<path d="M[^"]*z" fill="currentColor"\/>/,'').replace('fill="'+C.ok+'" font-weight="800">停止','fill="#c77c0e" font-weight="800">停止')}
+     <div class="hchips"><span>${I(IC.reel)}巻き上げ ${Math.round(tt)} 秒</span><span>${I(IC.pend)}その間に揺れ ${f1(tt/T)} 往復</span></div></div>`; }
+  // 3) たるみの衝撃
+  const sc=v=>hs0?(v>=hs0.clutch?'bad':v/m<2?'ok':'cau'):(v/m<2?'ok':v/m<3?'cau':'bad');
+  h+=`<div class="hsec"><div class="hhd">${I(IC.slack)}たるんで張った衝撃<small>${load>0?fm(m)+' kg':'100 kg として'}</small></div>
+   <div class="hsn">${hs.map(([d,v])=>`<div class="${sc(v)}"><small>${I(IC.down,'sm')}${d<1?Math.round(d*100)+' cm':'1 m'}</small><b>${fm(v)}</b><i>kg・×${f1(v/m)}</i></div>`).join('')}</div>
+   ${hs0?`<div class="hkey"><i style="background:${C.bad}"></i>クラッチが滑る（${fm(hs0.clutch)} kg〜）→ 運用を止めて点検</div>`:''}</div>
+  <details class="hexp"><summary>説明</summary><ul>
+   <li>揺れの位置を追って機体を動かすと、遅れのぶん揺れを大きくする。遅れが周期の1/8（45°）までなら止められ、1/4（90°）を超えると逆効果。短いワイヤーほど周期が短い。</li>
+   ${hs0?`<li>揺れたまま巻くと振れ角は大きくなる（長さの−3/4乗）。最後（重心まで約${ENDM} m）で ${hs0.fleet-ATT}° 以内に収まる横のずれを「停止」、${hs0.fleet}° に達するずれを「限界」としている（機体の傾きのぶん ${ATT}° を残す）。</li>`:''}
+   <li>たるみの衝撃は、急なコレクティブ下げや下降気流でたるんだワイヤーが再び張ったときの最大張力の目安（鋼索と人体・ハーネスのばねで計算、短いワイヤーほど大きい）。</li></ul></details></div>`;
+  return h; }
 if(typeof pendHTML==='function'){ const _p=pendHTML;
   window.pendHTML=pendHTML=function(wft){ const h=_p.apply(this,arguments); let x=''; try{ x=swingHTML(wireCur(wft)); }catch(e){ console.warn('hho',e); }
     const i=h.lastIndexOf('<details class="wdet"'); return i<0?h+x:h.slice(0,i)+x+h.slice(i); }; }
