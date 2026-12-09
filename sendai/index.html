@@ -375,7 +375,7 @@ button.armed{background:var(--warn)!important;color:#fff!important;border-color:
 .evp{margin:4px 0;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid}.evp b{font-size:15px}.evp small{display:block;font-weight:500;font-size:11.5px;margin-top:2px}.evp .evn{margin-left:8px;font-size:12px;font-weight:600}
 .evp.ok{background:#d6f5e6;color:#11643f;border-color:#8fd9b4}.evp.cau{background:#fff0c2;color:#7a5600;border-color:#f0cf74}.evp.bad{background:#ffd9d6;color:#a3160b;border-color:#f3a39b}
 .hlterr{margin-top:8px;font-size:12.5px;padding:6px 8px;border-radius:4px;border-left:4px solid var(--ok);background:var(--paper)}.hlterr.bad{border-left-color:var(--warn)}
-.hhbar{width:100%;max-width:600px;height:auto;display:block;margin:6px 0;filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
+.hhbar{width:100%;max-width:600px;height:auto;display:block;margin:6px 0;filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}.hhbar.hhdrag{touch-action:none;cursor:ew-resize}
 .rcset summary{cursor:pointer;font-size:12.5px;font-weight:700;margin-top:6px}
 .rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;margin:6px 0;font-size:12px}.rcgrid label{display:flex;justify-content:space-between;align-items:center;gap:6px}.rcgrid input{width:70px;font:inherit}
 .xsctl label{min-width:0;max-width:100%}.xsctl select{max-width:100%}
@@ -5727,8 +5727,8 @@ function escHTML(E,hft){ const mg=RC.mg/FT, ok=x=>x&&x.minC>=mg, fm=n=>Math.roun
     for(let v=0;v<=mx;v+=50) g+=`<line x1="${X(v)}" y1="56" x2="${X(v)}" y2="${v%100?60:64}" stroke="#cfe3ff" stroke-opacity=".6"/>${v%100?'':`<text x="${X(v)}" y="75" font-size="10.5" fill="#cfe3ff" fill-opacity=".8" text-anchor="middle">${v}</text>`}`;
     if(E.hMinV!=null) g+=`<line x1="${X(E.hMinV)}" y1="24" x2="${X(E.hMinV)}" y2="58" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="3 2"/><text x="${X(E.hMinV)}" y="20" font-size="10" font-weight="700" fill="#7fd4ff" text-anchor="middle">ヴィチャード ${E.hMinV}</text>`;
     const inW=E.hMinO!=null&&hft>=E.hMinO&&hft<=E.hMax, pc=inW?'#3ff0a8':'#ff6b6b';
-    g+=`<g filter="url(#hbGl)"><line x1="${X(hft)}" y1="24" x2="${X(hft)}" y2="60" stroke="${pc}" stroke-width="3"/><path d="M${X(hft)},24 l-6,-8 h12 z" fill="${pc}"/></g><text x="${Math.min(430,Math.max(30,X(hft)))}" y="92" font-size="12" font-weight="900" fill="${pc}" text-anchor="middle">今 ${hft} ft</text><text x="452" y="92" font-size="9.5" fill="#cfe3ff" fill-opacity=".7" text-anchor="end">ft（障害物の上）</text>`;
-    return `<svg viewBox="0 0 460 100" class="hhbar" role="img" aria-label="ホバリング高度の判定">${g}</svg>`; })();
+    g+=`<g filter="url(#hbGl)"><line class="hhml" x1="${X(hft)}" y1="24" x2="${X(hft)}" y2="60" stroke="${pc}" stroke-width="3"/><path class="hhmp" d="M${X(hft)},24 l-6,-8 h12 z" fill="${pc}"/></g><text class="hhmt" x="${Math.min(430,Math.max(30,X(hft)))}" y="92" font-size="12" font-weight="900" fill="${pc}" text-anchor="middle">今 ${hft} ft</text><text x="452" y="92" font-size="9.5" fill="#cfe3ff" fill-opacity=".7" text-anchor="end">ft（障害物の上）</text>`;
+    return `<svg viewBox="0 0 460 100" class="hhbar hhdrag" data-mx="${mx}" data-lo="${lo}" data-hi="${hi}" role="slider" aria-label="ホバリング高度の判定（ドラッグで高度を変える）" aria-valuenow="${hft}">${g}</svg>`; })();
   const inWin=E.hMinO!=null&&hft>=E.hMinO&&hft<=E.hMax;
   const flat=isNaN(E.oLoss)?null:Math.ceil((E.oLoss*FT+RC.mg)/5)*5, terr=E.hMinO!=null&&flat!=null?E.hMinO-flat:null;
   const brk=flat==null||E.hMinO==null?'':`<div class="oeibrk2"><div class="erl">${escPic('oei').replace('class="epic','class="epic sm')}片発で要る高さの内訳</div><div class="eqr"><span class="eq"><small>⬇ 高度低下</small><b>${fm(E.oLoss*FT)}</b></span><i>＋</i><span class="eq"><small>↕ 余裕</small><b>${RC.mg}</b></span><i>＝</i><span class="eq flat"><small>▭ 平らな地面</small><b>${flat}</b></span>${terr>0?`<i>＋</i><span class="eq up"><small>⛰ 上り・樹木</small><b>${terr}</b></span>`:terr<0?`<i>−</i><span class="eq dn"><small>⛰↘ 下り斜面</small><b>${-terr}</b></span>`:''}<i>＝</i><span class="eq tot"><small>要る高さ</small><b>${E.hMinO}<em> ft</em></b></span></div></div>`;
@@ -6589,6 +6589,16 @@ function wireRefresh(){ if(WCUR_RAF) return; WCUR_RAF=requestAnimationFrame(()=>
   document.addEventListener('pointerdown',e=>{ const sv=e.target.closest&&e.target.closest('svg.hdown'); if(!sv) return; e.preventDefault(); D={sv,id:e.pointerId,v:null}; try{ sv.setPointerCapture(e.pointerId); }catch(err){} const [x,y]=loc(sv,e); D.v=upd(sv,x,y); });
   document.addEventListener('pointermove',e=>{ if(!D||e.pointerId!==D.id) return; e.preventDefault(); const [x,y]=loc(D.sv,e); D.v=upd(D.sv,x,y); },{passive:false});
   const end=e=>{ if(!D||e.pointerId!==D.id) return; const v=D.v; D=null; if(!v) return; RC.po=Math.round(v[0]*10)/10; window.HDANG=v[1]; try{ localStorage.setItem('aw139rc',JSON.stringify(RC)); }catch(err){} try{ drawXsec(XS.H,XS.T,XS.W); }catch(err){} };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end); })();
+// ホバリング高度の判定バー：タップ・ドラッグで高度を変える（動かしている間は印だけ、離したら計算し直す）
+(function(){ let D=null;
+  const val=(sv,e)=>{ const m=sv.getScreenCTM(); if(!m) return null; const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()); const mx=+sv.dataset.mx; return Math.max(0,Math.min(mx,Math.round((q.x-16)/428*mx/5)*5)); };
+  const show=(sv,v)=>{ const mx=+sv.dataset.mx, lo=+sv.dataset.lo, hi=+sv.dataset.hi, x=16+Math.min(1,v/mx)*428, c=(v>=lo&&v<=hi)?'#3ff0a8':'#ff6b6b';
+    const l=sv.querySelector('.hhml'), p=sv.querySelector('.hhmp'), t=sv.querySelector('.hhmt'); if(l){ l.setAttribute('x1',x); l.setAttribute('x2',x); l.setAttribute('stroke',c); } if(p){ p.setAttribute('d',`M${x},24 l-6,-8 h12 z`); p.setAttribute('fill',c); } if(t){ t.setAttribute('x',Math.min(430,Math.max(30,x))); t.setAttribute('fill',c); t.textContent=`今 ${v} ft`; } };
+  const set=v=>{ const h=$('hh'); if(!h) return; h.value=v; try{ if($('hhR')) $('hhR').value=hhV2P(v); }catch(e){} update(); };
+  document.addEventListener('pointerdown',e=>{ const sv=e.target.closest&&e.target.closest('svg.hhdrag'); if(!sv) return; e.preventDefault(); D={sv,id:e.pointerId,v:val(sv,e)}; try{ sv.setPointerCapture(e.pointerId); }catch(err){} if(D.v!=null) show(sv,D.v); });
+  document.addEventListener('pointermove',e=>{ if(!D||e.pointerId!==D.id) return; e.preventDefault(); const v=val(D.sv,e); if(v!=null){ D.v=v; show(D.sv,v); } },{passive:false});
+  const end=e=>{ if(!D||e.pointerId!==D.id) return; const v=D.v; D=null; if(v!=null) set(v); };
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end); })();
 document.addEventListener('input',e=>{ if(e.target&&e.target.id==='wcurW'){ CUT.w=+e.target.value; CUT.only=true; try{ cutDraw(); }catch(err){} wireRefresh(); } });
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='wcurFull'&&XS.wft!=null){ CUT.w=Math.round(XS.wft); CUT.only=true; try{ cutDraw(); }catch(err){} wireRefresh(); } });
