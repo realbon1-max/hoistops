@@ -8150,6 +8150,10 @@ try{ ui(); update(); }catch(e){}
 })();
 </script><style id="hhoCss">
 .hho{border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--panel)}
+.hho2 .htau{padding:6px 10px}.hho2 .htau>summary{list-style:none;cursor:pointer;font-size:13px}.hho2 .htau>summary::-webkit-details-marker{display:none}.hho2 .htau>summary::after{content:'▼';font-size:9px;color:var(--mute);margin-left:4px}.hho2 .htau[open]>summary::after{content:'▲'}.hho2 .htau .hpi{width:16px;height:16px}
+.hho2 .hts{font-weight:700;font-size:12.5px;margin-left:6px}.hho2 .hts.ok{color:#2e7d32}.hho2 .hts.cau{color:#c77c0e}.hho2 .hts.bad{color:#d32f2f}
+.hho2 .hdwrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}.hho2 .hdown{width:220px;max-width:58vw;height:auto;flex:none}.hho2 .hdtx{flex:1 1 160px;min-width:0}
+.hho2 .hdl{display:grid;grid-template-columns:14px 1fr auto;gap:2px 6px;align-items:center;font-size:13px;margin:4px 0}.hho2 .hdl i{width:14px;height:14px;border-radius:50%}.hho2 .hdl span{line-height:1.3}.hho2 .hdl b{font-size:21px;font-weight:900;white-space:nowrap}.hho2 .hdl:first-child b{color:#c77c0e}.hho2 .hdl:nth-child(2) b{color:#d32f2f}
 .hho2 .hsec{border:1.5px solid var(--rule);border-radius:12px;padding:8px 10px;margin:8px 0}
 .hho2 .hhd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14.5px}.hho2 .hhd small{font-weight:600;color:var(--mute);margin-left:auto;font-size:12px}
 .hho2 .hpi{width:20px;height:20px;flex:none}.hho2 .hpi.sm{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
@@ -8213,20 +8217,36 @@ function swingHTML(wft){
     <path d="M${X(v)-7},2 h14 l-7,10z" fill="currentColor"/>
     <line x1="${X(a)}" y1="12" x2="${X(a)}" y2="30" stroke="#fff" stroke-width="2"/><line x1="${X(b)}" y1="12" x2="${X(b)}" y2="30" stroke="#fff" stroke-width="2"/>
     <text x="${X(a)}" y="42" font-size="11" text-anchor="middle" fill="${C.ok}" font-weight="800">${la}</text><text x="${X(b)}" y="42" font-size="11" text-anchor="middle" fill="${C.bad}" font-weight="800">${lb}</text></svg>`; };
-  // 1) 操作の遅れ
-  const st=p<45?'ok':p<90?'cau':'bad', vt=p<45?'先回りで止められる':p<90?'効きが悪い':'逆効果（揺れが大きくなる）';
+  // 1) 操作の遅れ（小さく折りたたみ）
+  const st=p<45?'ok':p<90?'cau':'bad', vt=p<45?'先回りで止められる':p<90?'効きが悪い':'逆効果';
   let h=`<div class="hho hho2" id="hhoSwing">
-  <div class="hsec"><div class="hhd">${I(IC.clock)}操作の遅れ<small>周期 ${f1(T)} 秒</small></div>
-   <div class="hv ${st}"><label>遅れ <input type="number" id="hhoTau" value="${TAU}" step="0.1" min="0.2" max="5"> 秒</label><b>${vt}</b></div>
+  <details class="hsec htau"${window.HTAU_OPEN?' open':''} ontoggle="window.HTAU_OPEN=this.open"><summary class="hhd">${I(IC.clock)}操作の遅れ <span class="hts ${st}">${f1(TAU)} 秒・${vt}</span></summary>
+   <div class="hv ${st}"><label>遅れ <input type="number" id="hhoTau" value="${TAU}" step="0.1" min="0.2" max="5"> 秒</label><small>周期 ${f1(T)} 秒</small></div>
    ${gauge(TAU,lim45,lim90,Math.max(lim90*1.35,TAU*1.1),f1(lim45)+' 秒',f1(lim90)+' 秒')}
-   <div class="hchips"><span>${I(IC.nochase)}追わない</span><span>${I(IC.pause)}巻き上げ停止</span><span>${I(IC.down)}少し繰り出す</span></div></div>`;
-  // 2) 巻き上げを止める振れ
+   <div class="hchips"><span>${I(IC.nochase)}追わない</span><span>${I(IC.pause)}巻き上げ停止</span><span>${I(IC.down)}少し繰り出す</span></div></details>`;
+  // 2) 巻き上げを止める横のずれ：ホイストマンが真下を見た図
   if(hs0){ const tgt=hs0.fleet-ATT, ta=tgt*Math.pow(ENDM/Math.max(L,ENDM),0.75), dx=L*Math.sin(ta*Math.PI/180), tl=hs0.fleet*Math.pow(ENDM/Math.max(L,ENDM),0.75), dl=L*Math.sin(tl*Math.PI/180);
     const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
+    const po=Math.max(0,+((typeof RC!=='undefined'&&RC.po)||0)), R=100, mx=Math.max(dl*1.3,po*1.15,0.5), k=R/mx, rS=dx*k, rL=dl*k, pz=po>=dl?'bad':po>=dx?'cau':'ok', pc={ok:'#2e7d32',cau:'#e8a33a',bad:'#d32f2f'}[pz];
+    const lx=Math.min(po*k,R-6);
+    const view=`<svg class="hdown" viewBox="-115 -115 230 230" aria-hidden="true">
+     <defs><radialGradient id="hdg0" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#8a8f6a"/><stop offset=".7" stop-color="#5f6b4a"/><stop offset="1" stop-color="#3c4630"/></radialGradient><clipPath id="hdc"><circle r="${R}"/></clipPath></defs>
+     <circle r="${R+10}" fill="#1b2633"/><circle r="${R}" fill="url(#hdg0)"/>
+     <g clip-path="url(#hdc)"><circle r="${rL}" fill="rgba(211,47,47,.18)"/><circle r="${rS}" fill="rgba(46,125,50,.28)"/>
+      <circle r="${rL}" fill="none" stroke="#ff5a4f" stroke-width="3" stroke-dasharray="7 5"/><circle r="${rS}" fill="none" stroke="#ffd23f" stroke-width="3"/>
+      <path d="M-${R} 0H${R}M0 -${R}V${R}" stroke="#fff" stroke-width="1" opacity=".35"/></g>
+     <circle r="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M-9 0h-5M9 0h5M0 -9v-5M0 9v5" stroke="#fff" stroke-width="2"/>
+     <line x1="0" y1="0" x2="${lx}" y2="0" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/>
+     <g transform="translate(${lx},0)"><circle r="9" fill="${pc}" stroke="#fff" stroke-width="2.5"/><circle r="3.5" fill="#fff"/></g>
+     <text x="0" y="${-rS-5}" font-size="12" font-weight="800" fill="#ffd23f" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">停止 ${f1(dx)} m</text>
+     <text x="0" y="${Math.min(R-4,rL+15)}" font-size="12" font-weight="800" fill="#ff7a70" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">限界 ${f1(dl)} m</text>
+     <text x="${lx}" y="-14" font-size="11" font-weight="800" fill="#fff" text-anchor="middle" paint-order="stroke" stroke="#1b2633" stroke-width="3">吊り荷 ${f1(po)} m</text>
+     <text x="-${R-6}" y="-${R-16}" font-size="10.5" fill="#cfd8e3">真下を見た図</text></svg>`;
     h+=`<div class="hsec"><div class="hhd">${I(IC.side)}巻き上げを止める横のずれ<small>フリートアングル ${hs0.fleet}°</small></div>
-     <div class="hv cau"><b>${f1(dx)} m</b> で巻き上げ停止<span class="hvr">限界 <b>${f1(dl)} m</b></span></div>
-     ${gauge(-1,dx,dl,dl*1.35,'停止 '+f1(dx)+' m','限界 '+f1(dl)+' m').replace(/<path d="M[^"]*z" fill="currentColor"\/>/,'').replace('fill="'+C.ok+'" font-weight="800">停止','fill="#c77c0e" font-weight="800">停止')}
-     <div class="hchips"><span>${I(IC.reel)}巻き上げ ${Math.round(tt)} 秒</span><span>${I(IC.pend)}その間に揺れ ${f1(tt/T)} 往復</span></div></div>`; }
+     <div class="hdwrap">${view}<div class="hdtx">
+      <div class="hdl"><i style="background:#ffd23f"></i><span>黄の輪の外で<br>巻き上げ停止</span><b>${f1(dx)} m</b></div>
+      <div class="hdl"><i style="background:#ff5a4f"></i><span>赤の輪＝限界<br>（${hs0.fleet}°）</span><b>${f1(dl)} m</b></div>
+      <div class="hchips"><span>${I(IC.reel)}巻き上げ ${Math.round(tt)} 秒</span><span>${I(IC.pend)}揺れ ${f1(tt/T)} 往復</span></div></div></div></div>`; }
   // 3) たるみの衝撃
   const sc=v=>hs0?(v>=hs0.clutch?'bad':v/m<2?'ok':'cau'):(v/m<2?'ok':v/m<3?'cau':'bad');
   h+=`<div class="hsec"><div class="hhd">${I(IC.slack)}たるんで張った衝撃<small>${load>0?fm(m)+' kg':'100 kg として'}</small></div>
