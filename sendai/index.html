@@ -8048,8 +8048,8 @@ function swingHTML(wft){
     const v=m<=113?hs0.vL:m>=272?hs0.vH:hs0.vL+(hs0.vH-hs0.vL)*(m-113)/(272-113), tt=Lc/v;
     const po=Math.max(0,+((typeof RC!=='undefined'&&RC.po)||0)), R=100, mx=Math.max(dl*1.3,po*1.15,0.5), k=R/mx, rS=dx*k, rL=dl*k, pz=po>=dl?'bad':po>=dx?'cau':'ok', pc={ok:'#2e7d32',cau:'#e8a33a',bad:'#d32f2f'}[pz];
     const pr=Math.min(po*k,R-6), an=window.HDANG||0, mxp=pr*Math.cos(an), myp=pr*Math.sin(an), anc=mxp>R*0.35?'end':mxp<-R*0.35?'start':'middle', lyo=myp<-R*0.5?22:-15;
-    // 遠近感：図の倍率 k は隊員の深さ（ワイヤーの長さ）に合わせる。地面はそれより遠いので Hg/L 倍小さく見える
-    const Hg=Math.max(L+0.3,((typeof XS!=='undefined'&&XS.need)?XS.need/FTc:Lc)+1), sP=k, sG=k*L/Hg;
+    // 遠近感：地面の岩・草木はホバリング高度（地面までの距離）で、隊員はワイヤーの長さで大きさが変わる（遠いほど小さい）
+    const Hg=Math.max(L+0.3,((typeof XS!=='undefined'&&XS.need)?XS.need/FTc:Lc)+1), FOC=420, sP=FOC/Math.max(L,2), sG=FOC/Hg;
     let gnd=''; { const sp=3.2, ext=(R+10)/sG, n=Math.min(14,Math.ceil(ext/sp)); const hsh=(a,b)=>{ const t=Math.sin(a*127.1+b*311.7)*43758.5453; return t-Math.floor(t); };
       const cols=['#4b5a37','#6c7350','#3f4d31','#7d7a5c','#58663f','#8a8569'];
       for(let i=-n;i<=n;i++) for(let j=-n;j<=n;j++){ const x=(i*sp+(hsh(i,j)-.5)*2.4)*sG, y=(j*sp+(hsh(j,i)-.5)*2.4)*sG; if(Math.hypot(x,y)>R+12) continue;
