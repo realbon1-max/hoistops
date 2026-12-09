@@ -1014,6 +1014,7 @@ section.subsec>h2::before{display:none!important}
 .cutsv{width:100%;height:auto;background:linear-gradient(#dfefff,#f4f8fb);border-radius:8px}
 .cutbar{width:100%;height:auto}.cutleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.cutleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .cutsl{display:block;font-size:12.5px;margin:4px 0}.cutsl input{width:100%}
+.cuttm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}.cuttm span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:16px;border:1.5px solid var(--rule);background:var(--paper)}.cuttm span b{font-size:16px}.cuttm .up{border-color:#2f6fb0;color:#2f6fb0}.cuttm .sf{border-color:#d32f2f;color:#d32f2f}.cuttm .dn{border-color:#2e7d32;color:#2e7d32}.cuttm small{flex-basis:100%;font-size:11px;color:var(--muted)}
 .wcur{border:1.5px solid #2f6fb0;border-radius:10px;padding:6px 10px 8px;margin:0 0 8px;background:rgba(47,111,176,.06)}.wcur .cutsl{font-size:13.5px;margin:0}.wcur .wcurf{margin-left:6px;color:var(--ok,#2e7d32);font-weight:700}.wcur #wcurFull{font:inherit;font-size:12px;font-weight:700;padding:3px 10px;border-radius:14px;border:1px solid #2f6fb0;background:#fff;color:#2f6fb0;cursor:pointer;margin-top:4px}.wcurn{font-size:11.5px;color:var(--muted,#667);margin-top:4px}
 .cutst{font-weight:800;font-size:14px;padding:6px 10px;border-radius:8px}.cutst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.cutst.cau{color:var(--caution);background:color-mix(in srgb,var(--caution) 14%,transparent)}.cutst.bad{color:#fff;background:var(--warn)}
 .cutn{font-size:11px;color:var(--muted);margin-top:6px}
@@ -6599,12 +6600,21 @@ function cutDraw(){ const box=$('cutBox'); if(!box) return; const hl=state.hl, h
     :`<div class="cutv bad">✂ ワイヤーが <b>${fm(Wt)} ft（${fm(Wt/FTm)} m）</b>より多く出ている間に片発になると、離脱の沈みで吊荷（隊員・要救助者）が地形・障害物に接触する計算 → <b>カット判断</b>の範囲</div>`;
   const stHtml=st==='ok'?`✓ このまま離脱しても吊荷は ${fm(gap)} ft 上を通過`:st==='cau'?`⚠ 吊荷の余裕 ${fm(gap)} ft：巻き上げながら離脱`:`✂ 吊荷が ${fm(-gap)} ft 食い込む → 巻き上げが間に合わなければカット判断`;
   const legHtml=`<span><i style="background:#1565c0"></i>今 ${fm(w)} ft</span><span><i style="background:#263238"></i>地上まで ${fm(need)} ft</span><span><i style="background:#e53935"></i>✂ ${fm(Wt)} ft より多いとカット判断</span>`;
+  // 巻き上げ・繰り出しの時間（ホイストの速さはメーカー諸元：軽い荷ほど速い）
+  const hsp=(window.hsSpec&&hsSpec())||null, mL=Math.max(0,+((typeof CFG!=='undefined'&&CFG.load)||0))||100;
+  const vh=hsp?(mL<=113?hsp.vL:mL>=272?hsp.vH:hsp.vL+(hsp.vH-hsp.vL)*(mL-113)/(272-113)):0.9, sec=ft=>Math.round(ft/FTm/vh);
+  const tmI=(d)=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const tmHtml=`<span class="up">${tmI('<path d="M12 20V6M7 11l5-5 5 5M5 3h14"/>')}機内収容まで <b>${sec(w)} 秒</b></span>`
+    +(w>Wt&&Wt>0?`<span class="sf">${tmI('<path d="M12 20V8M7 13l5-5 5 5"/><path d="M4 4h16" stroke-dasharray="3 3"/>')}✂ ${fm(Wt)} ft まで <b>${sec(w-Wt)} 秒</b></span>`:'')
+    +(need>w?`<span class="dn">${tmI('<path d="M12 4v14M7 13l5 5 5-5M5 21h14"/>')}地上まで <b>${sec(need-w)} 秒</b></span>`:'')
+    +`<small>${hsp?hsp.nm+'・':''}${mL} kg で ${vh.toFixed(2)} m/s（上げ下げ同じ速さとして）</small>`;
   const sl0=$('cutW');
-  if(CUT.only&&sl0){ CUT.only=false; hlOver(); $('cutBar').innerHTML=b; $('cutLeg').innerHTML=legHtml; const t=$('cutSt'); t.className='cutst '+st; t.innerHTML=stHtml; $('cutWl').textContent=`${fm(w)} ft（${fm(w/FTm)} m）`; return; }
+  if(CUT.only&&sl0){ CUT.only=false; hlOver(); $('cutBar').innerHTML=b; $('cutLeg').innerHTML=legHtml; const t=$('cutSt'); t.className='cutst '+st; t.innerHTML=stHtml; const tmE=$('cutTm'); if(tmE) tmE.innerHTML=tmHtml; $('cutWl').textContent=`${fm(w)} ft（${fm(w/FTm)} m）`; return; }
   box.innerHTML=`<div class="cuth">✂ ワイヤーを出している時の片発離脱：カット判断の目安</div>${verdict}
    <div class="cutg"><div class="cutr"><div class="cutup">↑ 上の図に重ねて表示：<i style="background:#1565c0"></i>ホバリング中のワイヤー　<i style="background:#2e7d32"></i>最低点で沈んだワイヤー（赤＝接触）　<i class="dsh"></i>地形込みの地面</div><div class="cutleg" id="cutLeg">${legHtml}</div><svg id="cutBar" viewBox="0 0 400 74" class="cutbar" role="img" aria-label="ワイヤー繰り出し量の判定">${b}</svg>
    <label class="cutsl">今のワイヤー繰り出し <b id="cutWl">${fm(w)} ft（${fm(w/FTm)} m）</b><input type="range" id="cutW" min="0" max="${Lmax}" step="5" value="${w}"></label>
    <div class="cutst ${st}" id="cutSt">${stHtml}</div>
+   <div class="cuttm" id="cutTm">${tmHtml}</div>
    <div class="cutn">最低点の高さ ${fm(clr)} ft は${terrOk?`地形込み（離脱方向 ${dirTxt(E.oOff)}）`:'平らな地面'}の値／吊荷の下端はフックから約 ${loadL} ft と仮定。巻き上げ中の短縮や揺れ、ワイヤーの後方への流れは含みません。カットの判断は部隊の手順と機長判断で。</div></div></div>`;
   hlOver(); $('cutW').addEventListener('input',e=>{ CUT.w=+e.target.value; CUT.only=true; cutDraw(); try{ wireRefresh(); }catch(err){} }); }
 // ---- メニューをピクトグラム＋短い文字に（全体をすっきり）
