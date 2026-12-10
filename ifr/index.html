@@ -4921,7 +4921,7 @@ function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(
   if(FM.rot!==0){s.push('<g transform="translate('+(W-34)+','+(H-130)+') rotate('+(-FM.rot)+')"><circle r="16" fill="rgba(10,20,34,.8)" stroke="#fff" stroke-opacity=".5"/><path d="M0,-12 L5,2 L-5,2Z" fill="#FF5A5A"/><text y="12" font-size="10" fill="#fff" text-anchor="middle">N</text></g>')}
   // 縮尺
   const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);const nm=[0.05,0.1,0.25,0.5,1,2,5,10,20,50].find(v=>v*1852/mpp>70)||50;const L=nm*1852/mpp;
-  s.push('<g transform="translate(12,'+Math.round(FM.scY||(H-96))+')"><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="#fff" stroke-width="2"/><line x1="'+L.toFixed(1)+'" y1="-5" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2"/><text x="'+(L/2).toFixed(1)+'" y="-7" font-size="11" fill="#fff" text-anchor="middle">'+(nm<1?Math.round(nm*1852)+'m':nm+'NM')+'</text></g>');
+  {const lb=nm<1?Math.round(nm*1852)+'m':nm+'NM',bw=L+24;s.push('<g transform="translate(12,'+Math.round(FM.scY||(H-96))+')"><rect x="-8" y="-24" width="'+bw.toFixed(1)+'" height="34" rx="8" fill="rgba(10,20,34,.82)"/><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-6" x2="0" y2="5" stroke="#fff" stroke-width="2.5"/><line x1="'+L.toFixed(1)+'" y1="-6" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2.5"/><text x="'+(L/2).toFixed(1)+'" y="-8" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">'+lb+'</text></g>')}
   $('fmSvg').innerHTML=s.join('')}
 function gcDest(p,brg,nm){const d=nm/3440.065,b=brg*R,la=p[0]*R,lo=p[1]*R;const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));return [la2/R,(lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2)))/R]}
 /* ---- 表示（数値・地上走行） ---- */
@@ -5198,7 +5198,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261209233237';
+window.APPV='20261210032256';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
