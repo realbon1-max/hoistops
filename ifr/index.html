@@ -4776,11 +4776,12 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 :root[data-theme="dark"] #fm{--vOp:.82}
 #fmVfr text{font-weight:700;paint-order:stroke;stroke:var(--vHalo);stroke-width:3.2px;stroke-linejoin:round;letter-spacing:.02em}
 #fmVfr .tw{fill:var(--vTwr)}#fmVfr .ot{fill:var(--vOth)}#fmVfr .nv{fill:var(--vNav)}#fmVfr .fx{fill:var(--vFix)}#fmVfr .aw{fill:var(--vAwy)}
-#fm{--vCtr:#5AAEFF;--vIz:#E25CCB;--vPca:#9C7BFF;--vTrn:#FFD23D;--vMil:#FF9A3D;--vRst:#FF5A6A}
-:root[data-theme="tac"] #fm{--vCtr:#5FCB86;--vIz:#B46AAB;--vPca:#8C86C8;--vTrn:#C9B347;--vMil:#C98A4A;--vRst:#C85A62}
+#fm{--vAca:#AFC0D2;--vCtr:#5AAEFF;--vIz:#E25CCB;--vPca:#9C7BFF;--vTrn:#FFD23D;--vMil:#FF9A3D;--vRst:#FF5A6A}
+:root[data-theme="tac"] #fm{--vAca:#7E9A88;--vCtr:#5FCB86;--vIz:#B46AAB;--vPca:#8C86C8;--vTrn:#C9B347;--vMil:#C98A4A;--vRst:#C85A62}
 #fmVfr .as{stroke-width:1.7;fill-opacity:.09;stroke-linejoin:round}
 #fmVfr .as.CTR{stroke:var(--vCtr);fill:var(--vCtr);stroke-dasharray:7 4}#fmVfr .as.IZ{stroke:var(--vIz);fill:var(--vIz);stroke-dasharray:7 4}
 #fmVfr .as.PCA{stroke:var(--vPca);fill:var(--vPca);stroke-width:2.2}#fmVfr .as.TRN{stroke:var(--vTrn);fill:var(--vTrn);fill-opacity:.07}
+#fmVfr .as.ACA{stroke:var(--vAca);fill:var(--vAca);fill-opacity:.03;stroke-width:1.7;stroke-dasharray:10 3 2 3}#fmVfr .lACA{fill:var(--vAca)}
 #fmVfr .as.MIL{stroke:var(--vMil);fill:var(--vMil);stroke-dasharray:3 3;fill-opacity:.06}#fmVfr .as.R{stroke:var(--vRst);fill:var(--vRst);fill-opacity:.13}
 #fmVfr .lCTR{fill:var(--vCtr)}#fmVfr .lIZ{fill:var(--vIz)}#fmVfr .lPCA{fill:var(--vPca)}#fmVfr .lTRN{fill:var(--vTrn)}#fmVfr .lMIL{fill:var(--vMil)}#fmVfr .lR{fill:var(--vRst)}
 #fm #fmVfrM h5{margin:10px 2px 6px;font-size:11px;color:var(--fmLab);letter-spacing:.1em;font-weight:700}
@@ -5065,7 +5066,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216044303';
+const PGV='20261216045904';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5145,12 +5146,12 @@ function readouts(){const p=FM.pos;const mv=mvar();
   box.innerHTML=h;box.style.display=h?'block':'none'}
 /* ---- VFR用レイヤー：アプリに入っているAIRACデータ（飛行場・無線施設・fix・航空路）だけで描く。
    空域（管制圏・情報圏・PCA・訓練/制限空域）の範囲と高度はアプリのデータにないので描かない。ONのときだけ描画 ---- */
-const VFR={on:false,d3:false,c:{twr:true,oth:true,nav:true,fix:true,awy:false,ctr:true,iz:true,pca:true,trn:true,mil:true,rst:true}};
+const VFR={on:false,d3:false,c:{twr:true,oth:true,nav:true,fix:true,awy:false,ctr:true,iz:true,pca:true,trn:true,mil:true,rst:true,aca:false}};
 try{const s=JSON.parse(localStorage.getItem('ifr-fm-vfr')||'{}');if(s.on!=null)VFR.on=!!s.on;if(s.d3!=null)VFR.d3=!!s.d3;if(s.c)Object.keys(VFR.c).forEach(k=>{if(s.c[k]!=null)VFR.c[k]=!!s.c[k]})}catch(e){}
 const saveV=()=>{try{localStorage.setItem('ifr-fm-vfr',JSON.stringify({on:VFR.on,d3:VFR.d3,c:VFR.c}))}catch(e){}};
-const VFRK=[['twr','飛行場（管制塔あり）','Twr','青'],['oth','飛行場（その他）','Oth','マゼンタ'],['nav','無線施設（VOR・NDBなど）','Nav','記号と識別符号'],['fix','fix（位置通報点など）','Fix','三角と名前'],['awy','航空路・直行経路','Awy','実線・破線'],['ctr','管制圏（クラスD）','Ctr','青の破線'],['iz','情報圏（クラスE）','Iz','マゼンタの破線'],['pca','PCA 特別管制区（クラスC）','Pca','紫'],['trn','民間訓練試験空域','Trn','黄'],['mil','自衛隊 低高度訓練空域','Mil','オレンジの点線'],['rst','制限空域・空域制限','Rst','赤']];
+const VFRK=[['twr','飛行場（管制塔あり）','Twr','青'],['oth','飛行場（その他）','Oth','マゼンタ'],['nav','無線施設（VOR・NDBなど）','Nav','記号と識別符号'],['fix','fix（位置通報点など）','Fix','三角と名前'],['awy','航空路・直行経路','Awy','実線・破線'],['ctr','管制圏（クラスD）','Ctr','青の破線'],['iz','情報圏（クラスE）','Iz','マゼンタの破線'],['pca','PCA 特別管制区（クラスC）','Pca','紫'],['trn','民間訓練試験空域','Trn','黄'],['mil','自衛隊 低高度訓練空域','Mil','オレンジの点線'],['rst','制限空域・空域制限','Rst','赤'],['aca','進入管制区（ACA・クラスE）','Aca','灰色の細線・外周のみ']];
 /* 空域（asp.js：AIP ENR 5.1〜5.3 と各飛行場の AD 2.17／AD 3.16 から作図）。VFRレイヤーがONで空域の種類を1つ以上選んだときだけ読み込む */
-const ASPC={CTR:['ctr','管制圏',9],IZ:['iz','情報圏',9],PCA:['pca','PCA',9],TRN:['trn','',8.5],MIL:['mil','',8.5],R:['rst','',8.5]};let aspLoading=false;
+const ASPC={CTR:['ctr','管制圏',9],IZ:['iz','情報圏',9],PCA:['pca','PCA',9],TRN:['trn','',8.5],MIL:['mil','',8.5],R:['rst','',8.5],ACA:['aca','',8]};let aspLoading=false;
 function aspLoad(){if(window.ASP||aspLoading)return;aspLoading=true;const here=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname);
   const s=document.createElement('script');s.src=(here?'':'https://realbon1-max.github.io/IFR/')+'asp.js?v='+PGV;s.onload=()=>{aspLoading=false;req()};s.onerror=()=>{aspLoading=false};document.head.appendChild(s)}
 const aspDec=a=>{const o=[];let la=0,lo=0;for(let i=0;i<a.length;i+=2){la+=a[i];lo+=a[i+1];o.push([la/1e4,lo/1e4])}return o};
@@ -5181,7 +5182,7 @@ function drawVfr(){const g=$('fmVfr');$('fmVfrBtn').classList.toggle('on',VFR.on
     for(const a of ASP.a){const C=ASPC[a.t];if(!C||!VFR.c[C[0]])continue;const b=a.bb;if(b[2]<la0||b[0]>la1||b[3]<lo0||b[1]>lo1)continue;
       if(!a.G)a.G=a.g.map(aspDec);
       s.push('<path class="as '+a.t+'" fill-rule="evenodd" d="'+a.G.map(r=>'M'+r.map(q=>{const p=scr(q);return p[0].toFixed(1)+','+p[1].toFixed(1)}).join('L')+'Z').join('')+'"/>');
-      if(z>=C[2]){const [x,y]=scr(a.p);if(x>0&&y>0&&x<W&&y<H){const n=esc((C[1]?a.k+' '+C[1]:a.k)+(a.x?' ※':''));const al=esc((a.l==='SFC'||a.l==='GND'?'SFC':a.l)+'–'+a.u);const w=Math.max(n.length,al.length)*7+6;
+      if(z>=C[2]){const [x,y]=scr(a.p);if(x>0&&y>0&&x<W&&y<H){const n=esc((C[1]?a.k+' '+C[1]:a.k)+(a.x?' ※':''));const al=esc(a.t==='ACA'?(a.u?'上限 '+a.u:''):(a.l==='SFC'||a.l==='GND'?'SFC':a.l)+'–'+a.u);const w=Math.max(n.length,al.length)*7+6;
         if(fits(x,y,w,28))lab.push(T(x,y-3,n,'l'+a.t,11,'middle')+T(x,y+10,al,'l'+a.t,10.5,'middle'))}}}
     s.push(...lab)}}
   // 航空路（細い線、拡大すると路線名）
@@ -5212,7 +5213,7 @@ function vfrMenu(show){const M=$('fmVfrM');if(!show){M.hidden=true;return}
   M.innerHTML='<div class="hd"><b>航空情報</b><button type="button" data-vx="1" aria-label="閉じる">✕</button></div><div class="bdy">'+
     '<button type="button" class="vi'+(VFR.on?' on':'')+'" data-vall="1" style="color:var(--fmSky)"><i></i><span>航空情報を地図に重ねる</span></button>'+
     VFRK.map(([k,lab,cl,sub],i)=>(i===5?'<h5>空域</h5>':'')+'<button type="button" class="vi'+(VFR.c[k]?' on':'')+'" data-vk="'+k+'" style="color:var(--v'+cl+')"><i></i><span style="color:var(--fmInk)">'+lab+'</span><small>'+sub+'</small></button>').join('')+
-    '<p>空域は AIP の ENR 5.1〜5.3（2026年12月1日版）と、各飛行場の AD 2.17・AD 3.16 から作図しています。拡大すると名前と上限・下限が出ます。川・海岸線・道路などに沿う境界は直線で近似しています（名前に※）。PCA は全16空港分です（羽田・成田・千歳・仙台・三沢・横田・福岡・鹿児島・宮崎・高松・那覇は AIP の添付図から作図）。高高度の自衛隊訓練空域（FL200以上）、ACA・TCA は表示しません。参考表示です。最新の航空図と NOTAM で確認してください。</p></div>';
+    '<p>空域は AIP の ENR 5.1〜5.3（2026年12月1日版）と、各飛行場の AD 2.17・AD 3.16 から作図しています。拡大すると名前と上限・下限が出ます。川・海岸線・道路などに沿う境界は直線で近似しています（名前に※）。PCA は全16空港分です（羽田・成田・千歳・仙台・三沢・横田・福岡・鹿児島・宮崎・高松・那覇は AIP の添付図から作図）。進入管制区（ACA）は外周と最も高い上限だけを表示し（内部の高度区分は省略、先島は未収録）、各飛行場の図から作図しています。高高度の自衛隊訓練空域（FL200以上）と TCA は表示しません。参考表示です。最新の航空図と NOTAM で確認してください。</p></div>';
   M.hidden=false;popAt(M,$('fmVfrBtn'));$('fmErcM').hidden=true}
 /* タブの上に出すメニュー：押したタブの真上に置き、矢印をタブに向ける */
 function popAt(M,b){const f=$('fm').getBoundingClientRect(),r=b.getBoundingClientRect();const w=M.offsetWidth;const cx=r.left+r.width/2-f.left;
@@ -5487,7 +5488,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216044315';
+window.APPV='20261216045904';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
