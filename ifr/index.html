@@ -4820,8 +4820,8 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fm #fmVfrM p{margin:8px 2px 0;font-size:11.5px;line-height:1.55;color:var(--fmLab)}
 #fm.d3{background:linear-gradient(180deg,#3E5F82 0,#14283C 120px,#0B1420 260px)}
 :root[data-theme="tac"] #fm.d3{background:linear-gradient(180deg,#0E2416 0,#000 200px)}
-#fm #fmMap{transition:transform .35s ease}
-#fm.d3 #fmMap{transform:perspective(1000px) rotateX(40deg) scale(1.4);transform-origin:50% 50%}
+#fm #fm3dMap{position:absolute;inset:0;display:none;background:#0B1420}#fm.d3 #fm3dMap{display:block}#fm.d3 #fmMap{visibility:hidden}
+#fm #fm3dMap .maplibregl-ctrl-attrib{display:none}
 #fm.d3 #fmSvg .sc{display:none}
 @media (max-height:560px){#fm #fmBtns #fm3d{position:absolute;right:58px;top:0}}
 @media (max-width:420px){
@@ -4832,7 +4832,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 }
 </style>
 <div id="fm" aria-hidden="true">
-  <div id="fmMap"><div id="fmRot"></div><svg id="fmVfr" aria-hidden="true"></svg><svg id="fmSvg"></svg></div>
+  <div id="fmMap"><div id="fmRot"></div><svg id="fmVfr" aria-hidden="true"></svg><svg id="fmSvg"></svg></div><div id="fm3dMap"></div>
   <div id="fmTop">
     <div class="cell" data-k="GS"><span>対地速度</span><b id="fmGs">---</b></div>
     <div class="cell" data-k="TRK"><span>航跡 °M</span><b id="fmTrk">---</b></div>
@@ -5068,7 +5068,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216054325';
+const PGV='20261216055316';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5222,11 +5222,96 @@ function vfrMenu(show){const M=$('fmVfrM');if(!show){M.hidden=true;return}
 function popAt(M,b){const f=$('fm').getBoundingClientRect(),r=b.getBoundingClientRect();const w=M.offsetWidth;const cx=r.left+r.width/2-f.left;
   const L=Math.max(10,Math.min(f.width-w-10,cx-w/2));M.style.left=L+'px';M.style.setProperty('--ax',Math.max(14,Math.min(w-14,cx-L))+'px')}
 function ercMenu(show){const M=$('fmErcM');if(!show){M.hidden=true;return}$('fmErcTg').classList.toggle('on',!!FM.erc);M.hidden=false;popAt(M,$('fmErcBtn'));$('fmVfrM').hidden=true}
+/* ---- 3D表示（MapLibre GL）：指で回転・傾き。空域は下限〜上限の立体、手順・航空路は高度の帯、自機・他機は高度に置く。参考表示 ---- */
+const M3={map:null,loading:false,ok:false,sig:'',src:{},wk:1};
+const FT=0.3048*2;/* 高さは2倍に強調して描く（自機・空域・経路とも同じ倍率） */
+function m3Load(cb){if(window.maplibregl){cb();return}if(M3.loading)return;M3.loading=true;const here=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname);const b=(here?'':'https://realbon1-max.github.io/IFR/')+'lib/';
+  const l=document.createElement('link');l.rel='stylesheet';l.href=b+'maplibre-gl.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src=b+'maplibre-gl.js';s.onload=()=>{M3.loading=false;cb()};s.onerror=()=>{M3.loading=false;VFR.d3=false;saveV();d3Apply();typeof toast==='function'&&toast('3D表示を読み込めませんでした（通信を確認してください）')};document.head.appendChild(s)}
+function altFt(s){if(s==null||s==='')return null;s=String(s);if(/UNL/.test(s))return 60000;if(/^(SFC|GND)/.test(s))return 0;let m=s.match(/FL\s*(\d{2,3})/);if(m)return +m[1]*100;
+  s=s.replace(/≤?\d+\s*kt/g,'').replace(/D\d+(\.\d+)?/g,'').replace(/,/g,'');m=s.match(/(\d{2,5})/);return m?+m[1]:null}
+const VC={CTR:'#4FA8FF',IZ:'#E25CCB',PCA:'#9C7BFF',TRN:'#F2C230',MIL:'#FF9A3D',R:'#FF4D5E',ACA:'#AFC0D2'};
+/* 輪の向き：別の輪の中にある輪は穴として扱う */
+function polys(G){const inside=(p,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [ay,ax]=r[i],[by,bx]=r[j];if((ay>p[0])!==(by>p[0])&&p[1]<(bx-ax)*(p[0]-ay)/(by-ay)+ax)c=!c}return c};
+  const out=[];const hole=G.map((r,i)=>G.findIndex((o,j)=>j!==i&&o.length>2&&inside(r[0],o)));
+  G.forEach((r,i)=>{if(hole[i]>=0)return;const c=[r.map(q=>[q[1],q[0]])];G.forEach((h,k)=>{if(hole[k]===i)c.push(h.map(q=>[q[1],q[0]]))});c.forEach(x=>x.push(x[0]));out.push(c)});return out}
+function m3Vol(){const F=[];if(!window.ASP)return F;
+  for(const a of ASP.a){const C=ASPC[a.t];if(!C||!VFR.c[C[0]]||!VC[a.t])continue;if(!a.G)a.G=a.g.map(aspDec);
+    const bands=a.b?a.b.map(x=>[altFt(x[1]),altFt(x[0])]):[[a.t==='ACA'?0:altFt(a.l||'SFC'),altFt(a.u)]];
+    for(const [lo,hi] of bands){if(hi==null)continue;for(const c of polys(a.G))F.push({type:'Feature',properties:{c:VC[a.t],b:(lo||0)*FT,h:Math.max(hi,(lo||0)+100)*FT},geometry:{type:'Polygon',coordinates:c}})}}
+  return F}
+/* 線を高さのある帯にする（短く区切って、それぞれの高さに置く） */
+function m3Rib(F,pts,alts,col,w){w=(w||110)*M3.wk;const R0=Math.PI/180;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const d=gc(a,b);const n=Math.max(1,Math.ceil(d/0.6));
+    for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n;const p0=[a[0]+(b[0]-a[0])*f0,a[1]+(b[1]-a[1])*f0],p1=[a[0]+(b[0]-a[0])*f1,a[1]+(b[1]-a[1])*f1];
+      const al=alts[i-1]+(alts[i]-alts[i-1])*(f0+f1)/2;const cl=Math.cos(p0[0]*R0);let dx=(p1[1]-p0[1])*cl,dy=p1[0]-p0[0];const L=Math.hypot(dx,dy)||1;
+      const ox=-dy/L*w/111320/cl,oy=dx/L*w/111320;
+      F.push({type:'Feature',properties:{c:col,b:Math.max(0,al*FT-18),h:al*FT+18},geometry:{type:'Polygon',coordinates:[[[p0[1]+ox,p0[0]+oy],[p1[1]+ox,p1[0]+oy],[p1[1]-ox,p1[0]-oy],[p0[1]-ox,p0[0]-oy],[p0[1]+ox,p0[0]+oy]]]}})}}}
+/* 手順の高度：AIPの高度制限を通る点に置き、間は距離で按分。SIDは飛行場の標高から、アプローチの最終は滑走路末端へ */
+function m3ProcAlt(key){const X=pgGet(key);if(!X)return [];const A=DB[X.apt]||{};const el=A.e||0;const out=[];
+  const fx=(X.G.F||[]).map(f=>({n:f[0],p:[f[1],f[2]],v:/^RW/.test(f[0])?el+50:altFt(f[3])}));
+  for(const [t,pts] of X.G._d){if(pts.length<2)continue;const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+gc(pts[i-1],pts[i]));
+    const kn=[];pts.forEach((p,i)=>{for(const f of fx){if(f.v!=null&&gc(p,f.p)<0.4){kn.push([i,f.v]);break}}});
+    const nearAp=p=>A.p&&gc(p,A.p)<3;
+    if(X.kind==='SID'&&nearAp(pts[0])&&!kn.some(k=>k[0]===0))kn.unshift([0,el]);
+    if(X.kind==='APP'&&t==='m'&&nearAp(pts[pts.length-1])&&!kn.some(k=>k[0]===pts.length-1))kn.push([pts.length-1,el+50]);
+    if(X.kind==='APP'&&t==='x'&&nearAp(pts[0])&&!kn.some(k=>k[0]===0))kn.unshift([0,el+50]);
+    kn.sort((a,b)=>a[0]-b[0]);if(!kn.length)kn.push([0,el+3000]);
+    const al=pts.map((p,i)=>{let lo=null,hi=null;for(const k of kn){if(k[0]<=i)lo=k;if(k[0]>=i&&!hi)hi=k}
+      if(!lo)return hi[1];if(!hi)return X.kind==='SID'?Math.min(lo[1]+(cum[i]-cum[lo[0]])*300,lo[1]+6000):lo[1];if(hi[0]===lo[0])return lo[1];
+      return lo[1]+(hi[1]-lo[1])*(cum[i]-cum[lo[0]])/((cum[hi[0]]-cum[lo[0]])||1)});
+    out.push([t,pts,al])}
+  return out}
+const PRC={SID:'#3DDC84',STAR:'#FFB347',APP:'#FF5FD2'};
+function m3Lines(){const F=[];
+  for(const key of (FM.pr||[])){const kind=key.split('|')[1];for(const [t,pts,al] of m3ProcAlt(key))m3Rib(F,pts,al,t==='x'?'#FF6B6B':t==='h'?'#C9A0FF':PRC[kind]||'#fff',90)}
+  if(VFR.on&&VFR.c.awy&&window.NAV){const Fx=NAV.F;
+    for(const id in NAV.R){const r=NAV.R[id];for(let i=1;i<r.p.length;i++){const a=Fx[r.p[i-1]],b=Fx[r.p[i]];const m=altFt((r.m||[])[i-1]);if(!a||!b||m==null)continue;m3Rib(F,[a,b],[m,m],'#8FC3EE',140)}}
+    for(const d of (NAV.D||[])){for(let i=1;i<d[0].length;i++){const a=Fx[d[0][i-1]],b=Fx[d[0][i]];const m=altFt((d[2]||[])[i-1]);if(!a||!b||m==null)continue;m3Rib(F,[a,b],[m,m],'#6FA3CE',100)}}}
+  return F}
+/* 自機・他機：高度に三角、地面まで細い柱 */
+function m3Ac(F,lat,lon,trk,ft,col,sz){const R0=Math.PI/180,cl=Math.cos(lat*R0),u=sz/111320;const b=(trk||0)*R0;const P=(dx,dy)=>{const x=dx*Math.cos(b)+dy*Math.sin(b),y=-dx*Math.sin(b)+dy*Math.cos(b);return [lon+x*u/cl,lat+y*u]};
+  const tri=[P(0,1.2),P(.8,-.8),P(0,-.35),P(-.8,-.8),P(0,1.2)];const h=Math.max(ft||0,0)*FT;
+  F.push({type:'Feature',properties:{c:col,b:Math.max(0,h-sz*.15),h:h+sz*.15},geometry:{type:'Polygon',coordinates:[tri]}});
+  const s=sz*.06;F.push({type:'Feature',properties:{c:col,b:0,h:Math.max(h-sz*.15,1)},geometry:{type:'Polygon',coordinates:[[P(-s/sz,-s/sz),P(s/sz,-s/sz),P(s/sz,s/sz),P(-s/sz,s/sz),P(-s/sz,-s/sz)]]}})}
+function m3Own(){const F=[];const p=FM.pos;const z=M3.map?M3.map.getZoom():9;const sz=Math.max(120,Math.min(3000,400*Math.pow(2,11-z)));
+  if(p)m3Ac(F,p.lat,p.lon,p.trk,p.alt!=null?p.alt/0.3048:0,'#1F8BFF',sz);
+  if(FM.tfc&&window.TF)for(const a of TF.ac){const ft=a.ab!=null?a.ab:a.ag;if(ft==null||a.gnd)continue;m3Ac(F,a.lat,a.lon,a.trk,ft,'#7CF7FF',sz*.7)}
+  return F}
+function m3Ground(){const F=[];
+  if(FM.route&&FM.route.path)F.push({type:'Feature',properties:{c:'#1F8BFF',w:3},geometry:{type:'LineString',coordinates:FM.route.path.map(q=>[q[1],q[0]])}});
+  for(const k of Object.keys(DB)){const A=DB[k];if(!A||!A.p)continue;for(const r of (A.rw||[])){if(!r.t||!r.l)continue;const e=gcDest(r.t,r.b,r.l/1852);F.push({type:'Feature',properties:{c:'#E6EDF4',w:4},geometry:{type:'LineString',coordinates:[[r.t[1],r.t[0]],[e[1],e[0]]]}})}}
+  if(window.ASP)for(const a of ASP.a){if((a.t==='ACC'||a.t==='CTA')&&VFR.c[ASPC[a.t][0]]){if(!a.G)a.G=a.g.map(aspDec);for(const r of a.G)F.push({type:'Feature',properties:{c:a.t==='ACC'?'#46D3C3':'#9BE07A',w:1.5},geometry:{type:'LineString',coordinates:r.map(q=>[q[1],q[0]]).concat([[r[0][1],r[0][0]]])}})}}
+  return F}
+const FC=f=>({type:'FeatureCollection',features:f});
+function m3Make(){const B=FMB[FM.base]||FMB.photo;const el=$('fm3dMap');
+  const m=new maplibregl.Map({container:el,attributionControl:false,maxPitch:85,pitch:60,bearing:FM.rot||0,zoom:Math.max(3,FM.z-1),center:[FM.c[1],FM.c[0]],
+    style:{version:8,sources:{bg:{type:'raster',tiles:['https://cyberjapandata.gsi.go.jp/xyz/'+B[0]+'/{z}/{x}/{y}.'+B[1]],tileSize:256,maxzoom:18}},layers:[{id:'bg',type:'raster',source:'bg'}],sky:{'sky-color':'#6FA6DD','horizon-color':'#D6E6F4','fog-color':'#D6E6F4','sky-horizon-blend':.6,'horizon-fog-blend':.5,'fog-ground-blend':.85}}});
+  m.on('zoomend',()=>req());
+  m.touchZoomRotate.enable();m.touchPitch&&m.touchPitch.enable();m.dragRotate.enable();
+  m.on('load',()=>{for(const s of ['vol','lin','own','gnd'])m.addSource(s,{type:'geojson',data:FC([])});
+    m.addLayer({id:'gnd',type:'line',source:'gnd',paint:{'line-color':['get','c'],'line-width':['get','w'],'line-opacity':.85}});
+    m.addLayer({id:'vol',type:'fill-extrusion',source:'vol',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.18}});
+    m.addLayer({id:'lin',type:'fill-extrusion',source:'lin',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.9}});
+    m.addLayer({id:'own',type:'fill-extrusion',source:'own',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1}});
+    M3.ok=true;M3.sig='';req()});
+  m.on('dragstart',()=>{FM.follow=false;$('fmFollow').classList.remove('on')});
+  m.on('rotatestart',()=>{FM.up='north'});
+  m.on('moveend',()=>{const c=m.getCenter();FM.c=[c.lat,c.lng];FM.z=m.getZoom()+1});
+  M3.map=m;M3.base=FM.base}
+function d3Update(){if(!M3.map){m3Load(()=>{if(!M3.map&&VFR.d3)m3Make()});return}if(!M3.ok)return;const m=M3.map;
+  if(M3.base!==FM.base){const B=FMB[FM.base]||FMB.photo;m.getSource('bg').setTiles(['https://cyberjapandata.gsi.go.jp/xyz/'+B[0]+'/{z}/{x}/{y}.'+B[1]]);M3.base=FM.base}
+  if(!window.ASP)aspLoad();if((FM.pr||[]).length&&!window.PGEO)pgLoad();
+  const zb=Math.round(m.getZoom());M3.wk=Math.max(.6,Math.min(6,Math.pow(2,10-zb)));const sig=JSON.stringify([VFR.on,VFR.c,FM.pr,!!window.ASP,!!window.PGEO,!!FM.route,zb]);
+  if(sig!==M3.sig){M3.sig=sig;m.getSource('vol').setData(FC(VFR.on?m3Vol():[]));m.getSource('lin').setData(FC(m3Lines()));m.getSource('gnd').setData(FC(m3Ground()))}
+  m.getSource('own').setData(FC(m3Own()));
+  if(FM.follow&&FM.pos&&!m.isMoving())m.jumpTo({center:[FM.pos.lon,FM.pos.lat]});
+  m.resize()}
 function render(){if(!FM.on)return;if(!FM.c){FM.c=(FM.pos?[FM.pos.lat,FM.pos.lon]:null)||((ap(S.route.dep)||{}).p)||[36,138]}
   FM.rot=FM.up==='track'&&FM.pos&&FM.pos.trk!=null&&FM.pos.gs>3?FM.pos.trk:0;
   // 進行方向が上のときは、自機を画面の下寄りにして前方を広く見せる
   if(FM.follow&&FM.pos){FM.c=[FM.pos.lat,FM.pos.lon];if(FM.rot){const [W,H]=size();const mpp=156543.03*Math.cos(FM.pos.lat*R)/Math.pow(2,FM.z);FM.c=gcDest(FM.c,FM.rot,H*0.22*mpp/1852)}}
-  drawTiles();drawVfr();drawAdc();drawVec();readouts();tfInfo();
+  if(VFR.d3){d3Update();readouts();tfInfo()}else{drawTiles();drawVfr();drawAdc();drawVec();readouts();tfInfo()}
   {const bh=$('fmBot').offsetHeight||64,nt=$('fmNote'),ti=$('fmTfcInfo');nt.style.bottom=(bh+6)+'px';ti.style.bottom=(bh+10+(nt.offsetHeight||14))+'px';
    const sg=$('fmSvg'),m=sg.getScreenCTM&&sg.getScreenCTM(),top=(ti.textContent?ti:nt).getBoundingClientRect().top;if(m&&m.d){const y=Math.min(size()[1]-96,(top-14-m.f)/m.d);if(Math.abs(y-(FM.scY||0))>2){FM.scY=y;req()}}}
   $('fmUp').textContent=FM.up==='track'?'進行方向':'北上';$('fmFollow').classList.toggle('on',FM.follow);$('fmAd').classList.toggle('on',FM.ad);$('fmPl').classList.toggle('on',FM.pl!==false);
@@ -5249,7 +5334,7 @@ function close(){FM.on=false;$('fm').classList.remove('on');$('fm').setAttribute
 document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityState==='visible'){wake();tfStart()}else tfStop()});
 window.addEventListener('resize',req);
 /* ---- 操作 ---- */
-function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(sx!=null&&VFR.d3)[sx,sy]=m3(sx,sy);if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
+function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(VFR.d3&&M3.map){M3.map.easeTo({zoom:nz-1});return}if(sx!=null&&VFR.d3)[sx,sy]=m3(sx,sy);if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
 /* ---- 飛行場をタップ：ADチャート・SID・STAR・アプローチの一覧からチャートを開く ---- */
 const APK=[['AD','ADチャート'],['SID','SID'],['STAR','STAR'],['APP','アプローチ'],['MVA','MVA（最低誘導高度）']];
 const apN=(k,kd)=>kd==='MVA'?(MVAX[k]?1:0):(CHX[k]||[]).filter(c=>c[0]===kd).length;
@@ -5316,7 +5401,8 @@ $('fmVfrM').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.vx){vfrMenu(false);return}if(b.dataset.vall)VFR.on=!VFR.on;else if(b.dataset.vk){const k=b.dataset.vk;VFR.c[k]=!VFR.c[k];if(VFR.c[k])VFR.on=true}
   saveV();vfrMenu(true);req()});
 $('fmMap').addEventListener('pointerdown',()=>vfrMenu(false),{passive:true});
-$('fm3d').onclick=()=>{VFR.d3=!VFR.d3;saveV();d3Apply();setTimeout(req,380);req()};
+$('fm3d').onclick=()=>{VFR.d3=!VFR.d3;saveV();d3Apply();if(VFR.d3&&M3.map&&FM.c)M3.map.jumpTo({center:[FM.c[1],FM.c[0]],zoom:FM.z-1});setTimeout(req,380);req()};
+$('fmUp').addEventListener('click',e=>{if(VFR.d3&&M3.map){e.stopImmediatePropagation();FM.up='north';M3.map.easeTo({bearing:0,pitch:60});req()}},true);
 d3Apply();
 window.fmOpen=open;window.FM=FM;window.FMTF=TF;
 // ヘッダーに「飛行モード」ボタン
@@ -5491,7 +5577,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216054338';
+window.APPV='20261216055316';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
