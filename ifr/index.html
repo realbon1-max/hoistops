@@ -4769,9 +4769,45 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fm #fmTfcInfo{color:var(--fmSky)}
 #fm #fmTfcInfo.err{border-radius:4px;background:var(--fmPan)}
 @media (max-width:420px){#fm #fmBtns{right:62px}#fm .fmtape{width:42px}#fm .fmtape.r{width:48px}#fm #fmTaxi{left:54px;max-width:calc(100% - 180px)}}
+/* ---- VFR用レイヤー・3D（ONのときだけ描く） ---- */
+#fmVfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:var(--vOp)}
+#fm{--vTwr:#4FA8FF;--vOth:#E25CCB;--vNav:#5DB0FF;--vFix:#E6EDF4;--vAwy:#8FC3EE;--vHalo:rgba(3,8,15,.92);--vOp:.95}
+:root[data-theme="tac"] #fm{--vTwr:#5FCB86;--vOth:#B46AAB;--vNav:#5FCB86;--vFix:#A9CCB3;--vAwy:#4C8F62;--vHalo:rgba(0,0,0,.92);--vOp:.72}
+:root[data-theme="dark"] #fm{--vOp:.82}
+#fmVfr text{font-weight:700;paint-order:stroke;stroke:var(--vHalo);stroke-width:3.2px;stroke-linejoin:round;letter-spacing:.02em}
+#fmVfr .tw{fill:var(--vTwr)}#fmVfr .ot{fill:var(--vOth)}#fmVfr .nv{fill:var(--vNav)}#fmVfr .fx{fill:var(--vFix)}#fmVfr .aw{fill:var(--vAwy)}
+#fmVfrBtn{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='8'/><path d='M7 17 17 7'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3'/></svg>")}
+#fm3d{--ic:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'><path d='M12 2 21 7v10l-9 5-9-5V7z'/><path d='M3 7l9 5 9-5M12 12v10'/></svg>")}
+#fm #fmVfrChip{position:absolute;left:62px;top:calc(env(safe-area-inset-top,0px) + 66px);min-height:44px;min-width:64px;padding:0 12px;border-radius:4px;border:1px solid var(--fmA);background:var(--fmPan);color:var(--fmInk);font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;z-index:3;cursor:pointer}
+#fm #fmErcOpL:not([hidden]) ~ #fmVfrChip{top:calc(env(safe-area-inset-top,0px) + 118px)}
+#fm #fmVfrChip[hidden]{display:none}
+#fm #fmVfrM{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);width:min(330px,calc(100% - 20px));max-height:calc(100% - 200px);overflow:auto;box-sizing:border-box;padding:10px;border-radius:4px;background:rgba(8,14,22,.96);border:1px solid var(--fmLn);box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:5;color:var(--fmInk);font-size:13px}
+#fm #fmVfrM[hidden]{display:none}
+#fm #fmVfrM .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#fm #fmVfrM .hd b{flex:1;color:var(--fmSky);letter-spacing:.06em}
+#fm #fmVfrM .hd button{min-width:44px;min-height:44px;border:1px solid var(--fmLn);border-radius:4px;background:transparent;color:var(--fmInk);font:inherit;font-size:16px}
+#fm #fmVfrM .vi{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:0 0 6px;padding:6px 10px;border:1px solid var(--fmLn);border-radius:4px;background:transparent;color:var(--fmInk);font:inherit;font-size:13px;font-weight:700;text-align:left}
+#fm #fmVfrM .vi i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid currentColor;opacity:.35}
+#fm #fmVfrM .vi.on i{opacity:1;background:currentColor}
+#fm #fmVfrM .vi span{flex:1}
+#fm #fmVfrM .vi small{font-weight:400;color:var(--fmLab);font-size:11px}
+#fm #fmVfrM .vi.on{border-color:var(--fmA)}
+#fm #fmVfrM p{margin:8px 2px 0;font-size:11.5px;line-height:1.55;color:var(--fmLab)}
+#fm.d3{background:linear-gradient(180deg,#3E5F82 0,#14283C 120px,#0B1420 260px)}
+:root[data-theme="tac"] #fm.d3{background:linear-gradient(180deg,#0E2416 0,#000 200px)}
+#fm #fmMap{transition:transform .35s ease}
+#fm.d3 #fmMap{transform:perspective(1000px) rotateX(40deg) scale(1.4);transform-origin:50% 50%}
+#fm.d3 #fmSvg .sc{display:none}
+@media (max-height:560px){#fm #fmBtns #fm3d{position:absolute;right:58px;top:0}}
+@media (max-width:420px){
+ #fm #fmBot>*{flex:1 0 49px;min-width:49px}
+ #fm #fmBot>#fmClose{flex:0 0 42px;min-width:42px}
+ #fm #fmBot button,#fm #fmBot select,#fm #fmBaseW{min-width:0;font-size:9.5px;letter-spacing:-.06em}
+ #fm #fmBot>#fmClose{min-width:42px}
+}
 </style>
 <div id="fm" aria-hidden="true">
-  <div id="fmMap"><div id="fmRot"></div><svg id="fmSvg"></svg></div>
+  <div id="fmMap"><div id="fmRot"></div><svg id="fmVfr" aria-hidden="true"></svg><svg id="fmSvg"></svg></div>
   <div id="fmTop">
     <div class="cell" data-k="GS"><span>対地速度</span><b id="fmGs">---</b></div>
     <div class="cell" data-k="TRK"><span>航跡 °M</span><b id="fmTrk">---</b></div>
@@ -4784,6 +4820,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
   <div id="fmBtns">
     <button type="button" id="fmFollow" class="on" title="自機を中心に">自機</button>
     <button type="button" id="fmUp" title="地図の向き">北上</button>
+    <button type="button" id="fm3d" title="斜めから見る（もう一度押すと真上から）">3D</button>
     <button type="button" id="fmZin" aria-label="拡大">＋</button>
     <button type="button" id="fmZout" aria-label="縮小">－</button>
   </div>
@@ -4795,6 +4832,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
     <button type="button" id="fmClose">閉じる</button>
     <div id="fmBaseW"><span id="fmBaseL" aria-hidden="true">写真</span><select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select></div>
     <button type="button" id="fmErcBtn" title="エンルートチャートを重ねる（ARCのある所はARC、ほかはENRC）">チャート</button>
+    <button type="button" id="fmVfrBtn" title="VFR用レイヤー（長押しで表示する種類を選ぶ）">VFR</button>
     <button type="button" id="fmMvaBtn" hidden>MVA</button>
     <button type="button" id="fmPrBtn" hidden title="地図に重ねた手順をすべて消す">手順</button>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
@@ -4805,6 +4843,8 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
   </div>
   <label id="fmErcOpL" hidden><span class="t">チャート濃さ</span><input type="range" id="fmErcOp" min="10" max="100" step="5" value="100" aria-label="チャートの濃さ"> <span id="fmErcOpV">100%</span></label>
   <div id="fmBotMore" aria-hidden="true">›</div>
+  <button type="button" id="fmVfrChip" hidden aria-label="VFRレイヤーの種類を選ぶ">VFR ▾</button>
+  <div id="fmVfrM" hidden role="dialog" aria-label="VFRレイヤー"></div>
 </div>
 <script>
 /* 飛行モードの見た目用（表示だけ）：左右の縦テープと、タブバーの「続きあり」表示 */
@@ -5002,7 +5042,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216015102';
+const PGV='20261216022358';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5059,7 +5099,7 @@ function drawVec(){const [W,H]=size();const s=[];const P=a=>a.map(q=>scr(q).map(
   if(FM.rot!==0){s.push('<g transform="translate('+(W-34)+','+(H-130)+') rotate('+(-FM.rot)+')"><circle r="16" fill="rgba(10,20,34,.8)" stroke="#fff" stroke-opacity=".5"/><path d="M0,-12 L5,2 L-5,2Z" fill="#FF5A5A"/><text y="12" font-size="10" fill="#fff" text-anchor="middle">N</text></g>')}
   // 縮尺
   const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,FM.z);const nm=[0.05,0.1,0.25,0.5,1,2,5,10,20,50].find(v=>v*1852/mpp>70)||50;const L=nm*1852/mpp;
-  {const lb=nm<1?Math.round(nm*1852)+'m':nm+'NM',bw=L+24;s.push('<g transform="translate(12,'+Math.round(FM.scY||(H-96))+')"><rect x="-8" y="-24" width="'+bw.toFixed(1)+'" height="34" rx="3" style="fill:var(--fmPan,rgba(10,20,34,.82))"/><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-6" x2="0" y2="5" stroke="#fff" stroke-width="2.5"/><line x1="'+L.toFixed(1)+'" y1="-6" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2.5"/><text x="'+(L/2).toFixed(1)+'" y="-8" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">'+lb+'</text></g>')}
+  {const lb=nm<1?Math.round(nm*1852)+'m':nm+'NM',bw=L+24;s.push('<g class="sc" transform="translate(12,'+Math.round(FM.scY||(H-96))+')"><rect x="-8" y="-24" width="'+bw.toFixed(1)+'" height="34" rx="3" style="fill:var(--fmPan,rgba(10,20,34,.82))"/><line x1="0" y1="0" x2="'+L.toFixed(1)+'" y2="0" stroke="#fff" stroke-width="3"/><line x1="0" y1="-6" x2="0" y2="5" stroke="#fff" stroke-width="2.5"/><line x1="'+L.toFixed(1)+'" y1="-6" x2="'+L.toFixed(1)+'" y2="5" stroke="#fff" stroke-width="2.5"/><text x="'+(L/2).toFixed(1)+'" y="-8" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">'+lb+'</text></g>')}
   $('fmSvg').innerHTML=s.join('')}
 function gcDest(p,brg,nm){const d=nm/3440.065,b=brg*R,la=p[0]*R,lo=p[1]*R;const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));return [la2/R,(lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2)))/R]}
 /* ---- 表示（数値・地上走行） ---- */
@@ -5080,11 +5120,61 @@ function readouts(){const p=FM.pos;const mv=mvar();
     
     if(h)h+='<br><span style="font-size:12px;color:#C9D6E3">'+((typeof ADL!=='undefined'&&ADL[a])?'誘導路名・スポットはADチャートから読んだおおよその位置です':'この飛行場は誘導路名の表示がありません（右下のADチャートで確認）')+'</span>';}
   box.innerHTML=h;box.style.display=h?'block':'none'}
+/* ---- VFR用レイヤー：アプリに入っているAIRACデータ（飛行場・無線施設・fix・航空路）だけで描く。
+   空域（管制圏・情報圏・PCA・訓練/制限空域）の範囲と高度はアプリのデータにないので描かない。ONのときだけ描画 ---- */
+const VFR={on:false,d3:false,c:{twr:true,oth:true,nav:true,fix:true,awy:false}};
+try{const s=JSON.parse(localStorage.getItem('ifr-fm-vfr')||'{}');if(s.on!=null)VFR.on=!!s.on;if(s.d3!=null)VFR.d3=!!s.d3;if(s.c)Object.keys(VFR.c).forEach(k=>{if(s.c[k]!=null)VFR.c[k]=!!s.c[k]})}catch(e){}
+const saveV=()=>{try{localStorage.setItem('ifr-fm-vfr',JSON.stringify({on:VFR.on,d3:VFR.d3,c:VFR.c}))}catch(e){}};
+const VFRK=[['twr','飛行場（管制塔あり）','tw','青'],['oth','飛行場（その他）','ot','マゼンタ'],['nav','無線施設（VOR・NDBなど）','nv','記号と識別符号'],['fix','fix（位置通報点など）','fx','三角と名前'],['awy','航空路','aw','線と路線名']];
+function drawVfr(){const g=$('fmVfr');$('fmVfrBtn').classList.toggle('on',VFR.on);$('fmVfrChip').hidden=!VFR.on;
+  if(!VFR.on){if(g.firstChild)g.innerHTML='';return}
+  const [W,H]=size();const z=FM.z;const s=[];const M=80;const vr=-FM.rot;
+  const inV=q=>{const [x,y]=scr(q);return x>-M&&y>-M&&x<W+M&&y<H+M};
+  const occ=[];const fits=(x,y,w,h)=>{for(const o of occ)if(Math.abs(o[0]-x)<(o[2]+w)/2&&Math.abs(o[1]-y)<(o[3]+h)/2)return false;occ.push([x,y,w,h]);return true};
+  const T=(x,y,t,cl,fs,anc)=>'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+cl+'" font-size="'+fs+'"'+(anc?' text-anchor="'+anc+'"':'')+'>'+t+'</text>';
+  const F=(typeof NAV!=='undefined'&&NAV&&NAV.F)||{};
+  const sa=[];
+  // 飛行場：位置・滑走路の向き・ICAO・標高（管制塔ありは青、その他はマゼンタ）
+  const mpp=156543.03*Math.cos(FM.c[0]*R)/Math.pow(2,z);
+  for(const k of Object.keys(DB)){const A=DB[k];if(!A||!A.p)continue;const tw=(A.fq||[]).some(f=>f[0]==='TWR');if(!(tw?VFR.c.twr:VFR.c.oth))continue;if(!inV(A.p))continue;
+    const cl=tw?'tw':'ot',col=tw?'var(--vTwr)':'var(--vOth)';const [x,y]=scr(A.p);const rw=A.rw||[];
+    const big=rw.length&&Math.max(...rw.map(r=>r.l||0))/mpp>26;
+    if(big){rw.forEach(r=>{if(!r.l)return;const a=r.t||gcDest(A.p,(r.b+180)%360,r.l/2/1852),b=gcDest(a,r.b,r.l/1852);const P1=scr(a),P2=scr(b);const w=Math.max(3,Math.min(14,45/mpp));
+      sa.push('<line x1="'+P1[0].toFixed(1)+'" y1="'+P1[1].toFixed(1)+'" x2="'+P2[0].toFixed(1)+'" y2="'+P2[1].toFixed(1)+'" stroke="#000" stroke-opacity=".6" stroke-width="'+(w+3).toFixed(1)+'" stroke-linecap="butt"/><line x1="'+P1[0].toFixed(1)+'" y1="'+P1[1].toFixed(1)+'" x2="'+P2[0].toFixed(1)+'" y2="'+P2[1].toFixed(1)+'" style="stroke:'+col+'" stroke-width="'+w.toFixed(1)+'" stroke-linecap="butt"/>')})}
+    else{const r0=rw.slice().sort((a,b)=>(b.l||0)-(a.l||0))[0];
+      sa.push('<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><circle r="7.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="4.5"/><circle r="7.5" fill="none" style="stroke:'+col+'" stroke-width="2.4"/>'+(r0?'<path transform="rotate('+(r0.b+vr).toFixed(1)+')" d="M0,-11 V11" stroke="#000" stroke-opacity=".55" stroke-width="5.5"/><path transform="rotate('+(r0.b+vr).toFixed(1)+')" d="M0,-11 V11" style="stroke:'+col+'" stroke-width="3"/>':'')+'</g>')}
+    occ.push([x+24,y-2,70,40]);if(z>=8){const el=A.e!=null?Math.round(A.e)+'ft':'';if(z<7.5||z>=13.5)sa.push(T(x+10,y+19,k+' '+el,cl,11.5));else sa.push(T(x+9,y+20,el,cl,11.5))}
+    else if(z>=6.5&&z<7.5)sa.push(T(x+10,y-6,k,cl,11))}
+  // 航空路（細い線、拡大すると路線名）
+  if(VFR.c.awy&&z>=7&&NAV&&NAV.R){for(const id in NAV.R){const p=(NAV.R[id].p||[]).map(n=>F[n]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(!a||!b)continue;const A=scr(a),B=scr(b);
+      if(Math.max(A[0],B[0])<-M||Math.min(A[0],B[0])>W+M||Math.max(A[1],B[1])<-M||Math.min(A[1],B[1])>H+M)continue;
+      s.push('<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" style="stroke:var(--vAwy)" stroke-width="1.6" stroke-opacity=".75"/>');
+      if(z>=8){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(mx>0&&my>0&&mx<W&&my<H&&Math.hypot(B[0]-A[0],B[1]-A[1])>90&&fits(mx,my,id.length*7+8,14))s.push(T(mx,my+4,id,'aw',11,'middle'))}}}}
+  // fix（三角）
+  if(VFR.c.fix&&z>=8.5)for(const n in F){const f=F[n];if(f[2]!==0||!inV(f))continue;const [x,y]=scr(f);
+    s.push('<path d="M'+x.toFixed(1)+','+(y-5).toFixed(1)+' l4.5,8 h-9z" fill="none" style="stroke:var(--vFix)" stroke-width="1.6"/>');
+    if(z>=9.5&&fits(x+7+n.length*3.6,y,n.length*7.2+6,13))s.push(T(x+7,y+4,n,'fx',10.5))}
+  // 無線施設（VOR・NDBなど）
+  if(VFR.c.nav&&z>=6.5){const NN=(NAV&&NAV.N)||{};for(const n in F){const f=F[n];if(f[2]!==1||!inV(f))continue;const [x,y]=scr(f);
+    s.push('<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')"><path d="M-7,0 L-3.5,-6 L3.5,-6 L7,0 L3.5,6 L-3.5,6Z" fill="none" style="stroke:var(--vNav)" stroke-width="1.8"/><circle r="1.6" style="fill:var(--vNav)"/></g>');
+    if(z>=8){const t=n+(z>=10&&NN[n]?' '+NN[n]:'');if(fits(x+10+t.length*3.6,y,t.length*7.2+6,14))s.push(T(x+10,y+4,esc(t),'nv',11))}}}
+  g.innerHTML=s.concat(sa).join('')}
+/* ---- 3D：地図を斜めに傾けて見る（CSSの透視。起伏はなし）。タップ・ズームは傾ける前の座標に戻して扱う ---- */
+const D3={P:1000,a:40*R,k:1.4};
+function d3Apply(){$('fm').classList.toggle('d3',VFR.d3);$('fm3d').classList.toggle('on',VFR.d3)}
+function m3(cx,cy){const m=$('fmMap'),f=$('fm').getBoundingClientRect();const [W,H]=size();const Xs=cx-f.left-m.offsetLeft-W/2,Ys=cy-f.top-m.offsetTop-H/2;
+  const {P,a,k}=D3;const Y=Ys*P/(P*Math.cos(a)+Ys*Math.sin(a));const sc=P/(P-Y*Math.sin(a));return [W/2+Xs/sc/k,H/2+Y/k]}
+function vfrMenu(show){const M=$('fmVfrM');if(!show){M.hidden=true;return}
+  M.innerHTML='<div class="hd"><b>VFRレイヤー</b><button type="button" data-vx="1" aria-label="閉じる">✕</button></div>'+
+    '<button type="button" class="vi'+(VFR.on?' on':'')+'" data-vall="1" style="color:var(--fmSky)"><i></i><span>VFRレイヤーを表示</span></button>'+
+    VFRK.map(([k,lab,cl,sub])=>'<button type="button" class="vi'+(VFR.c[k]?' on':'')+'" data-vk="'+k+'" style="color:var(--v'+({tw:'Twr',ot:'Oth',nv:'Nav',fx:'Fix',aw:'Awy'}[cl])+')"><i></i><span style="color:var(--fmInk)">'+lab+'</span><small>'+sub+'</small></button>').join('')+
+    '<p>空域（管制圏・情報圏・PCA・訓練空域・制限空域など）は、アプリのAIRACデータに範囲と高度が入っていないため表示しません。拡大すると名前と標高が出ます。参考表示です。</p>';
+  M.hidden=false}
 function render(){if(!FM.on)return;if(!FM.c){FM.c=(FM.pos?[FM.pos.lat,FM.pos.lon]:null)||((ap(S.route.dep)||{}).p)||[36,138]}
   FM.rot=FM.up==='track'&&FM.pos&&FM.pos.trk!=null&&FM.pos.gs>3?FM.pos.trk:0;
   // 進行方向が上のときは、自機を画面の下寄りにして前方を広く見せる
   if(FM.follow&&FM.pos){FM.c=[FM.pos.lat,FM.pos.lon];if(FM.rot){const [W,H]=size();const mpp=156543.03*Math.cos(FM.pos.lat*R)/Math.pow(2,FM.z);FM.c=gcDest(FM.c,FM.rot,H*0.22*mpp/1852)}}
-  drawTiles();drawAdc();drawVec();readouts();tfInfo();
+  drawTiles();drawVfr();drawAdc();drawVec();readouts();tfInfo();
   {const bh=$('fmBot').offsetHeight||64,nt=$('fmNote'),ti=$('fmTfcInfo');nt.style.bottom=(bh+6)+'px';ti.style.bottom=(bh+10+(nt.offsetHeight||14))+'px';
    const sg=$('fmSvg'),m=sg.getScreenCTM&&sg.getScreenCTM(),top=(ti.textContent?ti:nt).getBoundingClientRect().top;if(m&&m.d){const y=Math.min(size()[1]-96,(top-14-m.f)/m.d);if(Math.abs(y-(FM.scY||0))>2){FM.scY=y;req()}}}
   $('fmUp').textContent=FM.up==='track'?'進行方向':'北上';$('fmFollow').classList.toggle('on',FM.follow);$('fmAd').classList.toggle('on',FM.ad);$('fmPl').classList.toggle('on',FM.pl!==false);
@@ -5107,11 +5197,11 @@ function close(){FM.on=false;$('fm').classList.remove('on');$('fm').setAttribute
 document.addEventListener('visibilitychange',()=>{if(FM.on&&document.visibilityState==='visible'){wake();tfStart()}else tfStop()});
 window.addEventListener('resize',req);
 /* ---- 操作 ---- */
-function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
+function zoomAt(nz,sx,sy){nz=Math.max(6,Math.min(20,nz));if(sx!=null&&VFR.d3)[sx,sy]=m3(sx,sy);if(sx!=null&&!FM.follow){const before=unscr(sx,sy);FM.z=nz;const after=unscr(sx,sy);FM.c=[FM.c[0]+(before[0]-after[0]),FM.c[1]+(before[1]-after[1])]}else FM.z=nz;saveP();req()}
 /* ---- 飛行場をタップ：ADチャート・SID・STAR・アプローチの一覧からチャートを開く ---- */
 const APK=[['AD','ADチャート'],['SID','SID'],['STAR','STAR'],['APP','アプローチ'],['MVA','MVA（最低誘導高度）']];
 const apN=(k,kd)=>kd==='MVA'?(MVAX[k]?1:0):(CHX[k]||[]).filter(c=>c[0]===kd).length;
-function apHit(cx,cy){if(FM.z<7.5)return null;const r=$('fmSvg').getBoundingClientRect();const tx=cx-r.left,ty=cy-r.top;let best=null,bd=1e9;
+function apHit(cx,cy){if(FM.z<7.5)return null;const r=$('fmSvg').getBoundingClientRect();let tx=cx-r.left,ty=cy-r.top;if(VFR.d3)[tx,ty]=m3(cx,cy);let best=null,bd=1e9;
   for(const k of Object.keys(DB)){const A=DB[k];if(!A||!A.p||!((CHX[k]||[]).length||MVAX[k]))continue;const [x,y]=scr(A.p);const dx=tx-x,dy=ty-y;
     // 印（丸）と、その右上の空港コードの文字もタップできるように
     if(dx<-24||dx>62||dy<-28||dy>22)continue;const d=Math.hypot(Math.max(0,Math.abs(dx)-(dx>0?30:0)),dy);if(d<bd){bd=d;best=k}}
@@ -5143,7 +5233,7 @@ map.addEventListener('pointerdown',e=>{clearTimeout(tapT);tapS=ptr.size===0?[e.c
   const t=Date.now();if(ptr.size===1&&t-lastTap<300){zoomAt(FM.z+1,e.clientX,e.clientY);tapS=null;lastTap=0;return}lastTap=t});
 map.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const pr=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.z+Math.log2(d/pinch.d),(a[0]+b[0])/2,(a[1]+b[1])/2);return}
-  if(ptr.size===1){const dx=e.clientX-pr[0],dy=e.clientY-pr[1];if(Math.abs(dx)+Math.abs(dy)<1)return;FM.follow=false;const [W,H]=size();const c=unscr(W/2-dx,H/2-dy);FM.c=c;req()}});
+  if(ptr.size===1){let dx=e.clientX-pr[0],dy=e.clientY-pr[1];if(VFR.d3){const a=m3(e.clientX,e.clientY),b=m3(pr[0],pr[1]);dx=a[0]-b[0];dy=a[1]-b[1]}if(Math.abs(dx)+Math.abs(dy)<1)return;FM.follow=false;const [W,H]=size();const c=unscr(W/2-dx,H/2-dy);FM.c=c;req()}});
 const up=e=>{const was=ptr.has(e.pointerId)&&ptr.size===1;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
   // 動かさずに短く触れたら「タップ」。2回目のタップ（拡大）と区別するため少し待ってから飛行場を調べる
   if(e.type==='pointerup'&&was&&tapS&&Math.hypot(e.clientX-tapS[0],e.clientY-tapS[1])<10&&Date.now()-tapS[2]<500){const x=e.clientX,y=e.clientY;tapT=setTimeout(()=>{const k=apHit(x,y);if(k)apMenu(k);else apMenu(null)},300)}tapS=null};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
@@ -5163,6 +5253,18 @@ $('fmClose').onclick=close;
 $('fmPl').onclick=()=>{FM.pl=FM.pl===false?true:false;saveP();req()};
 $('fmTfcInfo').addEventListener('click',e=>{if(e.target.id==='fmTfDet'){TF.det=!TF.det;req();return}if(e.target.id!=='fmPxBtn')return;const v=prompt('中継サーバーのURL（標準：'+TF_PX0+'）。空にすると中継を使いません',tfPx());if(v==null)return;try{const t=v.trim();if(t&&!/^https:\/\//.test(t)){alert('https:// で始まるURLを入れてください');return}t?localStorage.setItem('ifr-tfcproxy',t.replace(/\/+$/,'')):localStorage.removeItem('ifr-tfcproxy')}catch(x){}TF.si=0;TF.err='';TF.t=0;TF.last={};tfStart();req()});
 $('fmTfc').onclick=()=>{FM.tfc=!FM.tfc;saveP();if(FM.tfc){TF.t=0;TF.err='';tfStart()}else{tfStop();TF.ac=[]}req()};
+{const b=$('fmVfrBtn');let lt=0,lp=false;
+  b.addEventListener('pointerdown',()=>{lp=false;clearTimeout(lt);lt=setTimeout(()=>{lp=true;vfrMenu(true)},550)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(lt)));
+  b.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(lt);lp=true;vfrMenu(true)});
+  b.addEventListener('click',e=>{if(lp){lp=false;return}VFR.on=!VFR.on;saveV();if(!VFR.on)vfrMenu(false);req()})}
+$('fmVfrChip').onclick=()=>vfrMenu($('fmVfrM').hidden);
+$('fmVfrM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vx){vfrMenu(false);return}if(b.dataset.vall)VFR.on=!VFR.on;else if(b.dataset.vk){const k=b.dataset.vk;VFR.c[k]=!VFR.c[k];if(VFR.c[k])VFR.on=true}
+  saveV();vfrMenu(true);req()});
+$('fmMap').addEventListener('pointerdown',()=>vfrMenu(false),{passive:true});
+$('fm3d').onclick=()=>{VFR.d3=!VFR.d3;saveV();d3Apply();setTimeout(req,380);req()};
+d3Apply();
 window.fmOpen=open;window.FM=FM;window.FMTF=TF;
 // ヘッダーに「飛行モード」ボタン
 const tb=document.getElementById('themeBtn');if(tb&&!document.getElementById('fmBtn')){const b=document.createElement('button');b.className='sub';b.id='fmBtn';b.type='button';b.textContent='飛行モード';b.title='写真・地図に自機の位置を出します（GPS）';b.onclick=open;tb.parentNode.insertBefore(b,tb)}
@@ -5336,7 +5438,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216015102';
+window.APPV='20261216022502';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
