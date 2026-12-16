@@ -4749,6 +4749,13 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fm #fmErcOpL .t{color:var(--fmLab)}
 #fm #fmErcOp{width:auto!important;flex:1 1 60px;min-width:48px!important;accent-color:var(--fmA)}
 #fm #fmErcOpL .t{font-size:10px;white-space:nowrap}
+#fm #fmErcOpL{cursor:pointer;-webkit-user-select:none;user-select:none}
+#fm #fmErcOpL::before{content:"";width:18px;height:18px;flex:none;background:var(--fmSky);-webkit-mask:var(--icop) center/contain no-repeat;mask:var(--icop) center/contain no-repeat}
+#fm #fmErcOpL{--icop:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 3a9 9 0 0 1 0 18z' fill='black'/></svg>")}
+#fm #fmErcOpL:not(.open) .t,#fm #fmErcOpL:not(.open) #fmErcOp{display:none}
+#fm #fmErcOpL:not(.open){padding:0 10px;gap:6px;max-width:none}
+#fm #fmErcOpL.open{border-color:var(--fmA)}
+
 /* 案内・注意書き・その他のパネル */
 #fm #fmMsg{border-radius:4px;background:var(--fmPan);border:1px solid var(--fmLn);border-left:3px solid var(--fmA);font-size:15px;letter-spacing:.02em}
 #fm #fmNote{color:#D3DEE8;font-size:10.5px;letter-spacing:.02em;background:var(--fmPan2);padding:3px 7px;border-radius:3px;max-width:calc(100% - 20px);text-shadow:none}
@@ -4817,11 +4824,16 @@ function draw(){const s=$('fmTapeS'),a=$('fmTapeA');if(!s||!a)return;
   tape(s,$('fmGs').textContent,10,20,2.2,'KT');tape(a,($('fmAlt').textContent||'').replace(/,/g,''),100,500,0.2,'FT')}
 function base(){const sel=$('fmBase'),l=$('fmBaseL');if(sel&&l&&sel.selectedIndex>=0)l.textContent=sel.options[sel.selectedIndex].text}
 function more(){const b=$('fmBot'),m=$('fmBotMore');if(!b||!m)return;m.classList.toggle('on',b.scrollLeft+b.clientWidth<b.scrollWidth-4)}
+function opPanel(){const L=$('fmErcOpL'),inp=$('fmErcOp');if(!L||!inp)return;let t=0;const arm=()=>{clearTimeout(t);t=setTimeout(()=>L.classList.remove('open'),3500)};
+  L.setAttribute('aria-label','チャートの濃さ（押すと調整）');
+  L.addEventListener('click',e=>{if(!L.classList.contains('open')){e.preventDefault();L.classList.add('open');arm()}});
+  ['input','pointerdown','touchstart'].forEach(ev=>inp.addEventListener(ev,arm,{passive:true}));
+  $('fmMap').addEventListener('pointerdown',()=>L.classList.remove('open'),{passive:true})}
 function init(){const g=$('fmGs'),al=$('fmAlt'),b=$('fmBot');if(!g||!al||!b)return;
   const mo=new MutationObserver(draw);[g,al].forEach(e=>mo.observe(e,{childList:true,characterData:true,subtree:true}));
   $('fmBase').addEventListener('change',base);new MutationObserver(()=>{if($('fm').classList.contains('on'))requestAnimationFrame(()=>{draw();more();base()})}).observe($('fm'),{attributes:true,attributeFilter:['class']});
   b.addEventListener('scroll',more,{passive:true});new MutationObserver(more).observe(b,{subtree:true,attributes:true,attributeFilter:['hidden']});
-  addEventListener('resize',()=>{draw();more()});draw();more();base()}
+  addEventListener('resize',()=>{draw();more()});draw();more();base();opPanel()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -4990,7 +5002,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261215105905';
+const PGV='20261216015102';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5324,7 +5336,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261215105906';
+window.APPV='20261216015102';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
