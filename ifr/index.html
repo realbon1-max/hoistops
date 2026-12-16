@@ -5065,7 +5065,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216043851';
+const PGV='20261216044303';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5148,7 +5148,7 @@ function readouts(){const p=FM.pos;const mv=mvar();
 const VFR={on:false,d3:false,c:{twr:true,oth:true,nav:true,fix:true,awy:false,ctr:true,iz:true,pca:true,trn:true,mil:true,rst:true}};
 try{const s=JSON.parse(localStorage.getItem('ifr-fm-vfr')||'{}');if(s.on!=null)VFR.on=!!s.on;if(s.d3!=null)VFR.d3=!!s.d3;if(s.c)Object.keys(VFR.c).forEach(k=>{if(s.c[k]!=null)VFR.c[k]=!!s.c[k]})}catch(e){}
 const saveV=()=>{try{localStorage.setItem('ifr-fm-vfr',JSON.stringify({on:VFR.on,d3:VFR.d3,c:VFR.c}))}catch(e){}};
-const VFRK=[['twr','飛行場（管制塔あり）','Twr','青'],['oth','飛行場（その他）','Oth','マゼンタ'],['nav','無線施設（VOR・NDBなど）','Nav','記号と識別符号'],['fix','fix（位置通報点など）','Fix','三角と名前'],['awy','航空路','Awy','線と路線名'],['ctr','管制圏（クラスD）','Ctr','青の破線'],['iz','情報圏（クラスE）','Iz','マゼンタの破線'],['pca','PCA 特別管制区（クラスC）','Pca','紫'],['trn','民間訓練試験空域','Trn','黄'],['mil','自衛隊 低高度訓練空域','Mil','オレンジの点線'],['rst','制限空域・空域制限','Rst','赤']];
+const VFRK=[['twr','飛行場（管制塔あり）','Twr','青'],['oth','飛行場（その他）','Oth','マゼンタ'],['nav','無線施設（VOR・NDBなど）','Nav','記号と識別符号'],['fix','fix（位置通報点など）','Fix','三角と名前'],['awy','航空路・直行経路','Awy','実線・破線'],['ctr','管制圏（クラスD）','Ctr','青の破線'],['iz','情報圏（クラスE）','Iz','マゼンタの破線'],['pca','PCA 特別管制区（クラスC）','Pca','紫'],['trn','民間訓練試験空域','Trn','黄'],['mil','自衛隊 低高度訓練空域','Mil','オレンジの点線'],['rst','制限空域・空域制限','Rst','赤']];
 /* 空域（asp.js：AIP ENR 5.1〜5.3 と各飛行場の AD 2.17／AD 3.16 から作図）。VFRレイヤーがONで空域の種類を1つ以上選んだときだけ読み込む */
 const ASPC={CTR:['ctr','管制圏',9],IZ:['iz','情報圏',9],PCA:['pca','PCA',9],TRN:['trn','',8.5],MIL:['mil','',8.5],R:['rst','',8.5]};let aspLoading=false;
 function aspLoad(){if(window.ASP||aspLoading)return;aspLoading=true;const here=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname);
@@ -5188,7 +5188,12 @@ function drawVfr(){const g=$('fmVfr');$('fmVfrBtn').classList.toggle('on',VFR.on
   if(VFR.c.awy&&z>=7&&NAV&&NAV.R){for(const id in NAV.R){const p=(NAV.R[id].p||[]).map(n=>F[n]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(!a||!b)continue;const A=scr(a),B=scr(b);
       if(Math.max(A[0],B[0])<-M||Math.min(A[0],B[0])>W+M||Math.max(A[1],B[1])<-M||Math.min(A[1],B[1])>H+M)continue;
       s.push('<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" style="stroke:var(--vAwy)" stroke-width="1.6" stroke-opacity=".75"/>');
-      if(z>=8){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(mx>0&&my>0&&mx<W&&my<H&&Math.hypot(B[0]-A[0],B[1]-A[1])>90&&fits(mx,my,id.length*7+8,14))s.push(T(mx,my+4,id,'aw',11,'middle'))}}}}
+      if(z>=8){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(mx>0&&my>0&&mx<W&&my<H&&Math.hypot(B[0]-A[0],B[1]-A[1])>90&&fits(mx,my,id.length*7+8,14))s.push(T(mx,my+4,id,'aw',11,'middle'))}}}
+    // 直行経路（破線。拡大すると最低経路高度）
+    for(const d of (NAV.D||[])){const p=(d[0]||[]).map(n=>F[n]);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(!a||!b)continue;const A=scr(a),B=scr(b);
+      if(Math.max(A[0],B[0])<-M||Math.min(A[0],B[0])>W+M||Math.max(A[1],B[1])<-M||Math.min(A[1],B[1])>H+M)continue;
+      s.push('<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" style="stroke:var(--vAwy)" stroke-width="1.4" stroke-opacity=".7" stroke-dasharray="7 5"/>');
+      const mea=(d[2]||[])[i-1];if(z>=9&&mea){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,t='直行 '+mea;if(mx>0&&my>0&&mx<W&&my<H&&Math.hypot(B[0]-A[0],B[1]-A[1])>110&&fits(mx,my,t.length*7+8,14))s.push(T(mx,my+4,esc(t),'aw',10.5,'middle'))}}}}
   // fix（三角）
   if(VFR.c.fix&&z>=8.5)for(const n in F){const f=F[n];if(f[2]!==0||!inV(f))continue;const [x,y]=scr(f);
     s.push('<path d="M'+x.toFixed(1)+','+(y-5).toFixed(1)+' l4.5,8 h-9z" fill="none" style="stroke:var(--vFix)" stroke-width="1.6"/>');
@@ -5482,7 +5487,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216043905';
+window.APPV='20261216044315';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
