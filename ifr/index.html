@@ -4854,7 +4854,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
     <button type="button" id="fmClose">閉じる</button>
     <div id="fmBaseW"><span id="fmBaseL" aria-hidden="true">写真</span><select id="fmBase" aria-label="背景"><option value="photo">写真</option><option value="std">地図</option><option value="pale">淡色地図</option></select></div>
     <button type="button" id="fmErcBtn" title="エンルートチャートを重ねる（ARCのある所はARC、ほかはENRC）">チャート</button>
-    <button type="button" id="fmVfrBtn" title="VFR用レイヤー（長押しで表示する種類を選ぶ）">VFR</button>
+    <button type="button" id="fmVfrBtn" title="航空情報（飛行場・無線施設・fix・空域など）を地図に重ねる">航空情報</button>
     <button type="button" id="fmMvaBtn" hidden>MVA</button>
     <button type="button" id="fmPrBtn" hidden title="地図に重ねた手順をすべて消す">手順</button>
     <button type="button" id="fmAd" class="on">地上ラベル</button>
@@ -4866,7 +4866,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
   <label id="fmErcOpL" hidden><span class="t">チャート濃さ</span><input type="range" id="fmErcOp" min="10" max="100" step="5" value="100" aria-label="チャートの濃さ"> <span id="fmErcOpV">100%</span></label>
   <div id="fmBotMore" aria-hidden="true">›</div>
   <button type="button" id="fmVfrChip" hidden aria-label="VFRレイヤーの種類を選ぶ">VFR ▾</button>
-  <div id="fmVfrM" hidden role="dialog" aria-label="VFRレイヤー"></div>
+  <div id="fmVfrM" hidden role="dialog" aria-label="航空情報"></div>
   <div id="fmErcM" hidden role="dialog" aria-label="チャート"><div class="hd"><b>チャート</b><button type="button" data-ex="1" aria-label="閉じる">✕</button></div><button type="button" class="vi" id="fmErcTg" style="color:var(--fmSky)"><i></i><span style="color:var(--fmInk)">エンルートチャートを重ねる</span><small>ARC・ENRC</small></button></div>
 </div>
 <script>
@@ -5065,7 +5065,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216043446';
+const PGV='20261216043851';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5204,8 +5204,8 @@ function d3Apply(){$('fm').classList.toggle('d3',VFR.d3);$('fm3d').classList.tog
 function m3(cx,cy){const m=$('fmMap'),f=$('fm').getBoundingClientRect();const [W,H]=size();const Xs=cx-f.left-m.offsetLeft-W/2,Ys=cy-f.top-m.offsetTop-H/2;
   const {P,a,k}=D3;const Y=Ys*P/(P*Math.cos(a)+Ys*Math.sin(a));const sc=P/(P-Y*Math.sin(a));return [W/2+Xs/sc/k,H/2+Y/k]}
 function vfrMenu(show){const M=$('fmVfrM');if(!show){M.hidden=true;return}
-  M.innerHTML='<div class="hd"><b>VFRレイヤー</b><button type="button" data-vx="1" aria-label="閉じる">✕</button></div><div class="bdy">'+
-    '<button type="button" class="vi'+(VFR.on?' on':'')+'" data-vall="1" style="color:var(--fmSky)"><i></i><span>VFRレイヤーを表示</span></button>'+
+  M.innerHTML='<div class="hd"><b>航空情報</b><button type="button" data-vx="1" aria-label="閉じる">✕</button></div><div class="bdy">'+
+    '<button type="button" class="vi'+(VFR.on?' on':'')+'" data-vall="1" style="color:var(--fmSky)"><i></i><span>航空情報を地図に重ねる</span></button>'+
     VFRK.map(([k,lab,cl,sub],i)=>(i===5?'<h5>空域</h5>':'')+'<button type="button" class="vi'+(VFR.c[k]?' on':'')+'" data-vk="'+k+'" style="color:var(--v'+cl+')"><i></i><span style="color:var(--fmInk)">'+lab+'</span><small>'+sub+'</small></button>').join('')+
     '<p>空域は AIP の ENR 5.1〜5.3（2026年12月1日版）と、各飛行場の AD 2.17・AD 3.16 から作図しています。拡大すると名前と上限・下限が出ます。川・海岸線・道路などに沿う境界は直線で近似しています（名前に※）。PCA は全16空港分です（羽田・成田・千歳・仙台・三沢・横田・福岡・鹿児島・宮崎・高松・那覇は AIP の添付図から作図）。高高度の自衛隊訓練空域（FL200以上）、ACA・TCA は表示しません。参考表示です。最新の航空図と NOTAM で確認してください。</p></div>';
   M.hidden=false;popAt(M,$('fmVfrBtn'));$('fmErcM').hidden=true}
@@ -5482,7 +5482,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216043515';
+window.APPV='20261216043905';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
