@@ -5077,7 +5077,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261216062527';
+const PGV='20261219041233';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5235,7 +5235,7 @@ function popAt(M,b){const f=$('fm').getBoundingClientRect(),r=b.getBoundingClien
   const L=Math.max(10,Math.min(f.width-w-10,cx-w/2));M.style.left=L+'px';M.style.setProperty('--ax',Math.max(14,Math.min(w-14,cx-L))+'px')}
 function ercMenu(show){const M=$('fmErcM');if(!show){M.hidden=true;return}$('fmErcTg').classList.toggle('on',!!FM.erc);M.hidden=false;popAt(M,$('fmErcBtn'));$('fmVfrM').hidden=true}
 /* ---- 3D表示（MapLibre GL）：指で回転・傾き。空域は下限〜上限の立体、手順・航空路は高度の帯、自機・他機は高度に置く。参考表示 ---- */
-const M3={map:null,loading:false,ok:false,sig:'',src:{},wk:1};
+const M3={map:null,loading:false,ok:false,sig:'',src:{},wk:1};window.FMM3=M3;
 const FT=0.3048*2;/* 高さは2倍に強調して描く（自機・空域・経路とも同じ倍率） */
 function m3Load(cb){if(window.maplibregl){cb();return}if(M3.loading)return;M3.loading=true;const here=/github\.io$/.test(location.hostname)||/^(localhost|127\.)/.test(location.hostname);const b=(here?'':'https://realbon1-max.github.io/IFR/')+'lib/';
   const l=document.createElement('link');l.rel='stylesheet';l.href=b+'maplibre-gl.css';document.head.appendChild(l);
@@ -5325,11 +5325,26 @@ function m3Ground(){const F=[];
 const FC=f=>({type:'FeatureCollection',features:f});
 const m3EdgOp=()=>Math.min(1,.35+VFR.op/100*2.2);
 function m3OpApply(){const m=M3.map;if(!m||!M3.ok)return;m.setPaintProperty('vol','fill-extrusion-opacity',VFR.op/100);m.setPaintProperty('edg','fill-extrusion-opacity',m3EdgOp())}
+/* 視点の操作（ホイストアプリの3Dと同じ）：1本指／左ドラッグで画面の中心のまわりを回る（左右＝方位、上下＝見下ろす角度）。
+   2本指で移動・拡大縮小・ひねって回転、右ドラッグで移動、ホイールで拡大縮小 */
+function m3Orbit(m,el){let o=null,pan=null;
+  const k=()=>360/Math.max(300,el.clientHeight||800);
+  const st=(x,y)=>{o={x,y,b:m.getBearing(),p:m.getPitch()};m.stop()};
+  const mv=(x,y)=>{if(!o)return;const K=k();m.jumpTo({bearing:o.b-(x-o.x)*K,pitch:Math.max(0,Math.min(85,o.p-(y-o.y)*K*.8))});FM.up='north'};
+  const one=e=>e.touches.length===1&&!(e.target.closest&&e.target.closest('.maplibregl-ctrl'));
+  el.addEventListener('touchstart',e=>{if(one(e))st(e.touches[0].clientX,e.touches[0].clientY);else o=null},{capture:true,passive:true});
+  el.addEventListener('touchmove',e=>{if(e.touches.length!==1){o=null;return}if(!o)st(e.touches[0].clientX,e.touches[0].clientY);e.stopPropagation();e.preventDefault();mv(e.touches[0].clientX,e.touches[0].clientY)},{capture:true,passive:false});
+  el.addEventListener('touchend',e=>{o=null;if(e.touches.length===1)st(e.touches[0].clientX,e.touches[0].clientY)},{capture:true,passive:true});
+  el.addEventListener('touchcancel',()=>{o=null},{capture:true,passive:true});
+  el.addEventListener('mousedown',e=>{if(e.button===0){e.stopPropagation();st(e.clientX,e.clientY)}else if(e.button===2){e.stopPropagation();pan={x:e.clientX,y:e.clientY};m.stop()}},true);
+  addEventListener('mousemove',e=>{if(o&&e.buttons&1){mv(e.clientX,e.clientY)}else if(pan&&e.buttons&2){m.panBy([pan.x-e.clientX,pan.y-e.clientY],{duration:0});pan={x:e.clientX,y:e.clientY};FM.follow=false;$('fmFollow').classList.remove('on')}});
+  addEventListener('mouseup',()=>{o=null;pan=null});
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
 function m3Make(){const B=FMB[FM.base]||FMB.photo;const el=$('fm3dMap');
   const m=new maplibregl.Map({container:el,attributionControl:false,maxPitch:85,pitch:60,bearing:FM.rot||0,zoom:Math.max(3,FM.z-1),center:[FM.c[1],FM.c[0]],
     style:{version:8,sources:{bg:{type:'raster',tiles:['https://cyberjapandata.gsi.go.jp/xyz/'+B[0]+'/{z}/{x}/{y}.'+B[1]],tileSize:256,maxzoom:18}},layers:[{id:'bg',type:'raster',source:'bg'}],sky:{'sky-color':'#6FA6DD','horizon-color':'#D6E6F4','fog-color':'#D6E6F4','sky-horizon-blend':.6,'horizon-fog-blend':.5,'fog-ground-blend':.85}}});
   m.on('zoom',()=>req());m.on('move',m3Lbl);
-  m.touchZoomRotate.enable();m.touchPitch&&m.touchPitch.enable();m.dragRotate.enable();
+  m.touchZoomRotate.enable();m.touchPitch&&m.touchPitch.disable();m.dragRotate.disable();m3Orbit(m,el);
   m.on('load',()=>{for(const s of ['vol','lin','own','gnd','edg','cur','edgG'])m.addSource(s,{type:'geojson',data:FC([])});
     m.addLayer({id:'gnd',type:'line',source:'gnd',paint:{'line-color':['get','c'],'line-width':['get','w'],'line-opacity':.85}});
     m.addLayer({id:'edgG',type:'line',source:'edgG',paint:{'line-color':['get','c'],'line-width':['get','w'],'line-opacity':.9}});m.addLayer({id:'cur',type:'fill-extrusion',source:'cur',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.32}});m.addLayer({id:'vol',type:'fill-extrusion',source:'vol',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':VFR.op/100}});m.addLayer({id:'edg',type:'fill-extrusion',source:'edg',paint:{'fill-extrusion-color':['get','c'],'fill-extrusion-base':['get','b'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':m3EdgOp()}});
@@ -5443,7 +5458,7 @@ $('fmVfrM').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   saveV();vfrMenu(true);req()});
 $('fmMap').addEventListener('pointerdown',()=>vfrMenu(false),{passive:true});$('fm3dMap').addEventListener('pointerdown',()=>{vfrMenu(false);ercMenu(false)},{passive:true});
 $('fmVfrM').addEventListener('input',e=>{if(e.target.id!=='fmV3op')return;VFR.op=+e.target.value;$('fmV3opV').textContent=VFR.op+'%';saveV();m3OpApply()});
-$('fm3d').onclick=()=>{VFR.d3=!VFR.d3;saveV();d3Apply();if(VFR.d3&&M3.map&&FM.c)M3.map.jumpTo({center:[FM.c[1],FM.c[0]],zoom:FM.z-1});setTimeout(req,380);req()};
+$('fm3d').onclick=()=>{VFR.d3=!VFR.d3;saveV();d3Apply();if(VFR.d3)toast('3D：1本指で視点を回す（左右＝方位・上下＝角度）／2本指で移動・拡大');if(VFR.d3&&M3.map&&FM.c)M3.map.jumpTo({center:[FM.c[1],FM.c[0]],zoom:FM.z-1});setTimeout(req,380);req()};
 $('fmUp').addEventListener('click',e=>{if(VFR.d3&&M3.map){e.stopImmediatePropagation();FM.up='north';M3.map.easeTo({bearing:0,pitch:60});req()}},true);
 d3Apply();
 window.fmOpen=open;window.FM=FM;window.FMTF=TF;
@@ -5619,7 +5634,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261216062527';
+window.APPV='20261219041234';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
