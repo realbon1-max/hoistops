@@ -3178,6 +3178,17 @@ function thumbLines(lines,marks,legend,opt){opt=opt||{};lines=lines.filter(l=>l.
   if(LH){let lx=6;legend.forEach(([c,t,d])=>{s+=`<line x1="${lx}" x2="${lx+12}" y1="${H-6}" y2="${H-6}" stroke="${c}" stroke-width="2.4" ${d?'stroke-dasharray="3 2"':''}/><text x="${lx+15}" y="${H-3}" font-size="9" fill="var(--muted)">${esc(t)}</text>`;lx+=15+t.length*9+8})}
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="経路の概略図" style="flex:0 0 auto;max-width:100%;background:var(--bg2,rgba(127,127,127,.07));border:1px solid var(--line);border-radius:8px">${s}</svg>`}
 // approach sketch: only the procedure itself — transitions (teal), final approach (red), missed approach (dashed)
+const plen=P=>{let d=0;for(let i=1;i<P.length;i++)if(P[i-1]&&P[i])d+=gc(P[i-1],P[i]);return d};
+/* おすすめの進入方式：進入の経路長・ETE・消費燃料（風なし）。速度は FMS の進入速度（KCAS）→ TAS */
+function appStat(o){if(!o.len)return '';const B=ap(S.route.dst);const F=fmsSet();const eB=B?B.e||0:0;
+  const mha=o.x&&o.x.mha&&o.x.mha[0];const ft=Math.round(((mha||eB+3000)+eB)/2);let tas,src;
+  const T=(()=>{try{const m=mtq(S.route.dst);return m&&m.T!=null?m.T-2*(ft-eB)/1000:null}catch(e){return null}})();const oat=T!=null?T:15-1.98*ft/1000;
+  if(+F.app){tas=tasOf(+F.app,ft,oat);src=`進入速度 ${+F.app}KCAS→TAS ${Math.round(tas)}kt`}
+  else if(+F.dsc){tas=tasOf(+F.dsc,ft,oat);src=`進入速度が未設定のため降下速度 ${+F.dsc}KCAS→TAS ${Math.round(tas)}kt`}
+  else{tas=+S.perf.dtas||+S.fpl.tas||120;src=`進入速度が未設定のため${+S.perf.dtas?'降下':'計画'}TAS ${tas}kt`}
+  const min=o.len/tas*60;const mm=Math.floor(min),ss=Math.round((min-mm)*60);const et=ss===60?(mm+1)+'分00秒':mm+'分'+String(ss).padStart(2,'0')+'秒';
+  const ff=+S.perf.ff||0;const fu=ff?ff*min/60:null;
+  return `<div class="appst" style="font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums"><b>経路 ${o.len.toFixed(1)}NM</b>・<b>ETE ${et}</b>・<b>燃料 ${fu!=null?'約 '+kgL(fu):'—'}</b><div style="color:var(--muted);font-size:11.5px">${esc(src)}・${ff?'燃料消費 '+Math.round(ff).toLocaleString()+'kg/h':'燃料消費率が未設定'}・風なし。IAF（またはIF）から滑走路まで。復行・待機は含みません</div></div>`}
 function thumbApp(o){const apt=S.route.dst,B=ap(apt);if(!B)return '';const name=o.x.n;const TR='#1B8A9A',FI='#C0392B';const lines=[],marks=[{p:B.p,n:apt,sq:1}];const seenF=new Set();
   const E=plFind(apt,'APP',name);
   if(E){let prevEnd=null;E[2].forEach(seg=>{const legs=seg[2]||[];if(!legs.length)return;let start=null;if(legs[0][0]!=='IF'&&!(legs[0][1]&&plPos(apt,legs[0][1])))start=prevEnd;const tr=plTrack(apt,legs,start,{app:1});if(tr.pts.length<2)return;
@@ -3185,9 +3196,9 @@ function thumbApp(o){const apt=S.route.dst,B=ap(apt);if(!B)return '';const name=
       const f0=legs[0][1];if(f0&&!seenF.has(f0)&&!/^RW/.test(f0)){seenF.add(f0);const q=plPos(apt,f0);if(q)marks.push({p:q,n:f0,col:tr.maFrom>=0?FI:TR})}
       prevEnd=tr.pts[tr.maFrom>=0?tr.maFrom:tr.pts.length-1]});
     try{const di=lines.findIndex(l=>l.dash);if(di>=0){const d=lines[di].pts,ap0=lines[di-1]&&lines[di-1].pts;const s0=d[0];const pv=ap0&&ap0.length>1?ap0[ap0.length-2]:null;const rwx=rwyOf(apt,o.x.rw);const hd=rwx&&rwx.b!=null?rwx.b:(pv?crs(pv,s0):crs(s0,d[1]));const M=maLine(apt,o.x,s0,hd,120,B);if(M&&M.length>1){lines.splice(di,1,{pts:M,col:FI,w:1.6,dash:'3 3',op:.85});for(let q=lines.length-1;q>di;q--)if(lines[q].dash)lines.splice(q,1)}}}catch(e){}
-    const hasT=lines.some(l=>l.col===TR);const out=thumbLines(lines,marks,[...(hasT?[[TR,'トランジション']]:[]),[FI,'進入'],[FI,'復行',1]]);if(out&&lines.some(l=>l.col===FI))return out;lines.length=0;marks.length=1;seenF.clear()}
+    const hasT=lines.some(l=>l.col===TR);o.len=lines.filter(l=>l.col===FI&&!l.dash).reduce((t,l)=>t+plen(l.pts),0);const out=thumbLines(lines,marks,[...(hasT?[[TR,'トランジション']]:[]),[FI,'進入'],[FI,'復行',1]]);if(out&&lines.some(l=>l.col===FI))return out;lines.length=0;marks.length=1;seenF.clear()}
   // conventional: compute as "fly the full procedure from the IAF", then keep only the part from the IAF
-  return withChoice(P=>{P.app=name;P.star='';P.arrMode='full';const iaf=((o.x.r||{}).IAF||[]).find(f=>fixPos(f))||(o.x.bt&&o.x.bt[0])||((o.x.r||{}).IF||[]).find(f=>fixPos(f))||[...((o.x.r||{}).FAF||[]),...((o.x.r||{}).FAP||[])].find(f=>fixPos(f));if(iaf)S.route.rte=iaf},()=>{const C=routeCalc();const a=C.arr||{};const tr=(a.appTrack||[]).filter(Boolean);if(tr.length<2)return '';
+  return withChoice(P=>{P.app=name;P.star='';P.arrMode='full';const iaf=((o.x.r||{}).IAF||[]).find(f=>fixPos(f))||(o.x.bt&&o.x.bt[0])||((o.x.r||{}).IF||[]).find(f=>fixPos(f))||[...((o.x.r||{}).FAF||[]),...((o.x.r||{}).FAP||[])].find(f=>fixPos(f));if(iaf)S.route.rte=iaf},()=>{const C=routeCalc();const a=C.arr||{};const tr=(a.appTrack||[]).filter(Boolean);if(tr.length<2)return '';o.len=plen(tr);
     (a.appFix||[]).filter(f=>f[1]==='IAF'||f[1]==='IF'||f[1]==='FAF').forEach(f=>{const q=fixPos(f[0]);if(q&&!seenF.has(f[0])){seenF.add(f[0]);marks.push({p:q,n:f[0],col:FI})}});
     lines.push({pts:tr,col:FI});if(a.maTrack&&a.maTrack.length>1)lines.push({pts:a.maTrack,col:FI,w:1.6,dash:'3 3',op:.85});return thumbLines(lines,marks,[[FI,'進入'],[FI,'復行',1]])})||''}
 function thumbRec(kind,o){if(kind==='app')return thumbApp(o);return withChoice(P=>{if(kind==='sid'){P.sid=o.sid;P.sidT=o.sidT;P.sidE=0;if(o.rw)P.drw=o.rw}else if(kind==='star'){P.star=o.star;P.starE=o.starE;P.arrMode='star'}else{P.app=o.x.n;if(P.arrMode==='vec')P.arrMode='full'}},()=>{const C=routeCalc();const smp=calcSamples(C);
@@ -3197,7 +3208,7 @@ function recBox(kind){if(kind==='sid'&&S.route.depMode==='vfr'&&S.route.ifrFix)r
   const P=procSel();const cur=o=>kind==='sid'?(o.sid===P.sid&&o.sidT===P.sidT):kind==='star'?(o.star===P.star&&o.starE===(P.starE||0)):(o.x.n===P.app);
   const ttl={sid:'おすすめのSID・トランジション',star:'おすすめのSTAR',app:'おすすめの進入方式'}[kind];
   h=`<div class="box"><b>${ttl}</b><p class="note" style="margin:2px 0 0"><b>${esc(limText())}</b>。上限より高い高度制限のある手順は出しません。${kind!=='app'?'下の図の線をタップしても選べます。':''}</p><p class="note" style="margin:2px 0 6px">${kind==='app'?'到着時刻の風・天気予報、機体の装備、ミニマの低さ、STARからのつながりで順位をつけています。':kind==='sid'?'風に合う滑走路、航空路とのつながり、目的地までの距離で順位をつけています。':'航空路の最後のfixとのつながりと、着陸までの距離で順位をつけています。'}</p>`+
-   L.map((o,i)=>{const nm=kind==='app'?o.x.n:o.name;const th=thumbRec(kind,o);return `<div class="sugopt${cur(o)?' sel':''}"${cur(o)?` data-unrec="${kind}" role="button" tabindex="0" title="もう一度押すと外れます" style="cursor:pointer;border-top`:' style="border-top'}:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div style="flex:1 1 220px;min-width:0"><b class="code">${i+1}. ${esc(nm)}</b>${cur(o)?' <span class="selbadge">✓ 選択中</span>':''}<div style="font-size:12.5px;color:var(--muted);margin-top:2px">${o.why.map(esc).join('・')}</div></div>${th}<div style="flex:0 0 auto;min-width:96px;text-align:right">${cur(o)?'<span class="selbtn">✓ 使用中</span><br><small class="unhint">もう一度押すと外す</small>':`<button class="act" type="button" data-rec="${kind}|${i}">これにする</button>`}</div></div>`}).join('')+'</div>';
+   L.map((o,i)=>{const nm=kind==='app'?o.x.n:o.name;const th=thumbRec(kind,o);return `<div class="sugopt${cur(o)?' sel':''}"${cur(o)?` data-unrec="${kind}" role="button" tabindex="0" title="もう一度押すと外れます" style="cursor:pointer;border-top`:' style="border-top'}:1px solid var(--line);padding:8px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div style="flex:1 1 220px;min-width:0"><b class="code">${i+1}. ${esc(nm)}</b>${cur(o)?' <span class="selbadge">✓ 選択中</span>':''}<div style="font-size:12.5px;color:var(--muted);margin-top:2px">${o.why.map(esc).join('・')}</div>${kind==='app'?appStat(o):''}</div>${th}<div style="flex:0 0 auto;min-width:96px;text-align:right">${cur(o)?'<span class="selbtn">✓ 使用中</span><br><small class="unhint">もう一度押すと外す</small>':`<button class="act" type="button" data-rec="${kind}|${i}">これにする</button>`}</div></div>`}).join('')+'</div>';
   REC[kind]=L;return h}
 const REC={};
 function recUnset(k){const P=procSel();if(k==='sid'){P.sid='';P.sidT=-1;P.sidE=0}else if(k==='star'){P.star='';P.starE=0}else{P.app=''}
@@ -5077,7 +5088,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261219042402';
+const PGV='20261219051156';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5634,7 +5645,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261219042403';
+window.APPV='20261219051156';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
