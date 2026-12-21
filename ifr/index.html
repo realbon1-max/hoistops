@@ -5195,7 +5195,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261221140346';
+const PGV='20261221141437';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5647,7 +5647,13 @@ const LC={};function legsOf(pl){const key=JSON.stringify([pl.route,pl.proc,PV.ge
 function legsOf0(pl){return withPlan(pl,()=>{const C=routeCalc();const out=[];const v=mv(pl);const P=procSel();const dep=ap(pl.route.dep),dst=ap(pl.route.dst);
   const add=(id,seg,via,extra)=>{const p=/^RW\d/.test(id)?null:fixPos(id);const last=out[out.length-1];if(last&&last.id===id)return last;const o=Object.assign({id,seg,via:via||'',pos:p,alt:''},extra||{});out.push(o);return o};
   if(dep){const rw=P.drw?rwyOf(pl.route.dep,P.drw):null;add(P.drw?'RW'+P.drw:pl.route.dep,'ORIG','',{pos:rw&&rw.t?rw.t:dep.p,ap:pl.route.dep})}
-  if(C&&C.sid&&dep){const s=(dep.sid||[]).find(x=>x[0]===P.sid);const cd=s&&s[4]||{};[...C.sid.ent,...C.sid.trn].forEach(f=>{const o=add(f,'SID',P.sid||'DCT');if(cd[f])o.alt=fmtAlt(cd[f])})}
+  if(C&&C.sid&&dep){const s=(dep.sid||[]).find(x=>x[0]===P.sid);const cd=s&&s[4]||{};
+    // SID の滑走路ごとの入口：上昇高度まで滑走路方位で上昇する区間「(500)」と、各 fix への旋回方向
+    let ent=null,trE=null;if(P.sid){const E=entriesFor(dep.sid||[],P.sid);ent=E.rw.find(e=>(e[0]||[]).includes(P.drw))||E.rw[P.sidE]||null;trE=E.tr[P.sidT]||null}
+    const turns={};[ent,trE].forEach(e=>{if(e&&e[1])e[1].forEach((f,k)=>{const t=e[8]&&e[8][k];if(t&&turns[f]==null)turns[f]=t})});
+    if(ent&&+ent[2]>0&&P.drw){const rw=rwyOf(pl.route.dep,P.drw);if(rw&&rw.t){const vv=dep.mv!=null?dep.mv:-8;const b=ent[3]!=null?(+ent[3]+vv+360)%360:rw.b;const climb=Math.max(0,+ent[2]-(dep.e||0))/(+S.perf.roc||1000)*(+PV.get('tas')||120)/60;
+      add('('+ent[2]+')','SID',P.sid,{pos:dest(rw.t,b,(rw.l||2500)/1852+Math.max(0.3,climb)),cond:true,fo:true,alt:ent[2]+'A'})}}
+    [...C.sid.ent,...C.sid.trn].forEach(f=>{const o=add(f,'SID',P.sid||'DCT');if(cd[f])o.alt=fmtAlt(cd[f]);if(turns[f])o.turn=turns[f]})}
   const E=enrList(pl.route.rte);
   E.forEach((e,k)=>{if(out.some(o=>o.id===e.fix&&o.seg==='SID')){const o=out.find(o=>o.id===e.fix);o.ei=k;return}const o=add(e.fix,'ENR',e.via);o.ei=k});
   out.slot=out.length;
@@ -5745,10 +5751,10 @@ function legLine(ln,l,i,cum,opts){const L=opts.L||legs();const isFrom=i===F.act-
   const lb=dt?[magOf(crs(F.dto.from,l.pos),mv(activePlan())),gc(F.pos,l.pos)]:(!opts.noLab&&l.crs!=null&&!(i===0&&!flying())?[l.crs,l.d]:null);
   if(lb){put(lab(ln),1,d3(lb[0])+'°','g');const fin=foMark(l);if(fin)put(lab(ln),5,'F','h');put(lab(ln),fin?7:6,nm(lb[1])+'NM','g')}
   const idTxt=i===0&&/^RW/.test(l.id)&&l.ap?l.id+' '+l.ap:l.id;
-  put(row(ln),0,pad(idTxt,i===0?10:6),isTo?'m':(isFrom?'a':(l.seg==='MISS'&&!F.missAct?'c':'g')));
-  {const mk=patMark(l);if(mk)put(row(ln),Math.min(l.id.length,6),mk,'h')}
+  put(row(ln),0,pad(idTxt,i===0?10:9),isTo?'m':(isFrom?'a':(l.seg==='MISS'&&!F.missAct?'c':'g')));
+  {const mk=patMark(l);if(mk)put(row(ln),Math.min(l.id.length,9),mk,'h')}
   if(l.tmp==='rad')put(row(ln),0,pad(l.id,6),'h');
-  if(cum&&cum[i]!=null&&!(i===0))put(row(ln),8,tcol(cum[i]/gsNow()*60),'g');
+  if(cum&&cum[i]!=null&&!(i===0))put(row(ln),Math.max(8,Math.min(idTxt.length,9)+1),tcol(cum[i]/gsNow()*60),'g');
   if(i>0){const v=F.vc[l.id]||{};const alt=v.alt||l.alt;
     if(l.seg==='APP'&&l.role==='MAPt'&&!v.alt){const B=ap(activePlan().route.dst);putR(row(ln),(+(PV.get('ang')||3)).toFixed(1)+'°/'+String(Math.round((((B&&B.e)||0)+50)/10)*10).padStart(4,'0'),'c');return}
     if(alt)putR(lab(ln),(l.seg==='SID'||l.seg==='MISS'?'CLB':(['STAR','APP'].includes(l.seg)?'DES':(i<L.length/2?'CLB':'DES')))+' ','w');
@@ -5899,7 +5905,7 @@ PAGES.PREVW={draw(){const o=patList();pages(Math.max(1,Math.ceil(o.length/5)));t
 // 自機の誘導（標準旋回で曲がり、fly-by は手前から旋回を始め、flyover は真上を通ってから曲がる）
 function guide(st,L,gs,dt){const to=L[st.act];if(!to||!to.pos)return 'end';const from=st.from||(L[st.act-1]&&L[st.act-1].pos)||st.pos;
   const lc=crs(from,to.pos);const df=gc(from,st.pos),bf=crs(from,st.pos);const RAD=Math.PI/180;const xtk=df*Math.sin((bf-lc)*RAD),along=df*Math.cos((bf-lc)*RAD);const len=gc(from,to.pos);
-  const des=(lc-Math.max(-45,Math.min(45,xtk*35))+360)%360;const diff=((des-st.hdg+540)%360)-180;const mx=3*dt;st.hdg=(st.hdg+Math.max(-mx,Math.min(mx,diff))+360)%360;
+  const des=(lc-Math.max(-45,Math.min(45,xtk*35))+360)%360;let diff=((des-st.hdg+540)%360)-180;if(to.turn&&!st.td){if(Math.abs(diff)<15)st.td=true;else if(to.turn==='L'&&diff>0)diff-=360;else if(to.turn==='R'&&diff<0)diff+=360}const mx=3*dt;st.hdg=(st.hdg+Math.max(-mx,Math.min(mx,diff))+360)%360;
   st.pos=dest(st.pos,st.hdg,gs*dt/3600);const d=gc(st.pos,to.pos);const nx=L[st.act+1];
   if(isFO(L,st.act)||!nx||!nx.pos){if(d<0.08||along>=len)return 'seq';return ''}
   const c2=crs(to.pos,nx.pos);const dl=Math.abs(((c2-lc+540)%360)-180);const r=gs/(60*Math.PI);const lead=Math.max(0.08,Math.min(r*Math.tan(Math.min(dl,150)*RAD/2),len*0.5,gc(to.pos,nx.pos)*0.5));
@@ -5907,11 +5913,11 @@ function guide(st,L,gs,dt){const to=L[st.act];if(!to||!to.pos)return 'end';const
 function genPath(L,pos,hdg,act,from){const gs=Math.max(60,gsNow()||120);const st={pos:pos.slice(),hdg,act,from};const pts=[pos.slice()];const seq=[];const ds=0.1;const dt=ds/gs*3600;let n=0,ln=0;
   while(st.act<L.length&&n++<12000){const l=L[st.act];if(!l||!l.pos){seq[st.act]=pts.length-1;st.act++;st.from=null;ln=0;continue}
     const r=guide(st,L,gs,dt);pts.push(st.pos.slice());ln++;const lim=((l.d||gc(pos,l.pos))*2+8)/ds;
-    if(r==='seq'||r==='end'||ln>lim){seq[st.act]=pts.length-1;st.act++;st.from=null;ln=0}}
+    if(r==='seq'||r==='end'||ln>lim){seq[st.act]=pts.length-1;st.act++;st.from=null;st.td=false;ln=0}}
   return {pts,seq}}
 const SPC=new WeakMap();
 function staticPath(L){if(!L.length||!L[0].pos)return null;const k=Math.round(gsNow())+'|'+JSON.stringify(F.pat)+JSON.stringify(F.holds);const c=SPC.get(L);if(c&&c.k===k)return c.p;
-  const n=L.findIndex((l,i)=>i>0&&l.pos);if(n<0)return null;const p=genPath(L,L[0].pos,crs(L[0].pos,L[n].pos),1,null);SPC.set(L,{k,p});return p}
+  const n=L.findIndex((l,i)=>i>0&&l.pos);if(n<0)return null;const o0=L[0];const rw0=o0.ap&&/^RW/.test(o0.id)?rwyOf(o0.ap,o0.id.slice(2)):null;const p=genPath(L,L[0].pos,rw0?rw0.b:crs(L[0].pos,L[n].pos),1,null);SPC.set(L,{k,p});return p}
 function predPath(L){if(!flying()||!F.pos){return staticPath(L)}const to=L[F.act];if(!to||!to.pos)return null;
   if(F.hs){const f=L[F.hs.i];return genPath(L,f.pos,F.hdgT||0,F.hs.i+1,null)}if(F.os){const f=L[F.os.i];return genPath(L,f.pos,F.hdgT||0,F.os.i+1,null)}
   return genPath(L,F.pos,F.hdgT!=null?F.hdgT:crs(F.pos,to.pos),F.act,F.dto&&F.dto.i===F.act?F.dto.from:null)}
@@ -6512,9 +6518,9 @@ function simTick(){const L=legs();if(!F.pos||!L[F.act]||!L[F.act].pos){simStop()
     if(F.susp){F.pos=dest(F.pos,F.hdgT||0,step);continue}
     const to=L[F.act];if(!to||!to.pos)break;
     const ob=!to.tmp&&F.pat[to.id]&&F.pat[to.id].orbit;if(ob&&gc(F.pos,to.pos)<=ob.r+0.02){F.os={i:F.act,ang:crs(to.pos,F.pos)};continue}
-    if(F.hdgT==null)F.hdgT=crs(F.pos,to.pos);
-    const st={pos:F.pos,hdg:F.hdgT,act:F.act,from:F.dto&&F.dto.i===F.act?F.dto.from:null};
-    const r=guide(st,L,gs,dt);F.pos=st.pos;F.hdgT=st.hdg;
+    if(F.hdgT==null){const o0=L[0];const rw=o0&&o0.ap&&/^RW/.test(o0.id)?rwyOf(o0.ap,o0.id.slice(2)):null;F.hdgT=rw&&F.act===1?rw.b:crs(F.pos,to.pos)}
+    const st={pos:F.pos,hdg:F.hdgT,act:F.act,from:F.dto&&F.dto.i===F.act?F.dto.from:null,td:F.tdI===F.act};
+    const r=guide(st,L,gs,dt);F.pos=st.pos;F.hdgT=st.hdg;if(st.td)F.tdI=F.act;
     if(r==='seq'){if(F.dto&&F.dto.i===F.act)F.dto=null;const l=L[F.act];if(F.pat[l.id]&&F.pat[l.id].sus&&!l.tmp){F.susp=true;continue}if(F.holds[l.id]&&!F.hs&&!l.tmp){F.hs={i:F.act,s:0};F.pos=l.pos.slice();continue}if(!advance(L))break}}
   F.lastPos=F.pos&&F.pos.slice();if(Math.random()<0.05)saveF();draw()}
 function advance(L){const n=L[F.act+1];F.seqT=F.seqT||{};if(L[F.act])F.seqT[L[F.act].id]=Date.now();if(n&&(n.seg!=='MISS'||F.missAct)){F.act++;F.vec=null;return true}simStop();if(F.fs)F.fs.land=Date.now();msg(L[F.act]&&L[F.act].role==='MAPt'?'MAP REACHED':'END OF FLT PLAN');return false}
@@ -6872,7 +6878,7 @@ setTimeout(all,600);
 </script>
 
 <script>
-window.APPV='20261221140346';
+window.APPV='20261221141437';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
