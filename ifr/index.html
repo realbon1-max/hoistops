@@ -230,10 +230,10 @@ a.lnk{text-decoration:none;display:inline-block;background:var(--ink);color:var(
 #mapSvg .sl{font-size:calc(10px*var(--k))}
 #mapSvg .fp{r:calc(1.6px*var(--k));fill:var(--muted);opacity:.7}#mapSvg.z1 .fp{r:calc(2.4px*var(--k))}#mapSvg .fp.nv{fill:var(--sky);opacity:1;r:calc(3px*var(--k))}
 #mapSvg .rp{r:calc(4.5px*var(--k));fill:var(--card);stroke:var(--ink);stroke-width:calc(1.6px*var(--k))}
-#mapSvg .rl{font-weight:700;font-size:calc(12px*var(--k));fill:var(--ink);transform:translate(calc(7px*var(--k)),calc(-6px*var(--k)))}#mapSvg .rcl{font-weight:700;font-size:calc(11px*var(--k));transform:translate(calc(7px*var(--k)),calc(16px*var(--k)))}#mapSvg .rpa{stroke:#C0392B}
+#mapSvg .rl{font-weight:700;font-size:calc(12px*var(--k));fill:var(--ink);transform:translate(calc(7px*var(--k)),calc(-6px*var(--k)))}#mapSvg .rrz{display:none}#mapSvg.z2 .rrz{display:inline}#mapSvg .rdl{font-weight:700;font-size:calc(10.5px*var(--k));stroke-width:calc(3px*var(--k))}#mapSvg .rrl{font-weight:600;font-size:calc(10px*var(--k));fill:var(--muted);transform:translate(calc(7px*var(--k)),calc(28px*var(--k)))}#mapSvg .rcl{font-weight:700;font-size:calc(11px*var(--k));transform:translate(calc(7px*var(--k)),calc(16px*var(--k)))}#mapSvg .rpa{stroke:#C0392B}
 #mapSvg .sc{r:calc(6px*var(--k));fill:var(--sky);stroke:var(--card);stroke-width:calc(2px*var(--k))}#mapSvg .scl{font-weight:700;fill:var(--sky);transform:translate(0,calc(18px*var(--k)))}
 #mapSvg .apt{width:calc(11px*var(--k));height:calc(11px*var(--k));transform:translate(calc(-5.5px*var(--k)),calc(-5.5px*var(--k)));fill:var(--ink)}
-#mapSvg .nvl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(-6px*var(--k)))}#mapSvg .nvf{font-weight:400}#mapSvg .apxl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(11px*var(--k)))}#mapSvg .rdl{font-size:calc(9px*var(--k));transform:translate(calc(8px*var(--k)),calc(3px*var(--k)))}
+#mapSvg .nvl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(-6px*var(--k)))}#mapSvg .nvf{font-weight:400}#mapSvg .apxl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(11px*var(--k)))}#mapSvg .rrz{display:none}#mapSvg.z2 .rrz{display:inline}#mapSvg .rdl{font-size:calc(9px*var(--k));transform:translate(calc(8px*var(--k)),calc(3px*var(--k)))}
 #mapSvg .apl{font-weight:700;font-size:calc(13px*var(--k));fill:var(--ink);transform:translate(calc(9px*var(--k)),calc(15px*var(--k)))}
 .mapctl{padding:8px 10px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line)}.mapctl .tgl{margin:0}.mapctl select{font-size:13px}
 #mapSvg .pring{r:calc(6px*var(--k));fill:none;stroke-width:calc(2.5px*var(--k))}#mapSvg .pring.sid{stroke:#2E8B57}#mapSvg .pring.star{stroke:#C98A00}#mapSvg .pring.both{stroke:#1B8A9A}
@@ -4120,6 +4120,27 @@ function segLab(a,b,o,col){const LB=mapLB();const x1=PX(a),y1=PY(a),x2=PX(b),y2=
   if(LB.cop&&o.cop){const c=o.cop;const x=x1+(x2-x1)*c,y=y1+(y2-y1)*c;const nx=-(y2-y1),ny=x2-x1,nl=Math.hypot(nx,ny)||1;
     s+=`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(1)})"><g class="copk"><path d="M0 -6V6" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></g></g>`+at(c,'COP'+(o.copT?' '+o.copT:''),'1.15em','sgc')}
   return s}
+// 到着側（STAR・進入）の区間距離と、着陸までの残り距離
+function arrDist(C,names){let s='';const A=C.arr;if(!A)return s;const B=ap(S.route.dst);
+  const lab=(p1,p2,txt,col,z)=>{if(!p1||!p2)return '';const x1=PX(p1),y1=PY(p1),x2=PX(p2),y2=PY(p2);let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;if(ang>90||ang<-90)ang+=180;const x=x1+(x2-x1)*.38,y=y1+(y2-y1)*.38;
+    return `<text class="ml rdl${z?' rrz':''}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" transform="rotate(${ang.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" text-anchor="middle" dy="-0.5em" style="fill:${col}">${txt}</text>`};
+  const nm=v=>(v<10?v.toFixed(1):Math.round(v))+'NM';
+  // 直行（DCT）の区間
+  (C.rows||[]).forEach(r=>{if(r.via!=='DCT'||!(r.d>0.2))return;const a=fixPos(String(r.a||'').split(' ')[0]),b=fixPos(String(r.b||'').split(' ')[0]);if(a&&b)s+=lab(a,b,nm(r.d)+' DCT','var(--sky)')});
+  // STAR の区間
+  const fd=A.fixD||[];for(let i=0;i<fd.length-1;i++){const d=fd[i+1][1]-fd[i][1];if(d>0.2)s+=lab(fixPos(fd[i][0]),fixPos(fd[i+1][0]),nm(d),'#B07800')}
+  // 進入の区間（IAF→IF→FAF→滑走路端）
+  const ap0=A.appProf;let thr=null;try{const rw=A.rw&&rwyOf(S.route.dst,A.rw);thr=rw&&rw.t}catch(e){}
+  const named=ap0&&ap0.named||[];
+  for(let i=0;i<named.length;i++){const a=named[i],b=named[i+1];const pa=fixPos(a.f);if(b){const d=a.dt-b.dt;if(d>0.2)s+=lab(pa,fixPos(b.f),nm(d),'#C0392B',1)}else if(thr&&a.dt>0.2)s+=lab(pa,thr,nm(a.dt)+(A.rw?'（RWY'+A.rw+'）':''),'#C0392B',1)}
+  // STAR の終わりから進入なしで飛行場へ
+  if(!named.length&&fd.length&&B&&B.p){const last=fd[fd.length-1][0];const r=(C.rows||[]).find(x=>String(x.a||'').split(' ')[0]===last&&x.kind!=='STAR');if(r&&r.d>0.2)s+=lab(fixPos(last),thr||B.p,nm(r.d),'var(--muted)')}
+  // 着陸までの残り距離（STAR・進入の fix）
+  const rem={};let acc=0;const rows=C.rows||[];for(let i=rows.length-1;i>=0;i--){acc+=rows[i].d||0;const n=String(rows[i].a||'').split(' ')[0];rem[n]=acc}
+  named.forEach(q=>{if(rem[q.f]==null||q.dt<rem[q.f])rem[q.f]=q.dt});
+  const arrSet=new Set([...fd.map(x=>x[0]),...named.map(q=>q.f)]);const dst=S.route.dst||'';
+  arrSet.forEach(n=>{const p=fixPos(n);if(!p||rem[n]==null||!names.has(n)&&!named.some(q=>q.f===n))return;const sub=!fd.some(x=>x[0]===n)&&!names.has(n)||named.some(q=>q.f===n&&q.r!=='IAF');s+=`<text class="ml rrl${sub?' rrz':''}" x="${PX(p)}" y="${PY(p)}">${esc(dst)}まで ${nm(rem[n])}</text>`});
+  return s}
 // 経路上の fix の高度制限（SID・STAR は手順データ、進入は手順の線データの表示）
 function consTxt(c){if(!c)return '';const f=v=>v==null?'':(+v>=14000?'FL'+String(Math.round(v/100)).padStart(3,'0'):String(v));const sg=c[0],a=c[1],b=c[2];if(a==null)return '';
   if(sg==='+')return '≥'+f(a);if(sg==='-')return '≤'+f(a);if(sg==='B')return f(b)+'〜'+f(a);return f(a)}
@@ -4191,6 +4212,7 @@ function mapContent(C){const P=p=>PX(p).toFixed(2)+','+PY(p).toFixed(2);let s=''
   s+=ln;
   let dots='';const names=new Set([...(C.sid&&C.sid.fixes||[]),...C.r.pts,...(C.arr&&C.arr.fixes||[])]);const CN=mapCons(names);
   names.forEach(n=>{const p=fixPos(n);if(!p)return;const c=CN.f[n];dots+=`<g data-fx="${n}"><circle class="rp" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml rl" x="${PX(p)}" y="${PY(p)}">${esc(n)}</text>${c?`<text class="ml rcl" x="${PX(p)}" y="${PY(p)}" style="fill:${c[1]}">${esc(c[0])}</text>`:''}</g>`});
+  dots+=arrDist(C,names);
   CN.app.forEach(([n,la,lo,t])=>{if(names.has(n))return;const p=[la,lo];dots+=`<g data-fx="${n}"><circle class="rp rpa" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml rl" x="${PX(p)}" y="${PY(p)}">${esc(n)}</text>${t?`<text class="ml rcl" x="${PX(p)}" y="${PY(p)}" style="fill:#C0392B">${esc(t)}</text>`:''}</g>`});
   C.sc.changes.forEach(c=>{dots+=`<circle class="sc" cx="${PX(c.p)}" cy="${PY(c.p)}"/><text class="ml scl" x="${PX(c.p)}" y="${PY(c.p)}" text-anchor="middle">→${esc(c.to||'管制区外')} ${esc((c.to&&SECT[c.to][1][0])||'')}</text>`});
   [S.route.dep,S.route.dst,S.route.alt,S.route.talt].filter(Boolean).forEach(i=>{const A=ap(i);if(A&&A.p)dots+=`<rect class="apt" x="${PX(A.p)}" y="${PY(A.p)}"/><text class="ml apl" x="${PX(A.p)}" y="${PY(A.p)}">${i}</text>`});
@@ -5267,7 +5289,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222013014';
+const PGV='20261222013522';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6963,7 +6985,7 @@ const pl=a=>{let d=0;for(let i=1;i<a.length;i++)if(a[i-1]&&a[i])d+=gc(a[i-1],a[i
 const fp=f=>{try{return fixPos(f)}catch(e){return null}};
 // 公示直行経路か航空路で直接つながっているか
 function linked(a,b){if(!a||!b)return false;if(a===b)return true;try{const D=window.DIR||(typeof DIR!=='undefined'?DIR:null);if(D&&((D[a]||[]).some(d=>d.to===b)||(D[b]||[]).some(d=>d.to===a)))return true}catch(e){}
-  try{const R=(typeof NAV!=='undefined'&&NAV.R)||{};for(const k in R){const P=R[k].p;const i=P.indexOf(a);if(i>=0&&(P[i+1]===b||P[i-1]===b))return true}}catch(e){}return false}
+  try{const R=(typeof NAV!=='undefined'&&NAV.R)||{};for(const k in R){const P=R[k].p;if(P.includes(a)&&P.includes(b))return true}}catch(e){}return false}
 
 // 今の計画の状態を調べる
 function state(){const P=procSel();const R=S.route;const A=ap(R.dep),B=ap(R.dst);let C=null;try{C=routeCalc()}catch(e){}
@@ -7113,7 +7135,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222013015';
+window.APPV='20261222013522';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
