@@ -5148,7 +5148,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222131516';
+const PGV='20261222133331';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5696,6 +5696,8 @@ let SCR;
 function blank(){SCR=[];for(let r=0;r<14;r++)SCR.push({c:Array(W).fill(' '),k:Array(W).fill('w'),s:r%2===1&&r<13})}
 function put(r,col,txt,k){txt=String(txt);for(let i=0;i<txt.length;i++){const c=col+i;if(c<0||c>=W)continue;SCR[r].c[c]=txt[i];SCR[r].k[c]=k||'w'}}
 const putR=(r,txt,k)=>put(r,W-String(txt).length,txt,k);
+// その行を大きい文字にする（実機の画面で小さい見出し行を使わないページ）
+const big=(...rs)=>rs.forEach(r=>{if(SCR[r])SCR[r].s=false});
 const putC=(r,txt,k)=>put(r,Math.floor((W-String(txt).length)/2),txt,k);
 function title(t,pg,n){put(0,Math.max(0,Math.floor((W-6-String(t).length)/2)+1),t,'w');if(n>1)putR(0,(pg+1)+'/'+n,'w')}
 const row=i=>i*2;const lab=i=>i*2-1;
@@ -6053,7 +6055,7 @@ function raimEta(){const R=raimS();const e=destEtaMs();if(e==null)return null;if
 const raimBusy=k=>{const R=raimS();return R['c'+k]&&Date.now()-R['c'+k]<2500};
 function raimCalc(k){const R=raimS();R['c'+k]=Date.now();saveF();setTimeout(()=>{if(F.open)draw()},2600)}
 const rcol=v=>v==='YES'?'g':'a';
-PAGES.RAIM={draw(){title('PREDICTIVE RAIM');const R=raimS();const pl=activePlan();putC(lab(1),'FROM GPS 1','w');put(row(1),0,'<DEST','w');putR(row(1),'PILOT SEL>','w');
+PAGES.RAIM={draw(){title('PREDICTIVE RAIM');big(lab(1),lab(2),lab(3));const R=raimS();const pl=activePlan();putC(lab(1),'FROM GPS 1','w');put(row(1),0,'<DEST','w');putR(row(1),'PILOT SEL>','w');
     // 2L：目的地と ETA、3L：RNP と RAIM の予測。2R・3R：操縦士が選んだ地点（マニュアル 6-79、実機の画面）
     const e=raimEta();const rd=(()=>{const o=minSel(pl);return o&&o.rnp?o.rnp:0.3})();
     put(lab(2),0,pl.route.dst||'----','g');put(row(2),0,e?zt(e):'----Z','g');putC(row(2),'<-TIME->','w');
@@ -6415,9 +6417,9 @@ PAGES.GPSST={draw(){pages(2);title('GPS 1 STATUS',F.pg,2);const g=F.src==='GPS'?
     if(F.pg===0){putC(lab(1),'GPS POSITION','w');putC(row(1),g?llTxt(g):'NO DATA','g');put(lab(2),1,'GRD SPD='+Math.round(gsNow()),'w');putR(lab(2),'GPS ALT ','w');putR(row(2),String(lvlFt(PV.get('lvl'))||0),'g');
       putC(lab(3),'MILES FR FMS POS','w');const d=g&&F.pos?gc(g,F.pos):0;putC(row(3),'TOTAL '+d.toFixed(1),'g');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}
     else{const kv=(ln,col,k,v)=>{put(ln,col,k,'w');put(ln,col+k.length,v,'g')};const d=new Date();const MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-      kv(lab(1),0,'HINT=',g?'0.01NM':'-.--NM');kv(lab(1),13,'VINT=',g?'75FT':'--FT');kv(row(1),0,'HFOM=',g?'0.00NM':'-.--NM');kv(row(1),13,'VFOM=',g?'28FT':'--FT');
+      big(lab(1),lab(2),lab(3));const kc=(ln,col,k,v)=>{put(ln,col,k,'w');put(ln,col+k.length,v,'c')};kv(lab(1),0,'HINT=',g?'0.01NM':'-.--NM');kc(lab(1),12,'VINT=',g?'75FT':'--FT');kv(row(1),0,'HFOM=',g?'0.00NM':'-.--NM');kc(row(1),12,'VFOM=',g?'28FT':'--FT');
       put(lab(2),W-8,'UTC ','w');putR(lab(2),String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0'),'g');put(row(2),W-12,'DATE ','w');putR(row(2),String(d.getUTCDate()).padStart(2,'0')+MO[d.getUTCMonth()]+String(d.getUTCFullYear()).slice(2),'g');
-      kv(lab(3),0,'MODE=',g?'DIFFERENTIAL':'ACQUISITION');kv(row(3),0,'SATELLITES TRACKED = ',g?'9':'0');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}},
+      kv(lab(3),1,'MODE=',g?'DIFFERENTIAL':'ACQUISITION');kv(row(3),1,'SATELLITES TRACKED = ',g?'9':'0');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}},
   lsk(s,i){if(i!==6)return;if(s==='L')return go('POSS');return go('RAIM')}};
 
 PAGES.VORDME={draw(){pages(2);title('VOR/DME '+(F.pg+1),F.pg,2);putR(lab(1),'BRG  DIST','w');const v=mv(activePlan());const tuned=F.pg===0?F.nav1:F.nav2;
@@ -7423,7 +7425,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222131516';
+window.APPV='20261222133332';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
