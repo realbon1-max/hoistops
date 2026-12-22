@@ -5061,7 +5061,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222043259';
+const PGV='20261222044346';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5509,7 +5509,16 @@ function enrList(rte){const r=parseRoute(rte||'');const E=[];if(!r.pts.length)re
 function rteOf(E){if(!E.length)return '';const out=[E[0].fix];let k=1;
   while(k<E.length){const v=E[k].via;if(v&&v!=='DCT'&&NAV.R[v]){let j=k;while(j+1<E.length&&E[j+1].via===v)j++;out.push(v,E[j].fix);k=j+1}else{out.push(E[k].fix);k++}}
   return out.join(' ')}
-const LC={};// 進入方式に IAF が複数あるとき、前の fix（STAR の終わりなど）につながる枝だけを使う
+const LC={};// 進入の fix の並びは、アプリの経路図と同じ線（C.arr.appTrack：選んだ IAF から滑走路端まで）に乗っているものだけを、線に沿った順に使う。
+//  手順の線データ（PGEO の F）に IF・FAF が抜けているときは、アプリの経路（appProf.named）から足す。別の IAF の枝は入れない。
+function appOnTrack(FF,a,out){const tr=a&&a.appTrack;if(!tr||tr.length<2)return appBranch(FF,out);
+  const lab=f=>String(f[3]||'');const mi=FF.findIndex(f=>/^RW\d/.test(f[0])||f[0]==='MAPt'||/^MAPt\b/.test(lab(f)));const head=mi>=0?FF.slice(0,mi):FF.slice(),tail=mi>=0?FF.slice(mi):[];
+  const cand=head.slice();((a.appProf&&a.appProf.named)||[]).forEach(q=>{if(cand.some(f=>f[0]===q.f))return;const p=fixPos(q.f);if(p)cand.push([q.f,p[0],p[1],(q.r||'')+' ',0])});
+  const k=Math.cos(tr[0][0]*Math.PI/180);const xy=p=>[p[1]*60*k,p[0]*60];const T=tr.map(xy);let acc=0;const S=[0];for(let i=1;i<T.length;i++){acc+=Math.hypot(T[i][0]-T[i-1][0],T[i][1]-T[i-1][1]);S.push(acc)}
+  const proj=p=>{const P=xy(p);let best={d:1e9,s:0};for(let i=1;i<T.length;i++){const A=T[i-1],B=T[i];const vx=B[0]-A[0],vy=B[1]-A[1],L2=vx*vx+vy*vy||1e-9;let t=((P[0]-A[0])*vx+(P[1]-A[1])*vy)/L2;t=Math.max(0,Math.min(1,t));const x=A[0]+vx*t,y=A[1]+vy*t;const d=Math.hypot(P[0]-x,P[1]-y);if(d<best.d)best={d,s:S[i-1]+Math.sqrt(L2)*t}}return best};
+  const on=cand.map(f=>({f,q:proj([f[1],f[2]])})).filter(o=>o.q.d<0.5).sort((x,y)=>x.q.s-y.q.s).map(o=>o.f);
+  if(!on.length)return appBranch(FF,out);return [...on,...tail]}
+// 進入方式に IAF が複数あるとき、前の fix（STAR の終わりなど）につながる枝だけを使う
 function appBranch(FF,out){const lab=f=>String(f[3]||'');const iIF=FF.findIndex(f=>/^IF\b/.test(lab(f)));const iFA=FF.findIndex(f=>/^FAF\b/.test(lab(f)));const c0=iIF>=0?iIF:iFA;if(c0<=0)return FF;
   const head=FF.slice(0,c0);const starts=head.map((f,i)=>/^IAF\b/.test(lab(f))?i:-1).filter(i=>i>=0);if(starts.length<2&&!(starts.length===1&&starts[0]>0))return FF;
   const br=[];const st=starts[0]===0?starts:[0,...starts];st.forEach((b,k)=>br.push(head.slice(b,st[k+1]!=null?st[k+1]:head.length)));
@@ -5535,11 +5544,11 @@ function legsOf0(pl){return withPlan(pl,()=>{const C=routeCalc();const out=[];co
     if(P.star&&P.arrMode==='star')a.fixes.forEach(f=>{const o=add(f,'STAR',P.star);if(cd[f])o.alt=fmtAlt(cd[f])});
     const x=(dst.iac||[]).find(q=>q.n===P.app);
     if(x){const G=window.PGEO&&PGEO[pl.route.dst]&&PGEO[pl.route.dst]['APP|'+x.n];
-      if(G&&G.F&&G.F.length){let miss=false;let FF=G.F;if(P.arrMode==='vec'){const k=FF.findIndex(f=>/^IF\b/.test(String(f[3]||'')));const k2=FF.findIndex(f=>/^FAF\b/.test(String(f[3]||'')));const s0=k>=0?k:k2;if(s0>0)FF=FF.slice(s0)}else FF=appBranch(FF,out);FF.forEach(f=>{const lb=String(f[3]||'');const rm=lb.match(/^(IAF|IF|FAF|MAPt)\b/);
+      if(G&&G.F&&G.F.length){let miss=false;let FF=G.F;if(P.arrMode==='vec'){const k=FF.findIndex(f=>/^IF\b/.test(String(f[3]||'')));const k2=FF.findIndex(f=>/^FAF\b/.test(String(f[3]||'')));const s0=k>=0?k:k2;if(s0>0)FF=FF.slice(s0)}else FF=appOnTrack(FF,a,out);FF.forEach(f=>{const lb=String(f[3]||'');const rm=lb.match(/^(IAF|IF|FAF|MAPt)\b/);
           const o=add(f[0],miss?'MISS':'APP',miss?'MISSED APPR':appShort(x.n),{pos:[f[1],f[2]]});if(rm)o.role=rm[1];{const na=altTxt(lb.replace(/^(IAF|IF|FAF|MAPt)\s*/,''));if(na&&!(o.alt&&o.alt.replace(/[AB]/g,'')===na))o.alt=na}
           if(!miss&&(/^RW\d/.test(f[0])||f[0]==='MAPt'||(rm&&rm[1]==='MAPt'))){o.role=o.role||'MAPt';miss=true}});
         if(!out.some(o=>o.seg==='MISS'))(x.ma||[]).forEach(f=>{if(fixPos(f)){const o=add(f,'MISS','MISSED APPR');o.role='MA'}})}
-      else{const af=a.appFix||[];af.filter(f=>f[1]!=='MA').forEach(f=>{const o=add(f[0],'APP',appShort(x.n));o.role=f[1]});
+      else{const af=a.appFix||[];af.filter(f=>f[1]!=='MA'&&!/別ルート/.test(f[1])).forEach(f=>{const o=add(f[0],'APP',appShort(x.n));o.role=f[1]});
         add(a.rw?'RW'+a.rw:pl.route.dst,'APP',appShort(x.n),{pos:a.rw&&rwyOf(pl.route.dst,a.rw)?rwyOf(pl.route.dst,a.rw).t:dst.p,ap:pl.route.dst,role:'MAPt'});
         af.filter(f=>f[1]==='MA').forEach(f=>{const o=add(f[0],'MISS','MISSED APPR');o.role='MA'})}}
     else add(pl.route.dst,'DEST','',{pos:dst.p,ap:pl.route.dst})}
@@ -6952,7 +6961,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222043300';
+window.APPV='20261222044347';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
