@@ -5099,7 +5099,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222080454';
+const PGV='20261222083239';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6354,8 +6354,8 @@ PAGES.FMSUPD={draw(){title('FMS UPDATE');put(lab(1),1,'FMS POSITION','w');put(ro
 PAGES.GPSST={draw(){pages(2);title('GPS 1 STATUS',F.pg,2);const g=F.src==='GPS'?F.gpsPos:F.pos;
     if(F.pg===0){putC(lab(1),'GPS POSITION','w');putC(row(1),g?llTxt(g):'NO DATA','g');put(lab(2),1,'GRD SPD='+Math.round(gsNow()),'w');putR(lab(2),'GPS ALT ','w');putR(row(2),String(lvlFt(PV.get('lvl'))||0),'g');
       putC(lab(3),'MILES FR FMS POS','w');const d=g&&F.pos?gc(g,F.pos):0;putC(row(3),'TOTAL '+d.toFixed(1),'g');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}
-    else{put(lab(1),1,'SATELLITES','w');put(row(1),0,g?'TRACKED 9  USED 8':'0','g');put(lab(2),1,'HIL','w');put(row(2),0,g?'0.05NM':'----','g');put(lab(3),1,'MODE','w');put(row(3),0,g?'NAV':'ACQ','g');put(row(6),0,'<POS SENSORS','w')}},
-  lsk(s,i){if(i!==6)return;if(s==='L')return go('POSS');if(F.pg===0)return go('RAIM')}};
+    else{put(lab(1),1,'SATELLITES','w');put(row(1),0,g?'TRACKED 9  USED 8':'0','g');put(lab(2),1,'HIL','w');put(row(2),0,g?'0.05NM':'----','g');put(lab(3),1,'MODE','w');put(row(3),0,g?'NAV':'ACQ','g');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}},
+  lsk(s,i){if(i!==6)return;if(s==='L')return go('POSS');return go('RAIM')}};
 
 PAGES.VORDME={draw(){pages(2);title('VOR/DME '+(F.pg+1),F.pg,2);putR(lab(1),'BRG  DIST','w');const v=mv(activePlan());const tuned=F.pg===0?F.nav1:F.nav2;
     closestNav(F.pos,3).forEach((n,k)=>{put(row(k+1),0,(tuned===n.id?' ':'u')+n.id,'g');put(row(k+1),5,'---.--','c');putR(row(k+1),d3(magOf(crs(n.p,F.pos),v))+' '+n.d.toFixed(1).padStart(5),'g')});
@@ -7291,7 +7291,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222080455';
+window.APPV='20261222083239';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
