@@ -5081,7 +5081,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222050045';
+const PGV='20261222050647';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6531,6 +6531,7 @@ function mapDraw(){const sv=$('fmsMap');if(!sv)return;const box=sv.getBoundingCl
     s+=`<text x="${q[0]+8}" y="${q[1]+4}" class="fl${on?' on':''}${mi?' mi':''}">${esc(l.id)}${alt?`<tspan class="fa" x="${q[0]+8}" dy="12">${esc(alt)}</tspan>`:''}</text>`});
   if(F.pos){const q=P(F.pos);let tr=0;const l=A[F.act];if(F.hdgT!=null&&flying())tr=F.hdgT;else if(l&&l.pos)tr=crs(F.pos,l.pos);s+=`<g transform="translate(${q[0]},${q[1]}) rotate(${tr})"><path d="M0,-11L7,8L0,4L-7,8Z" class="own"/></g>`}
   s+=`<text x="10" y="18" class="mt">${F.mod?'選択中（ACTIVATE 前）は水色の破線':'ACTIVE'}・北が上・${rngTxt(F.rng)}NM${F.view==='plan'?(F.pv?'・手動（全体で戻す）':'・計画全体'):''}${F.link?'':'・練習用の計画'}</text>`;
+  if(F.src==='SIM'&&F.sim.run){const t=A[F.act];const rr=remain(A,F.pos);s+=`<text x="10" y="38" class="mt" style="fill:#3fe36b">飛行中 ×${F.sim.x}（×1 は実際の速さ：${Math.round(gsNow())}kt）${t?' → '+esc(t.id)+(rr.to!=null?' '+rr.to.toFixed(1)+'NM':''):''}</text>`}
   sv.innerHTML=s}
 
 /* ---------- MFD の ARC 表示（実機の地図画面に似せた機首方位が上の表示） ---------- */
@@ -6986,7 +6987,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222050046';
+window.APPV='20261222050648';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
