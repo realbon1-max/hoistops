@@ -5148,7 +5148,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222125527';
+const PGV='20261222131516';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6067,6 +6067,11 @@ PAGES.RAIM={draw(){title('PREDICTIVE RAIM');const R=raimS();const pl=activePlan(
       else if(i===2){if(!(ap(sp)||fixPos(sp)))return msg('NOT IN DATA BASE');R.pid=sp}
       else{const v=+sp;if(!(v>=0.01&&v<=9.99))return msg('INVALID ENTRY');R.prnp=v}
       F.sp='';raimCalc('P');return draw()}}};
+function raimGrid(t,prns,key){const v=d=>raimAt(t+d*60000,prns,key);const P=(ln,side,txt,val)=>{const q=txt+' '+val;side==='L'?put(ln,1,q,rcol(val)):putR(ln,q+' ',rcol(val))};
+  put(lab(2),1,'-15MIN','w');put(row(2),0,v(-15),rcol(v(-15)));putR(lab(2),'+5MIN ','w');putR(row(2),v(5),rcol(v(5)));
+  P(lab(3),'L','-10',v(-10));put(row(3),0,'-5  '+v(-5),rcol(v(-5)));P(lab(3),'R','+10',v(10));putR(row(3),'+15 '+v(15),rcol(v(15)))}
+function prnPage(arr,k){put(lab(1),1,'DESELECTED SATELLITES','w');[[2,'L',0],[2,'R',1],[3,'L',2],[3,'R',3]].forEach(([ln,sd,j])=>{put(lab(ln),sd==='L'?1:13,'PRN','w');const t=arr[j]?String(arr[j]).padStart(2,'0'):'--';sd==='L'?put(row(ln),0,t,'c'):putR(row(ln),t,'c')})}
+function prnLsk(arr,k,s,i){if(i!==2&&i!==3)return;const j=(i-2)*2+(s==='R'?1:0);const sp=F.sp.trim();if(!sp)return;if(sp==='*DELETE*')arr[j]='';else{const n=+sp;if(!(n>=1&&n<=32&&/^\d+$/.test(sp)))return msg('INVALID ENTRY');arr[j]=String(n)}F.sp='';raimCalc(k);draw()}
 PAGES.DRAIM={draw(){pages(2);title('DESTINATION RAIM',F.pg,2);const R=raimS();const pl=activePlan();
     if(F.pg===0){const e=raimEta();put(lab(1),1,'DEST','w');put(row(1),0,pl.route.dst||'----','c');putR(lab(1),'ETA  RAIM ','w');
       if(raimBusy('D')){putC(row(4),'COMPUTING RAIM','w')}else if(e){const v=raimAt(e,R.prnD,'D'+pl.route.dst);putR(row(1),zt(e)+' '+v,rcol(v));raimGrid(e,R.prnD,'D'+pl.route.dst)}else putR(row(1),'----Z','w')}
@@ -7418,7 +7423,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222125528';
+window.APPV='20261222131516';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
