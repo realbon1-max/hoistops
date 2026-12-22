@@ -230,7 +230,7 @@ a.lnk{text-decoration:none;display:inline-block;background:var(--ink);color:var(
 #mapSvg .sl{font-size:calc(10px*var(--k))}
 #mapSvg .fp{r:calc(1.6px*var(--k));fill:var(--muted);opacity:.7}#mapSvg.z1 .fp{r:calc(2.4px*var(--k))}#mapSvg .fp.nv{fill:var(--sky);opacity:1;r:calc(3px*var(--k))}
 #mapSvg .rp{r:calc(4.5px*var(--k));fill:var(--card);stroke:var(--ink);stroke-width:calc(1.6px*var(--k))}
-#mapSvg .rl{font-weight:700;font-size:calc(12px*var(--k));fill:var(--ink);transform:translate(calc(7px*var(--k)),calc(-6px*var(--k)))}
+#mapSvg .rl{font-weight:700;font-size:calc(12px*var(--k));fill:var(--ink);transform:translate(calc(7px*var(--k)),calc(-6px*var(--k)))}#mapSvg .rcl{font-weight:700;font-size:calc(11px*var(--k));transform:translate(calc(7px*var(--k)),calc(16px*var(--k)))}#mapSvg .rpa{stroke:#C0392B}
 #mapSvg .sc{r:calc(6px*var(--k));fill:var(--sky);stroke:var(--card);stroke-width:calc(2px*var(--k))}#mapSvg .scl{font-weight:700;fill:var(--sky);transform:translate(0,calc(18px*var(--k)))}
 #mapSvg .apt{width:calc(11px*var(--k));height:calc(11px*var(--k));transform:translate(calc(-5.5px*var(--k)),calc(-5.5px*var(--k)));fill:var(--ink)}
 #mapSvg .nvl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(-6px*var(--k)))}#mapSvg .nvf{font-weight:400}#mapSvg .apxl{font-size:calc(9.5px*var(--k));font-weight:700;transform:translate(calc(8px*var(--k)),calc(11px*var(--k)))}#mapSvg .rdl{font-size:calc(9px*var(--k));transform:translate(calc(8px*var(--k)),calc(3px*var(--k)))}
@@ -4120,6 +4120,16 @@ function segLab(a,b,o,col){const LB=mapLB();const x1=PX(a),y1=PY(a),x2=PX(b),y2=
   if(LB.cop&&o.cop){const c=o.cop;const x=x1+(x2-x1)*c,y=y1+(y2-y1)*c;const nx=-(y2-y1),ny=x2-x1,nl=Math.hypot(nx,ny)||1;
     s+=`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(1)})"><g class="copk"><path d="M0 -6V6" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></g></g>`+at(c,'COP'+(o.copT?' '+o.copT:''),'1.15em','sgc')}
   return s}
+// 経路上の fix の高度制限（SID・STAR は手順データ、進入は手順の線データの表示）
+function consTxt(c){if(!c)return '';const f=v=>v==null?'':(+v>=14000?'FL'+String(Math.round(v/100)).padStart(3,'0'):String(v));const sg=c[0],a=c[1],b=c[2];if(a==null)return '';
+  if(sg==='+')return '≥'+f(a);if(sg==='-')return '≤'+f(a);if(sg==='B')return f(b)+'〜'+f(a);return f(a)}
+function mapCons(names){names=names||new Set();const out={f:{},app:[]};const P=S.proc||{};
+  const put=(n,t,col)=>{if(t&&!out.f[n])out.f[n]=[t,col]};
+  try{const A=ap(S.route.dep);const x=A&&P.sid&&(A.sid||[]).find(q=>q[0]===P.sid);if(x&&x[4])for(const [n,c] of Object.entries(x[4]))put(n,consTxt(c),'#2E8B57')}catch(e){}
+  try{const B=ap(S.route.dst);const x=B&&P.star&&P.arrMode==='star'&&(B.star||[]).find(q=>q[0]===P.star);if(x&&x[4])for(const [n,c] of Object.entries(x[4]))put(n,consTxt(c),'#B07800')}catch(e){}
+  try{if(P.app&&S.route.dst){if(!window.PGEO){const PL=window.fmPgLoad||(typeof pgLoad==='function'?pgLoad:null);if(PL&&!mapCons._w){mapCons._w=1;PL();const t=setInterval(()=>{if(window.PGEO){clearInterval(t);mapCons._w=0;const sv=$('mapSvg');if(sv&&MAP&&MAP.C)sv.innerHTML=mapContent(MAP.C)}},400);setTimeout(()=>clearInterval(t),20000)}}
+    else{const k=typeof pgFind==='function'?pgFind(S.route.dst,'APP',P.app):(PGEO[S.route.dst]&&PGEO[S.route.dst]['APP|'+P.app]?P.app:null);const G=k&&PGEO[S.route.dst]['APP|'+k];if(G&&G.F)G.F.forEach(r=>{if(r[0]==='MAPt'||/^RW\d/.test(r[0]))return;const t=String(r[3]||'').replace(/^D[\d.]+\s.*$/,'');if(names.has(r[0])&&out.f[r[0]]){if(t&&/\d{3,}/.test(t)&&!out.f[r[0]][0].includes(t.replace(/^\D+\s/,'')))out.f[r[0]]=[out.f[r[0]][0]+'／'+t,out.f[r[0]][1]]}else if(names.has(r[0])){if(t)out.f[r[0]]=[t,'#C0392B']}else out.app.push([r[0],r[1],r[2],t])})}}}catch(e){}
+  return out}
 function mapContent(C){const P=p=>PX(p).toFixed(2)+','+PY(p).toFixed(2);let s='';
   s+=`<rect x="-99999" y="-99999" width="199998" height="199998" fill="var(--sea)"/>`;
   const BGon=mapF().bg&&mapF().bg!=='none';
@@ -4148,8 +4158,8 @@ function mapContent(C){const P=p=>PX(p).toFixed(2)+','+PY(p).toFixed(2);let s=''
   // fixes on airways + navaids
   let fx='';for(const k of Object.keys(AW)){const p=fixPos(k);if(!p)continue;const nav=NAV.F[k]&&NAV.F[k][2]===1;
     fx+=`<g data-fx="${k}"><circle class="fp${nav?' nv':''}" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml fl" x="${PX(p)}" y="${PY(p)}" dx="0" fill="var(--ink)">${k}</text></g>`}
-  let rings='';for(const [k,L] of Object.entries(PROCIDX)){const sid=L.some(x=>x.k==='SID'&&x.apt===S.route.dep),star=L.some(x=>x.k==='STAR'&&x.apt===S.route.dst);if(!sid&&!star)continue;const p=fixPos(k);if(!p)continue;
-    rings+=`<g data-fx="${k}"><circle class="pring ${sid&&star?'both':sid?'sid':'star'}" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml prl" x="${PX(p)}" y="${PY(p)}" fill="${sid?'#2E8B57':'#9A6508'}">${k}</text></g>`}
+  let rings='';const RN0=new Set([...(C.sid&&C.sid.fixes||[]),...C.r.pts,...(C.arr&&C.arr.fixes||[])]);for(const [k,L] of Object.entries(PROCIDX)){const sid=L.some(x=>x.k==='SID'&&x.apt===S.route.dep),star=L.some(x=>x.k==='STAR'&&x.apt===S.route.dst);if(!sid&&!star)continue;const p=fixPos(k);if(!p)continue;
+    rings+=`<g data-fx="${k}"><circle class="pring ${sid&&star?'both':sid?'sid':'star'}" cx="${PX(p)}" cy="${PY(p)}"/>${RN0.has(k)?'':`<text class="ml prl" x="${PX(p)}" y="${PY(p)}" fill="${sid?'#2E8B57':'#9A6508'}">${k}</text>`}</g>`}
   s+=awl+`<g class="sgls">${sgl}</g>`+fx+rings+hit;
   // AIP layers: aerodromes/heliports, radio navaids, radar sites
   {const G=(p,inner,cls)=>`<g class="${cls||''}" transform="translate(${PX(p).toFixed(2)} ${PY(p).toFixed(2)})"><g style="transform:scale(var(--k))">${inner}</g></g>`;let L='';
@@ -4179,8 +4189,9 @@ function mapContent(C){const P=p=>PX(p).toFixed(2)+','+PY(p).toFixed(2);let s=''
   if(C.arr){ln+=seg(C.arr.track,'#C98A00');ln+=seg([C.arr.track[C.arr.track.length-1],...C.arr.appTrack].filter(Boolean),'#C0392B')}
   if(!C.r.legs.length&&!C.sid&&!(C.arr&&C.arr.fixes.length)&&C.path.length)ln+=seg(C.path,'var(--muted)',1);
   s+=ln;
-  let dots='';const names=new Set([...(C.sid&&C.sid.fixes||[]),...C.r.pts,...(C.arr&&C.arr.fixes||[])]);
-  names.forEach(n=>{const p=fixPos(n);if(!p)return;dots+=`<g data-fx="${n}"><circle class="rp" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml rl" x="${PX(p)}" y="${PY(p)}">${esc(n)}</text></g>`});
+  let dots='';const names=new Set([...(C.sid&&C.sid.fixes||[]),...C.r.pts,...(C.arr&&C.arr.fixes||[])]);const CN=mapCons(names);
+  names.forEach(n=>{const p=fixPos(n);if(!p)return;const c=CN.f[n];dots+=`<g data-fx="${n}"><circle class="rp" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml rl" x="${PX(p)}" y="${PY(p)}">${esc(n)}</text>${c?`<text class="ml rcl" x="${PX(p)}" y="${PY(p)}" style="fill:${c[1]}">${esc(c[0])}</text>`:''}</g>`});
+  CN.app.forEach(([n,la,lo,t])=>{if(names.has(n))return;const p=[la,lo];dots+=`<g data-fx="${n}"><circle class="rp rpa" cx="${PX(p)}" cy="${PY(p)}"/><text class="ml rl" x="${PX(p)}" y="${PY(p)}">${esc(n)}</text>${t?`<text class="ml rcl" x="${PX(p)}" y="${PY(p)}" style="fill:#C0392B">${esc(t)}</text>`:''}</g>`});
   C.sc.changes.forEach(c=>{dots+=`<circle class="sc" cx="${PX(c.p)}" cy="${PY(c.p)}"/><text class="ml scl" x="${PX(c.p)}" y="${PY(c.p)}" text-anchor="middle">→${esc(c.to||'管制区外')} ${esc((c.to&&SECT[c.to][1][0])||'')}</text>`});
   [S.route.dep,S.route.dst,S.route.alt,S.route.talt].filter(Boolean).forEach(i=>{const A=ap(i);if(A&&A.p)dots+=`<rect class="apt" x="${PX(A.p)}" y="${PY(A.p)}"/><text class="ml apl" x="${PX(A.p)}" y="${PY(A.p)}">${i}</text>`});
   {const TT=tocTod(C);if(TT&&TT.reach)[['TOC',TT.toc],['TOD',TT.tod]].forEach(([k,X])=>{const q=X.at&&X.at.p;if(!q)return;dots+=`<g class="ttm"><circle class="ttc" cx="${PX(q)}" cy="${PY(q)}"/><text class="ml rl" x="${PX(q)}" y="${PY(q)}" style="fill:var(--mag);font-weight:800">${k}</text></g>`})}
@@ -5256,7 +5267,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222011412';
+const PGV='20261222012416';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -7099,7 +7110,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222011412';
+window.APPV='20261222012416';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
