@@ -1238,6 +1238,10 @@ html.fms-on,html.fms-on body{overflow:hidden}
 #fms .fz-rock{grid-row:1}
 #fms .fz-mcdu > .fz-knob{position:absolute;margin:0;max-width:none;z-index:2}
 #fms .fz-nu .fz-knob{display:none}
+/* 文字ごとの大小（実機：プロンプト・単位は小さい文字。字の幅は同じ） */
+#fms .fz-scr i.zs,#fms .fz-scr i.zl{display:inline-block;font-style:normal;transform-origin:50% 72%}
+#fms .fz-scr i.zs{transform:scale(.78)}
+#fms .fz-scr i.zl{transform:scale(1.28)}
 /*FMSCSS-END*/
 /*RPZCSS-BEGIN*/.rpz{position:sticky;z-index:4;background:var(--paper);margin:-8px 0 8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .rpz[hidden],.rpz-next[hidden]{display:none}
@@ -5148,7 +5152,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222133331';
+const PGV='20261222143123';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5659,7 +5663,7 @@ const nm=d=>d==null?'':(d<100?d.toFixed(1):String(Math.round(d)));
 const etef=m=>{if(m==null||!isFinite(m))return '';m=Math.max(0,Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+'+'+String(m%60).padStart(2,'0')};
 
 /* ---------- 入力の処理 ---------- */
-function msg(t){F.msgs.unshift({t,at:Date.now()});F.msgs=F.msgs.slice(0,20);F.flash=t;draw();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return false}
+function msg(t){F.msgs.unshift({t,at:Date.now()});F.msgs=F.msgs.slice(0,20);F.mq=F.mq||[];if(F.flash&&F.flash!==t){F.mq.unshift(F.flash);F.mq=F.mq.slice(0,10)}F.flash=t;draw();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}return false}
 const NA=()=>msg('NOT AVAILABLE');
 // 航路に fix・航空路を入れる（k の位置の前に入れる）。マニュアル 9-15・9-18 の規則
 function enrInsert(pl,k,txt,prevId){const E=enrList(pl.route.rte);const t=txt.toUpperCase().replace(/\s+/g,'.');
@@ -5693,13 +5697,18 @@ function parseVC(t){t=t.toUpperCase().replace(/\s/g,'');const o={};
 
 /* ---------- 画面（14 行 × 24 文字） ---------- */
 let SCR;
-function blank(){SCR=[];for(let r=0;r<14;r++)SCR.push({c:Array(W).fill(' '),k:Array(W).fill('w'),s:r%2===1&&r<13})}
-function put(r,col,txt,k){txt=String(txt);for(let i=0;i<txt.length;i++){const c=col+i;if(c<0||c>=W)continue;SCR[r].c[c]=txt[i];SCR[r].k[c]=k||'w'}}
-const putR=(r,txt,k)=>put(r,W-String(txt).length,txt,k);
+function blank(){SCR=[];for(let r=0;r<14;r++)SCR.push({c:Array(W).fill(' '),k:Array(W).fill('w'),z:Array(W).fill(0),s:r%2===1&&r<13})}
+// 文字の大小：sz='s' 小・'l' 大。文字列の中の ~ で小さい文字の始め／終わり（単位など）。
+// 大きい行のメニューのプロンプト（<DEPARTURE・PERF INIT> など）は実機どおり小さい文字（マニュアルの画面の図）
+const vlen=t=>String(t).replace(/~/g,'').length;
+function put(r,col,txt,k,sz){txt=String(txt);if(!SCR[r])return;let small=false,auto=0;const tt=txt.trim();
+  if(sz==='s')auto=1;else if(sz==='l')auto=2;else if(r%2===0&&r>=2&&r<=12&&/[A-Z]{3}/.test(tt)&&!/~/.test(tt)&&(/^<[^<>]{4,}$/.test(tt)||/^[^<>]{4,}>$/.test(tt)))auto=1;
+  let c=col;for(let i=0;i<txt.length;i++){const ch=txt[i];if(ch==='~'){small=!small;continue}if(c>=0&&c<W){SCR[r].c[c]=ch;SCR[r].k[c]=k||'w';SCR[r].z[c]=small?1:auto}c++}}
+const putR=(r,txt,k,sz)=>put(r,W-vlen(txt),txt,k,sz);
 // その行を大きい文字にする（実機の画面で小さい見出し行を使わないページ）
 const big=(...rs)=>rs.forEach(r=>{if(SCR[r])SCR[r].s=false});
-const putC=(r,txt,k)=>put(r,Math.floor((W-String(txt).length)/2),txt,k);
-function title(t,pg,n){put(0,Math.max(0,Math.floor((W-6-String(t).length)/2)+1),t,'w');if(n>1)putR(0,(pg+1)+'/'+n,'w')}
+const putC=(r,txt,k,sz)=>put(r,Math.floor((W-vlen(txt))/2),txt,k,sz);
+function title(t,pg,n){n=n||1;pg=pg||0;const pn=(pg+1)+'/'+n;const tl=vlen(t);if(tl+pn.length+1>W){putC(0,t,'w');if(n>1)putR(0,pn,'w');return}put(0,Math.max(0,Math.floor((W-6-tl)/2)+1),t,'w');putR(0,pn,'w')}
 const row=i=>i*2;const lab=i=>i*2-1;
 function pages(n){F._pages=n;F.pg=((F.pg%n)+n)%n}
 
@@ -5733,11 +5742,11 @@ function legLine(ln,l,i,cum,opts){const L=opts.L||legs();const isFrom=i===F.act-
   put(row(ln),0,pad(idTxt,i===0?10:9),isTo?'m':(isFrom?'a':(l.seg==='MISS'&&!F.missAct?'c':'g')));
   {const mk=patMark(l);if(mk)put(row(ln),Math.min(l.id.length,9),mk,'h')}
   if(l.tmp==='rad')put(row(ln),0,pad(l.id,6),'h');
-  if(cum&&cum[i]!=null&&!(i===0))put(row(ln),Math.max(8,Math.min(idTxt.length,9)+1),tcol(cum[i]/gsNow()*60),'g');
+  if(cum&&cum[i]!=null&&!(i===0))put(row(ln),Math.max(8,Math.min(idTxt.length,9)+1),tcol(cum[i]/gsNow()*60),'g','s');
   if(i>0){const v=F.vc[l.id]||{};const alt=v.alt||l.alt;
     if(l.seg==='APP'&&l.role==='MAPt'&&!v.alt){const B=ap(activePlan().route.dst);putR(row(ln),(+(PV.get('ang')||3)).toFixed(1)+'°/'+String(Math.round((((B&&B.e)||0)+50)/10)*10).padStart(4,'0'),'c');return}
     if(alt)putR(lab(ln),(l.seg==='SID'||l.seg==='MISS'?'CLB':(['STAR','APP','MOT'].includes(l.seg)?'DES':(i<L.length/2?'CLB':'DES')))+' ','w');
-    putR(row(ln),(v.spd||'---')+'/'+(alt||'-----'),alt||v.spd?'c':'w')}}
+    {const at=alt?String(alt).replace(/([AB])$/,'~$1~'):'~-----~';putR(row(ln),(v.spd?String(v.spd):'~---~')+'/'+at,alt||v.spd?'c':'w')}}}
 const PAGES={};
 PAGES.FPL={draw(){if(F.cal)return calDraw();if(F.mot)return motFplDraw(legs());const pl=activePlan();const L=legs();const it=fplItems(L);const cum=cumDist(L);
     const missL=F.missAct?[]:L.map((l,i)=>({l,i})).filter(o=>o.l.seg==='MISS');const mapI=missL.length?missL[0].i-1:-1;
@@ -6044,7 +6053,7 @@ function fasOf(pl){const x=appX(pl);if(!x)return null;const D=FASD[pl.route.dst]
 function minDefault(o){if(!o.length)return null;const l=o.find(q=>q.k==='LPV'||q.k==='LP');if(l)return l;return o.slice().sort((a,b)=>a.da-b.da)[0]}
 function minSel(pl){const o=minOpts(pl);if(!o.length)return null;const s=F.minSel&&F.minSel.app===pl.proc.app&&F.minSel.dst===pl.route.dst&&o.find(q=>q.k===F.minSel.k);return s||minDefault(o)}
 PAGES.AMIN={draw(){const pl=plan();const o=minOpts(pl);const cur=minSel(pl);title('APPROACH MINIMA TYPE');putR(row(1),'RETURN>','w');F._mo=[];
-    o.slice(0,4).forEach((q,k)=>{const ln=k+2;put(lab(ln),1,q.k,'w');if(q.k==='LPV'||q.k==='LP'){const f=fasOf(pl);if(f&&f.ch)putR(lab(ln),'CH'+f.ch+' '+(f.rpi||'')+' ','g')}put(row(ln),0,'<'+q.rnp.toFixed(2)+(cur&&cur.k===q.k?' (SEL)':''),cur&&cur.k===q.k?'g':'c');F._mo[ln]=q});
+    o.slice(0,3).forEach((q,k)=>{const ln=1+k*2;const on=cur&&cur.k===q.k;put(row(ln),0,'<'+q.k+(on?'(SEL)':''),on?'g':'w','l');if(q.k==='LPV'||q.k==='LP'){const f=fasOf(pl);if(f&&f.ch)put(lab(ln+1),1,f.ch+'/'+(f.rpi||''),'g')}else if(/^RNP/.test(q.k)&&false){}F._mo[ln]=q});
     if(!o.length)putC(row(3),'NO RNAV APPROACH','w')},
   lsk(s,i){if(s==='R'&&i===1)return go('ARR');if(s!=='L')return;const q=F._mo&&F._mo[i];if(!q)return;const pl=plan();F.minSel={dst:pl.route.dst,app:pl.proc.app,k:q.k};F._lpvMsg=false;saveF();draw()}};
 /* --- 予測 RAIM（マニュアル 6-79〜6-84）。衛星の軌道暦は持たないので、除外した衛星の数から決める模擬計算（推定） --- */
@@ -6089,10 +6098,13 @@ PAGES.PRAIM={draw(){pages(2);title('PILOT SELECT RAIM',F.pg,2);const R=raimS();
     else{const m=/^(\d{2})(\d{2})Z?$/.exec(sp);if(!m||+m[1]>23||+m[2]>59)return msg('INVALID ENTRY');const n=new Date();let t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),+m[1],+m[2]);if(t<Date.now()-3600000)t+=86400000;R.pt=t}
     F.sp='';raimCalc('P');draw()}};
 PAGES.ARR={draw(){const pl=plan(),P=pl.proc;title('ARRIVAL');putR(lab(1),'AIRPORT ','w');putR(row(1),pl.route.dst,'w');
-    put(row(1),0,'<SURFACE','w');const rw=arrRw(pl);if(rw)put(lab(2),1,'RW'+rw,'g');
-    put(row(2),0,'<APPROACH','w');if(P.app){const tr=P.arrMode==='vec'?'VECTORS':(iafOf(pl)||'');put(lab(3),1,pad((tr?tr+'.':'')+appType(P.app).replace(/\s+/g,''),22),'g')}
-    put(row(3),0,'<STAR','w');if(P.star&&P.arrMode==='star'){const E=entriesFor(ap(pl.route.dst).star,P.star);const e=[...E.rw,...E.tr][P.starE];const tn=e&&(e[10]||'');put(lab(4),1,pad((tn&&!/ARRIVAL/.test(tn)?tn+'.':'')+P.star.replace(/-RNAV$/,''),22),'g')}
-    {const o=minOpts(pl),c=minSel(pl);if(c){putR(lab(2),'RNAV MIN ','w');putR(row(2),c.k+(o.length>1?'>':' '),'g');if(c.k==='LPV'||c.k==='LP'){const f=fasOf(pl);putR(lab(5),c.k+' CH/REF ','w');putR(row(5),f&&f.ch?f.ch+'/'+(f.rpi||'----'):'-----/----','g')}}}
+    // 選ぶ前はプロンプトを大きい行に、選んだあとはプロンプトを見出しの行に上げて、選んだものを大きい行に（マニュアル 4-42・4-47）
+    const c=minSel(pl),o=minOpts(pl);const f=c&&(c.k==='LPV'||c.k==='LP')?fasOf(pl):null;const chT=f&&f.ch?f.ch+'/'+(f.rpi||'----'):'';
+    const sel=(n,pr,val,maxw)=>{if(val){put(lab(n),1,pr,'w','s');put(row(n),1,String(val).slice(0,maxw),'g','l')}else put(row(n),0,pr,'w')};
+    const rw=arrRw(pl);sel(1,'<SURFACE',rw?'RW'+rw:'',12);
+    let apT='';if(P.app){const tr=P.arrMode==='vec'?'VECTOR':(iafOf(pl)||'');apT=(tr?tr+'.':'')+appType(P.app).replace(/\s+/g,'')}sel(2,'<APPROACH',apT,c?W-2-c.k.length:22);
+    let stT='';if(P.star&&P.arrMode==='star'){const E=entriesFor(ap(pl.route.dst).star,P.star);const e=[...E.rw,...E.tr][P.starE];const tn=e&&(e[10]||'');stT=(tn&&!/ARRIVAL/.test(tn)?tn+'.':'')+P.star.replace(/-RNAV$/,'').replace(/ ARRIVAL$/,'')}sel(3,'<STAR',stT,chT?W-2-chT.length:22);
+    if(c){putR(lab(2),'RNAV MIN'+(o.length>1?'>':' '),'w');putR(row(2),c.k,'g');if(chT)putR(row(3),chT,'g')}
     put(row(6),0,'<REVIEW','w');putR(row(6),'ACTIVATE>','w')},
   lsk(s,i){const sp=F.sp.trim();if(s==='R'){if(i===6)activate();else if(i===2&&minOpts(plan()).length)go('AMIN');return}
     if(sp==='*DELETE*'){const P=pend().proc;if(i===1){F.arrSurf='';const A=ap(plan().route.dst);const x=(A&&A.iac||[]).find(q=>q.n===P.app);if(x){P.app='';if(!P.star)P.arrMode='star'}}else if(i===2){P.app='';if(!P.star)P.arrMode='star'}else if(i===3){P.star='';P.starE=0;P.arrMode=P.app?'full':'star'}F.sp='';return draw()}
@@ -6133,10 +6145,11 @@ PAGES.NAVX={draw(){pages(2);title('NAV INDEX',F.pg,2);
 PAGES.IDENT={draw(){title('NAV IDENT');const d=new Date();const mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
     const dt=x=>{const q=new Date(x+'T00:00:00Z');return isNaN(q)?'-----':String(q.getUTCDate()).padStart(2,'0')+mo[q.getUTCMonth()]+'/'+String(q.getUTCFullYear()).slice(2)};
     put(lab(1),1,'DATE','w');put(row(1),0,String(d.getUTCDate()).padStart(2,'0')+mo[d.getUTCMonth()]+String(d.getUTCFullYear()).slice(2),'c');putR(lab(1),'ACTIVE NDB ','w');
-    let e='',n='';try{e=AIRAC_EFF;n=AIRAC_NEXT}catch(x){}putR(row(1),e?pad(dt(e).slice(0,5),5)+' '+dt(n).slice(0,5)+'/'+dt(n).slice(-2):'-----','g');
-    put(lab(2),1,'UTC','w');put(row(2),0,String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'z','c');
-    put(lab(3),1,'SW','w');put(row(3),0,'EMULATOR','g');putR(lab(3),'NDB ','w');putR(row(3),'JAPAN AIP','g');
-    put(row(6),0,'<MAINTENANCE','w');putR(row(6),'POS INIT>','w');if(!F.posOk)put(row(6),W-9,'POS INIT','h')},
+    let e='',n='';try{e=AIRAC_EFF;n=AIRAC_NEXT}catch(x){}putR(row(1),e?'~'+dt(e).slice(0,2)+'~'+dt(e).slice(2,5)+' ~'+dt(n).slice(0,2)+'~'+dt(n).slice(2,5)+'/'+dt(n).slice(-2):'-----','g');
+    put(lab(2),1,'UTC','w');put(row(2),0,String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'~z~','c');
+    {putR(lab(2),'NON-ACTIVE NDB ','w');const nx=n?new Date(new Date(n+'T00:00:00Z').getTime()+28*864e5).toISOString().slice(0,10):'';putR(row(2),n?'~'+dt(n).slice(0,2)+'~'+dt(n).slice(2,5)+' ~'+dt(nx).slice(0,2)+'~'+dt(nx).slice(2,5)+'/'+dt(nx).slice(-2)+'>':'-----','g')}
+    put(lab(3),1,'SW','w');put(row(3),0,'EMU7.3','g');putR(lab(3),'NDB '+(e?e.slice(2,4)+e.slice(5,7):'----')+' JPN','w');putR(row(3),'AW139-JAPAN AIP','g');
+    put(row(6),0,'<MAINTENANCE','w');putR(row(6),'POS INIT>','w');if(!F.posOk)put(row(6),W-9,'POS INIT>','b','s')},
   lsk(s,i){if(i===6){if(s==='R')go('POSI');else go('MAINT',0)}}};
 // POSITION INIT（マニュアル 4-7・4-8）：LAST POS／近くの空港の基準点（REF WPT）／GPS 1 POS のどれかを LOAD
 function refWpt(){if(F.refWpt&&F.refWpt.p)return F.refWpt;const base=F.lastPos||F.gpsPos;
@@ -6177,7 +6190,7 @@ PAGES.PROG={draw(){pages(3);title('PROGRESS',F.pg,3);const L=legs();const gs=gsN
     if(F.pg===0){putR(lab(1),'DIST  ETE  FUEL','w');put(lab(1),1,'TO','w');put(lab(2),1,'NEXT','w');put(lab(3),1,'DEST','w');
       const line=(r,id,d,k)=>{put(row(r),0,pad(id||'----',6),k);if(d!=null){const m=d/gs*60;const f=fuelAt(m);putR(row(r),nm(d).padStart(5)+' '+etef(m)+' '+(f==null?'---':String(f)).padStart(4),'w')}};
       line(1,L[F.act]&&L[F.act].id,rem.to,'m');line(2,L[F.act+1]&&L[F.act+1].id,rem.next,'w');line(3,activePlan().route.dst,rem.tot,'w');
-      put(lab(5),1,'GPS   RNP='+(rnpNow(L)==null?'----':rnpNow(L).toFixed(2))+' EPU=0.05','g');{const c=closestNav(F.pos,1)[0];const n1=F.nav1||(c&&c.id),n2=F.nav2||(c&&c.id);put(row(5),0,(F.nav1?' ':'A')+(n1||'----'),'g');putR(row(5),(F.nav2?' ':'A')+(n2||'----'),'g')}
+      put(lab(5),1,'GPS   RNP='+(rnpNow(L)==null?'----':rnpNow(L).toFixed(2))+' EPU=0.05','g');{const c=closestNav(F.pos,1)[0];const n1=F.nav1||(c&&c.id),n2=F.nav2||(c&&c.id);const fq=id=>{const q=id&&navFreq(id,F.pos);return q?q.f:'---.--'};put(row(5),0,(F.nav1?' ':'~A~')+(n1||'----')+' '+fq(n1),'g');putR(row(5),(F.nav2?' ':'~A~')+(n2||'----')+' '+fq(n2),'g')}
       put(row(6),0,'<NAV 1','w');put(row(6),6,'<--SELECT-->','w');putR(row(6),'NAV 2>','w')}
     else if(F.pg===1){const Fm=fmsSet();const L2=L;const crzFt=lvlFt(PV.get('lvl'))||5000;const ph=phase(L2,rem);
       const spd=ph==='CLB'?(PV.get('clb')||'---'):ph==='DES'?(PV.get('dsc')||'---'):(PV.get('crz')||casFromTas(+PV.get('tas')||120,crzFt));
@@ -6185,10 +6198,10 @@ PAGES.PROG={draw(){pages(3);title('PROGRESS',F.pg,3);const L=legs();const gs=gsN
       const tt=tocTod(L2,rem,crzFt);put(lab(2),1,'TOC','w');put(row(2),0,tt.toc,'c');put(lab(3),1,'TOD','w');put(row(3),0,tt.tod,'c');
       const fq=(+PV.get('fob'))?toU(+PV.get('fob')-burned):null;putR(lab(2),'FUEL QTY ','w');putR(row(2),fq==null?'----':String(fq),'c');
       putR(lab(3),'GROSS WT ','w');const gw=grossWt(fq);putR(row(3),gw==null?'-----':String(gw),'c');put(row(6),0,'<RNP','w');putR(row(6),'VNAV DATA>','w')}
-    else{put(lab(1),1,'XTK ERROR','w');put(row(1),0,rem.xtk==null?'----':(rem.xtk>0?'R':'L')+(Math.abs(rem.xtk)<1?Math.abs(rem.xtk).toFixed(2):Math.abs(rem.xtk).toFixed(1))+'NM','g');
-      putR(lab(1),'OFFSET ','w');putR(row(1),F.ofs||'- --.-NM','c');
+    else{put(lab(1),1,'XTK ERROR','w');put(row(1),0,rem.xtk==null?'----':(rem.xtk>0?'R':'L')+(Math.abs(rem.xtk)<1?Math.abs(rem.xtk).toFixed(2):Math.abs(rem.xtk).toFixed(1))+'~NM~','g');
+      putR(lab(1),'OFFSET ','w');putR(row(1),F.ofs?F.ofs.replace(/NM$/,'~NM~'):'- --.-~NM~','c');
       const tr=trackNow(L);put(lab(2),1,'TRACK  DRIFT    HDG','w');put(row(2),0,tr==null?'---°':cT(tr),'g');put(row(2),9,'0°','g');putR(row(2),tr==null?'---°':cT(tr),'g');
-      put(lab(3),1,'WIND        -->    GS','w');put(row(3),0,'---T/--','c');putR(row(3),String(Math.round(gs)),'g');
+      put(lab(3),1,'WIND        -->    GS','w');{const w=windNow();if(w&&tr!=null){put(row(3),0,d3(w.d)+'~T~/'+String(w.s).padStart(2,'0'),'g');const rel=(w.d-tr)*Math.PI/180;const hw=Math.round(w.s*Math.cos(rel)),xw=Math.round(w.s*Math.sin(rel));put(row(3),8,(hw>=0?'↓':'↑')+Math.abs(hw)+' '+Math.abs(xw),'g');const dr=Math.round(Math.asin(Math.max(-1,Math.min(1,w.s*Math.sin(rel)/Math.max(40,+PV.get('tas')||120))))*180/Math.PI);put(row(2),9,Math.abs(dr)+'°','g');putR(row(2),cT((tr+dr+360)%360),'g')}else put(row(3),0,'---~T~/--','c')}putR(row(3),String(Math.round(gs)),'g');
       put(row(6),0,'<AIR DATA','w');putR(row(6),'FLT SUM>','w')}},
   lsk(s,i){const sp=F.sp.trim().toUpperCase();
     if(F.pg===0&&s==='L'&&(i===1||i===2)&&sp){const L=legs();const k=L.findIndex((l,q)=>q>=F.act&&l.id===sp);if(k<0)return msg('NOT IN FLT PLAN');F.sp='';return msg(sp+' '+nm(cumDist(L)[k])+'NM')}
@@ -6216,7 +6229,7 @@ function trackNow(L){const l=L[F.act];if(!l||!l.pos||!F.pos||gc(F.pos,l.pos)<0.0
 
 /* ---------- PERF（マニュアル 3-7・4-16〜4-19） ---------- */
 PAGES.PERFX={draw(){title('PERF INDEX');put(row(1),0,'<PERF INIT');putR(row(1),'FUEL MGT>');put(row(2),0,'<TAKEOFF');putR(row(2),'LANDING>');put(row(3),0,'<PERF PLAN');putR(row(3),'APPRCH SPD>');put(row(4),0,'<PERF DATA')},
-  lsk(s,i){const k=s+i;if(k==='L1')return go('PINIT',0);if(k==='R2')return go('LAND');if(k==='R3')return go('APPSPD');if(k==='R1')return go('FUELMGT',0);if(k==='L2')return go('TAKEOFF',0);if(k==='L3')return go('PPLAN',0);if(k==='L4')return go('PDATA',0)}};
+  lsk(s,i){const k=s+i;if(k==='L1')return go('PINIT',0);if(k==='R2')return go('LAND');if(k==='R3'){X.aret='PERFX';X.aretPg=0;return go('APPSPD',0)}if(k==='R1')return go('FUELMGT',0);if(k==='L2')return go('TAKEOFF',0);if(k==='L3')return go('PPLAN',0);if(k==='L4')return go('PDATA',0)}};
 PAGES.PINIT={draw(){pages(3);const u=U();
     if(F.pg===0){title('PERFORMANCE INIT',0,3);put(lab(1),1,'ACFT TYPE','w');put(row(1),0,'AW139','c');putR(lab(1),'TAIL # ','w');putR(row(1),pad(S.fpl.id||'-------',8),'c');
       put(lab(2),1,'PERF MODE','w');put(row(2),0,F.pmode||'PILOT SPD/FF','c');putR(row(2),'OR>','w')}
@@ -6233,10 +6246,10 @@ PAGES.PINIT={draw(){pages(3);const u=U();
       put(lab(3),1,'PILOTS','w');put(row(3),0,v('pil'),'c');putR(lab(3),'ROW1/2/3 ','w');putR(row(3),v('row'),'c');
       put(lab(4),1,'BAGGAGE','w');put(row(4),0,v('bag'),'c');putR(lab(4),'HOIST/HOOK ','w');putR(row(4),v('hook'),'c');
       put(lab(5),1,'GROSS WT','w');const gw=grossWt(fq);put(row(5),1,gw==null?'-----':String(gw),'c');putR(lab(5),'CG ','w');putR(row(5),'-----','c');
-      putR(row(6),'CONFIRM INIT>','w')}},
+      putR(row(6),'CONFIRM INIT>','b','s')}},
   lsk(s,i){const k=s+i;const sp=F.sp.trim().toUpperCase();
     if(F.pg===0&&k==='R2'){F.pmode=(F.pmode||'PILOT SPD/FF')==='PILOT SPD/FF'?'CURRENT GS/FF':'PILOT SPD/FF';return draw()}
-    if(F.pg===1&&k==='L6')return go('APPSPD');if(F.pg===2&&k==='R6'){F.perfOk=true;saveF();return go('FPL',0)}
+    if(F.pg===1&&k==='L6'){X.aret='PINIT';X.aretPg=1;return go('APPSPD',0)}if(F.pg===2&&k==='R6'){F.perfOk=true;saveF();return go('FPL',0)}
     if(!sp)return;const del=sp==='*DELETE*';
     const num=(lo,hi)=>{const n=+sp;if(!(n>=lo&&n<=hi))throw 0;return Math.round(n)};
     try{if(F.pg===1){if(k==='L1')PV.set('clb',del?'':String(num(40,200)));
@@ -6249,9 +6262,13 @@ PAGES.PINIT={draw(){pages(3);const u=U();
       else if(F.pg===2){const map={L1:'bow',R1:'bcg',R2:'str',L3:'pil',R3:'row',L4:'bag',R4:'hook'};
         if(k==='L2')PV.set('fob',String(Math.round(fromU(num(0,5000)))));else if(map[k])PV.set(map[k],del?'':(k==='R1'?String(+sp):String(num(0,9000))));else throw 0}
       else throw 0;F.sp='';draw()}catch(e){msg('INVALID ENTRY')}}};
-PAGES.APPSPD={draw(){title('APP/GA SPD');put(lab(1),1,'APPROACH SPD','w');put(row(1),0,String(PV.get('app')||'---'),'c');put(lab(2),1,'GO-AROUND SPD','w');put(row(2),0,String(PV.get('ga')||'---'),'c');put(row(6),0,'<PERF INIT','w');putR(row(6),'FLT PLAN>','w')},
-  lsk(s,i){const k=s+i;if(k==='L6')return go('PINIT',1);if(k==='R6')return go('FPL',0);const sp=F.sp.trim();if(!sp)return;const v=+sp;
-    if(sp!=='*DELETE*'&&!(v>=40&&v<=200))return msg('INVALID ENTRY');if(k==='L1')PV.set('app',sp==='*DELETE*'?'':String(v));else if(k==='L2')PV.set('ga',sp==='*DELETE*'?'':String(v));else return;F.sp='';draw()}};
+PAGES.APPSPD={draw(){pages(2);const v=k=>PV.get(k);
+    if(F.pg===0){title('APPROACH SPEED',0,2);put(lab(1),1,'INIT SPEED','w');put(row(1),0,(v('app')||'---')+' ~KTS~','c');putR(row(1),'RETURN>','w');put(lab(2),1,'INIT DIST','w');put(row(2),0,(+(v('appd')||15)).toFixed(1)+' ~NM~','c');
+      put(lab(3),1,'FINAL SPEED','w');put(row(3),0,(v('appf')||'---')+' ~KTS~','c');put(lab(4),1,'FINAL DIST','w');put(row(4),0,(+(v('appfd')||0.5)).toFixed(1)+' ~NM~','c');put(row(6),0,'<VNAV DATA','w')}
+    else{title('GO-AROUND SPEEDS',1,2);put(lab(1),1,'SPEED','w');put(row(1),0,String(v('ga')||'---'),'c');putR(row(1),'RETURN>','w')}},
+  lsk(s,i){const k=s+i;if(k==='R1')return go(X.aret||'PERFX',X.aretPg||0);if(k==='L6'&&F.pg===0)return go('VNAVD');const sp=F.sp.trim();if(!sp)return;const del=sp==='*DELETE*';const v=+sp;
+    const key=F.pg===0?{L1:'app',L2:'appd',L3:'appf',L4:'appfd'}[k]:{L1:'ga'}[k];if(!key)return msg('INVALID ENTRY');
+    if(!del){const ok=/d$/.test(key)?(v>0&&v<=50):(v>=40&&v<=200);if(!ok)return msg('INVALID ENTRY')}PV.set(key,del?'':(/d$/.test(key)?v.toFixed(1):String(Math.round(v))));F.sp='';draw()}};
 PAGES.LAND={draw(){title('LANDING',0,2);const pl=activePlan();const B=ap(pl.route.dst);const rw=arrRw(pl);const r=rw&&B?rwyOf(pl.route.dst,rw):null;
     put(lab(1),1,'RUNWAY     HDG  LENGTH','w');put(row(1),0,r?pad(rw+' '+pl.route.dst,9):(pl.route.dst||'----'),'c');if(r){put(row(1),10,d3(magOf(r.b,mv(pl)))+'°','c');putR(row(1),String(Math.round(r.l*3.281)),'c')}
     let m=null;try{m=wxFor(pl.route.dst).metar}catch(e){}const t=m?tempOf(m.raw):null;
@@ -6352,7 +6369,7 @@ PAGES.SFPL={draw(){const n=X.sfp;const f=F.fpls[n];if(!f)return go('FPLLIST');ti
     if(sp===f.route.dst&&o.add){F.sp='';return draw()}
     if(enrInsert(f,o.k,sp,f.route.dep)){saveF();F.sp='';draw()}}};
 PAGES.FPLSEL={draw(){title('FLT PLAN SELECT');if(X.conf){putC(row(2),'CONFIRM REPLACING','w');putC(row(3),'ACTIVE FLIGHT PLAN','w');put(row(6),0,'<NO','w');putR(row(6),'YES>','w');return}
-    put(lab(1),1,'FLT PLAN','w');put(row(1),0,X.sel||'----------','w');if(X.sel){putR(row(1),'ACTIVATE>','w');putR(row(2),'INVERT/ACTIVATE>','w')}put(row(6),0,'<FPL LIST','w')},
+    put(lab(1),1,'FLT PLAN','w');put(row(1),0,X.sel||'----------','w');putR(row(1),'ACTIVATE>','w','l');putR(row(2),'INVERT/ACTIVATE>','w','l');put(row(6),0,'<FPL LIST','w')},
   lsk(s,i){const sp=F.sp.trim().toUpperCase();
     if(X.conf){if(i!==6)return;if(s==='R'){const f=F.fpls[X.sel];const inv=X.conf==='inv';X.conf=null;edit(pl=>{const E=enrList(f.route.rte);let r=f.route.rte;
         if(inv){const ids=[...E].reverse();r=rteOf(ids.map((e,k)=>({fix:e.fix,via:k===0?'DCT':(ids[k-1].via||'DCT')})))}
@@ -6402,7 +6419,8 @@ PAGES.DBW={draw(){const id=X.db;if(!id){title('DATA BASE WPT');put(lab(1),1,'WAY
     if(X.db&&!X.db.includes('.')&&ap(X.db)&&F.pg===2&&s==='L'){if(i===2)return go('RWYS');if(i===3)return msg('NO HELIPADS')}}};
 PAGES.RWYS={draw(){const id=X.db;const A=ap(id);title(id+' RUNWAYS');F._o={};(A&&A.rw||[]).slice(0,12).forEach((r,k)=>{const side=k<6?'L':'R';const ln=1+(k%6);if(side==='L')put(row(ln),0,'<'+r.id,'w');else putR(row(ln),r.id+'>','w');F._o[side+ln]=r.id})},
   lsk(s,i){const r=F._o[s+i];if(!r)return;X.db=X.db+'.'+r;go('DBW')}};
-PAGES.NOTAM={draw(){title('NOTAM');put(lab(1),1,'DESELECTED NAVAIDS','w');put(row(1),0,'NONE','g');put(row(6),0,'<RETURN','w')},lsk(s,i){if(s==='L'&&i===6)go('NAVX',0)}};
+PAGES.NOTAM={draw(){title('NOTAM NAVAIDS');F.notamN=F.notamN||{p:['','',''],t:['','','']};const N=F.notamN;put(lab(1),2,'PERMANENT','w');putR(lab(1),'TEMPORARY ','w');for(let k=0;k<3;k++){put(row(k+1),0,N.p[k]||'----','c');putR(row(k+1),N.t[k]||'----','c')}put(row(6),0,'<VOR/DME','w');putR(row(6),'DATA BASE WPT>','w')},
+  lsk(s,i){if(i===6){if(s==='L')return go('VORDME',0);X.db=null;return go('DBW',0)}if(i>3)return;const sp=F.sp.trim().toUpperCase();if(!sp)return;const N=F.notamN;const a=s==='L'?N.p:N.t;if(sp==='*DELETE*')a[i-1]='';else{if(!navaids().some(([k])=>k===sp))return msg('NOT IN DATA BASE');a[i-1]=sp}F.sp='';saveF();draw()}};
 
 /* --- POS SENSORS・FMS UPDATE・GPS STATUS・VOR/DME --- */
 PAGES.POSS={draw(){title('POS SENSORS');put(lab(1),1,'FMS POS','w');putR(lab(1),'UPDATE>','w');put(row(1),2,F.pos?llTxt(F.pos):'--------','g');
@@ -6414,8 +6432,8 @@ PAGES.FMSUPD={draw(){title('FMS UPDATE');put(lab(1),1,'FMS POSITION','w');put(ro
     if(k==='L2'){if(!sp)return msg('ENTER POSITION');const pi=placeIn(sp);if(!pi)return msg('NOT IN DATA BASE');F.pos=pi.p.slice();F.sp='';return msg('FMS POS UPDATED')}
     if(k==='R2'){const g=gpsOne();if(!g)return msg('NO GPS');if(F.src==='GPS')F.pos=g.slice();return msg('FMS POS UPDATED')}}};
 PAGES.GPSST={draw(){pages(2);title('GPS 1 STATUS',F.pg,2);const g=F.src==='GPS'?F.gpsPos:F.pos;
-    if(F.pg===0){putC(lab(1),'GPS POSITION','w');putC(row(1),g?llTxt(g):'NO DATA','g');put(lab(2),1,'GRD SPD='+Math.round(gsNow()),'w');putR(lab(2),'GPS ALT ','w');putR(row(2),String(lvlFt(PV.get('lvl'))||0),'g');
-      putC(lab(3),'MILES FR FMS POS','w');const d=g&&F.pos?gc(g,F.pos):0;putC(row(3),'TOTAL '+d.toFixed(1),'g');put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}
+    if(F.pg===0){putC(lab(1),'GPS POSITION','w');putC(row(1),g?llTxt(g):'NO DATA','g');put(lab(2),1,'GRD SPD='+Math.round(gsNow()),'w');putR(lab(2),'GPS ALT ','w');putR(row(2),String(lvlFt(PV.get('lvl'))||0),'g');{const gs=gsNow(),h=(F.hdgT||0)*Math.PI/180;const vn=Math.round(gs*Math.cos(h)),ve=Math.round(gs*Math.sin(h));put(row(2),0,(vn>=0?'N':'S')+Math.abs(vn)+'~KT~ '+(ve>=0?'E':'W')+Math.abs(ve)+'~KT~','g')}
+      putC(lab(3),'MILES FR FMS POS','w');const d=g&&F.pos?gc(g,F.pos):0;{const dn=g&&F.pos?(g[0]-F.pos[0])*60:0,de=g&&F.pos?(g[1]-F.pos[1])*60*Math.cos(g[0]*Math.PI/180):0;putC(row(3),(dn>=0?'N':'S')+Math.abs(dn).toFixed(1)+' '+(de>=0?'E':'W')+Math.abs(de).toFixed(1)+' TOTAL '+d.toFixed(1),'g')}put(row(6),0,'<POS SENSORS','w');putR(row(6),'PRED RAIM>','w')}
     else{const kv=(ln,col,k,v)=>{put(ln,col,k,'w');put(ln,col+k.length,v,'g')};const d=new Date();const MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
       big(lab(1),lab(2),lab(3));const kc=(ln,col,k,v)=>{put(ln,col,k,'w');put(ln,col+k.length,v,'c')};kv(lab(1),0,'HINT=',g?'0.01NM':'-.--NM');kc(lab(1),12,'VINT=',g?'75FT':'--FT');kv(row(1),0,'HFOM=',g?'0.00NM':'-.--NM');kc(row(1),12,'VFOM=',g?'28FT':'--FT');
       put(lab(2),W-8,'UTC ','w');putR(lab(2),String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0'),'g');put(row(2),W-12,'DATE ','w');putR(row(2),String(d.getUTCDate()).padStart(2,'0')+MO[d.getUTCMonth()]+String(d.getUTCFullYear()).slice(2),'g');
@@ -6423,7 +6441,7 @@ PAGES.GPSST={draw(){pages(2);title('GPS 1 STATUS',F.pg,2);const g=F.src==='GPS'?
   lsk(s,i){if(i!==6)return;if(s==='L')return go('POSS');return go('RAIM')}};
 
 PAGES.VORDME={draw(){pages(2);title('VOR/DME '+(F.pg+1),F.pg,2);putR(lab(1),'BRG  DIST','w');const v=mv(activePlan());const tuned=F.pg===0?F.nav1:F.nav2;
-    closestNav(F.pos,3).forEach((n,k)=>{put(row(k+1),0,(tuned===n.id?' ':'u')+n.id,'g');put(row(k+1),5,'---.--','c');putR(row(k+1),d3(magOf(crs(n.p,F.pos),v))+' '+n.d.toFixed(1).padStart(5),'g')});
+    closestNav(F.pos,3).forEach((n,k)=>{{const q=navFreq(n.id,F.pos);put(row(k+1),0,(tuned===n.id?' ':'~u~')+n.id+' '+(q?q.f:'---.--'),'g')}putR(row(k+1),d3(magOf(crs(n.p,F.pos),v))+' '+n.d.toFixed(1).padStart(5),'g')});
     put(row(6),0,'<POS SENSORS','w');putR(row(6),'NOTAM>','w')},lsk(s,i){if(i===6)return go(s==='L'?'POSS':'NOTAM')}};
 
 /* --- NAV 1／NAV 2（近い局 10）・RADIO・DATALINK --- */
@@ -6445,11 +6463,11 @@ PAGES.DLK={draw(){title('DATALINK');put(row(1),0,'<FPL REQUEST','w');put(row(2),
 
 /* --- FLIGHT SUMMARY・CROSSING POINTS --- */
 F.fs=F.fs||{to:null,land:null,air:0,gnd:0};
-PAGES.FLTSUM={draw(){title('FLIGHT SUMMARY');const s=F.fs||{air:0,gnd:0};put(lab(1),1,'T/O     ENROUTE   LAND','w');put(row(1),0,s.to?zt(s.to):'----','g');put(row(1),8,s.to?etef(((s.land||Date.now())-s.to)/60000*F.sim.x):'--+--','g');putR(row(1),s.land?zt(s.land):'----','g');
+PAGES.FLTSUM={draw(){title('FLIGHT SUMMARY');const s=F.fs||{air:0,gnd:0};put(lab(1),1,'T/O     ENROUTE   LAND','w');put(row(1),0,s.to?zt(s.to).replace('Z','~z~'):'----','g');put(row(1),8,s.to?etef(((s.land||Date.now())-s.to)/60000*F.sim.x):'--+--','g');putR(row(1),s.land?zt(s.land).replace('Z','~z~'):'----','g');
     const u=toU(used());put(lab(2),1,'FUEL USED   AVG TAS/GS','w');put(row(2),0,u==null?'----':String(u),'g');putR(row(2),Math.round(+PV.get('tas')||0)+'/'+Math.round(gsNow()),'g');
-    put(lab(3),1,'AIR <--DIST--> GROUND','w');put(row(3),0,Math.round(s.air)+'NM','g');putR(row(3),Math.round(s.gnd)+'NM','g');{const o=CFG().out;if(o.sto)put(row(6),0,'<SAVE','w');if(o.prn)put(row(5),0,'<PRINT','w')}putR(row(6),'PROGRESS 3>','w')},
-  lsk(s,i){const sp=F.sp.trim();if(s==='L'&&i===2&&sp==='*DELETE*'){burned=0;F.sp='';return draw()}if(!((i===6&&(s==='R'||CFG().out.sto))||(i===5&&s==='L'&&CFG().out.prn)))return;if(s==='R')return go('PROG',2);
-    const fsx=F.fs||{air:0,gnd:0};const t=`FLIGHT SUMMARY\nT/O ${fsx.to?zt(fsx.to):'-'} LAND ${fsx.land?zt(fsx.land):'-'}\nFUEL USED ${toU(used())}\nAIR ${Math.round(fsx.air)}NM GND ${Math.round(fsx.gnd)}NM`;if(i===5){try{const fr=document.createElement('iframe');fr.style.display='none';document.body.appendChild(fr);fr.contentDocument.write('<pre>'+t+'</pre>');fr.contentDocument.close();fr.contentWindow.print();setTimeout(()=>fr.remove(),3000)}catch(e){}return msg('PRINTING')}
+    put(lab(3),1,'AIR <--DIST--> GROUND','w');put(row(3),0,Math.round(s.air)+'~NM~','g');putR(row(3),Math.round(s.gnd)+'~NM~','g');{const o=CFG().out;if(o.sto||o.prn)put(row(6),0,'<'+(o.prn&&o.sto?'PRINT/SAVE':o.prn?'PRINT':'SAVE'),'w')}putR(row(6),'PROGRESS 3>','w')},
+  lsk(s,i){const sp=F.sp.trim();if(s==='L'&&i===2&&sp==='*DELETE*'){burned=0;F.sp='';return draw()}if(!(i===6&&(s==='R'||CFG().out.sto||CFG().out.prn)))return;if(s==='R')return go('PROG',2);const doPrint=CFG().out.prn&&!CFG().out.sto;
+    const fsx=F.fs||{air:0,gnd:0};const t=`FLIGHT SUMMARY\nT/O ${fsx.to?zt(fsx.to):'-'} LAND ${fsx.land?zt(fsx.land):'-'}\nFUEL USED ${toU(used())}\nAIR ${Math.round(fsx.air)}NM GND ${Math.round(fsx.gnd)}NM`;if(doPrint){try{const fr=document.createElement('iframe');fr.style.display='none';document.body.appendChild(fr);fr.contentDocument.write('<pre>'+t+'</pre>');fr.contentDocument.close();fr.contentWindow.print();setTimeout(()=>fr.remove(),3000)}catch(e){}return msg('PRINTING')}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='FLTSUM_'+zt(Date.now())+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch(e){}msg('FLTSUM SAVED')}};
 PAGES.XPTS={draw(){title('CROSSING POINTS');put(row(1),0,'<PPOS DIR','w');putR(row(1),'LAT/LON>','w');put(row(2),0,'<CROSS RADIAL','w');putR(row(2),'PT ABEAM>','w')},
   lsk(s,i){const k=s+i;X.xp={};if(k==='L1')go('XPPOS');else if(k==='R1')go('XLL');else if(k==='L2')go('XRAD');else if(k==='R2')go('XABM')}};
@@ -6500,17 +6518,17 @@ PAGES.CONV={draw(){pages(4);title('CONVERSION',F.pg,4);const c=X.cv;const f=(v,d
     if(!M[k])return msg('INVALID ENTRY');M[k]();F.sp='';draw()}};
 
 /* --- DATA LOAD・MAINTENANCE --- */
-PAGES.DLOAD={draw(){title('DATA LOAD');put(lab(1),1,'NAV DATA BASE','w');let e='';try{e=AIRAC_EFF+' - '+AIRAC_NEXT}catch(x){}put(row(1),0,'JAPAN AIP '+e.slice(2),'g');put(row(2),0,'<NAV DATA BASE','w');put(row(3),0,'<CUSTOM DB','w');put(row(4),0,'<AIRCRAFT DB','w');put(row(6),0,'<MAINTENANCE','w')},
-  lsk(s,i){if(s!=='L')return;if(i===6)return go('MAINT',0);if(i===2)return msg('NO DATA LOADER');if(i===3||i===4){X.dlx={db:i===3?'CUSTOM DB':'AIRCRAFT DB'};return go('DLX')}}};
+PAGES.DLOAD={draw(){title('DATA LOAD');putC(lab(1),'DATA TO BE LOADED','w');put(row(1),0,'<CUSTOM DB','w');putR(row(1),'AIRCRAFT DB>','w');put(row(2),0,'<NAV DB','w');putR(row(2),'CUST & NAV>','w');putR(row(6),'MAINTENANCE>','w')},
+  lsk(s,i){if(s==='R'&&i===6)return go('MAINT',0);if(i===2)return msg('NO DATA LOADER');if(i===1){X.dlx={db:s==='L'?'CUSTOM DB':'AIRCRAFT DB'};return go('DLX')}}};
 PAGES.MAINT={draw(){pages(3);title('FMS 1 MAINTENANCE',F.pg,3);
     if(F.pg===0){put(lab(1),1,'ACTIVE MODE','w');put(row(1),0,F.opm||'SINGLE','g');put(lab(2),1,'SELECTED MODE','w');put(row(2),0,F.opm||'SINGLE','g');putR(row(2),'OR>','w');put(row(6),0,'<DATA LOAD','w');putR(row(6),'NAV IDENT>','w')}
     else if(F.pg===1){putC(lab(1),'FAILED SENSORS','w');putC(row(1),'NONE','g');put(row(6),0,'<SETUP','w');putR(row(6),'SENSOR HISTORY>','w')}
-    else{put(lab(2),1,'ACTIVE HDG MODE','w');put(row(2),0,F.trueHdg?'TRUE':'MAG','g');putR(row(2),'OR '+(F.trueHdg?'MAG':'TRUE')+'>','w');put(row(6),0,'<RETURN TO SERVICE','w')}},
+    else{put(lab(1),1,'ACTIVE HDG MODE','w');put(row(1),0,F.trueHdg?'TRUE':'MAG','g');put(lab(2),1,'SELECTED HDG MODE','w');put(row(2),0,F.trueHdg?'TRUE':'MAG','g');putR(row(2),'OR ~'+(F.trueHdg?'MAG':'TRUE')+'~>','w');put(row(6),0,'<RTN TO SRVC','w')}},
   lsk(s,i){const k=F.pg+s+i;if(k==='0R2')return go('OPMODE');if(k==='0L6')return go('DLOAD');if(k==='0R6')return go('IDENT');if(k==='1L6')return go('SETUP');if(k==='1R6')return msg('NO SENSOR HISTORY');if(k==='2R2'){F.trueHdg=!F.trueHdg;saveF();return draw()}if(k==='2L6')return go('RTS')}};
 PAGES.OPMODE={draw(){title('OPERATING MODE');putR(row(1),'RETURN>','w');['DUAL','INITIATED XFR','INDEPENDENT','SINGLE'].forEach((m,k)=>put(row(k+2),0,'<'+m+((F.opm||'SINGLE')===m?' (SEL)':''),(F.opm||'SINGLE')===m?'g':'w'))},
   lsk(s,i){if(s==='R'&&i===1)return go('MAINT',0);if(s==='L'&&i>=2&&i<=5){F.opm=['DUAL','INITIATED XFR','INDEPENDENT','SINGLE'][i-2];go('MAINT',0)}}};
-PAGES.SETUP={draw(){title('FMS SETUP');put(lab(1),1,'WEIGHT UNITS','w');put(row(1),0,'<'+U(),'g');putR(row(1),'FLIGHT CONFIG>','w');putR(row(2),'ENGR DATA>','w');put(row(6),0,'<MAINTENANCE','w')},
-  lsk(s,i){if(s==='R'&&i===1)return go('FCONF',0);if(s==='R'&&i===2)return go('ENGR');if(s==='L'&&i===1){const Fm=fmsSet();Fm.u=U()==='KG'?'LB':'KG';save();return draw()}if(s==='L'&&i===6)go('MAINT',1)}};
+PAGES.SETUP={draw(){title('FMS SETUP');putR(row(1),'CONFIG-->FLIGHT>','w');putR(row(2),'ENGR DATA>','w')},
+  lsk(s,i){if(s==='R'&&i===1)return go('FCONF',0);if(s==='R'&&i===2)return go('ENGR')}};
 
 /* --- PERF：FUEL MGT・TAKEOFF・PERF PLAN・WIND/TEMP・PERF DATA・DESCENT・TEMP COMP --- */
 PAGES.FUELMGT={draw(){pages(2);const u=U();title('FUEL MGT-'+u,F.pg,2);const ff=toU(+PV.get('ff')||0)||0;const fq=(+PV.get('fob'))?toU(+PV.get('fob')-burned):null;const gs=gsNow(),tas=+PV.get('tas')||0;
@@ -6525,7 +6543,7 @@ PAGES.FUELMGT={draw(){pages(2);const u=U();title('FUEL MGT-'+u,F.pg,2);const ff=
 function surfPage(kind){return {draw(){pages(2);const pl=activePlan();const apc=kind==='TO'?pl.route.dep:pl.route.dst;const A=ap(apc);const rw=kind==='TO'?pl.proc.drw:arrRw(pl);const r=rw&&A?rwyOf(apc,rw):null;
     title(kind==='TO'?'TAKEOFF':'LANDING',F.pg,2);const o=X[kind]||(X[kind]={});let m=null;try{m=wxFor(apc).metar}catch(e){}const t=o.t!=null?o.t:(m?tempOf(m.raw):null);const w=o.w||(m&&m.wind?{d:m.wind.dir,s:m.wind.spd}:null);
     const qm=m&&(m.raw||'').match(/\sQ(\d{4})/);const q=o.q||(qm?+qm[1]:1013);const el=A?Math.round(A.e||0):0;const palt=Math.round(el+(1013-q)*30);
-    if(F.pg===0){put(lab(1),1,(kind==='TO'?'SURFACE':'RUNWAY')+'    HDG  LENGTH','w');put(row(1),0,r?pad(rw+' '+apc,9):(apc||'----'),'c');if(r){put(row(1),10,d3(magOf(r.b,mv(pl)))+'°','c');putR(row(1),String(Math.round(r.l*3.281)),'c')}
+    if(F.pg===0){put(lab(1),1,'RUNWAY    HDG  LENGTH','w');put(row(1),0,r?pad(rw+' '+apc,9):(apc||'----'),'c');if(r){put(row(1),10,d3(magOf(r.b,mv(pl)))+'°','c');putR(row(1),String(Math.round(r.l*3.281)),'c')}
       put(lab(2),1,'OAT<---SURFACE--->WIND','w');put(row(2),0,t==null?'---°C':(t>=0?'+':'')+t+'°C','c');putR(row(2),w?(w.d==null?'VRB':d3(w.d))+'°/'+w.s:'---°/--','c');
       put(lab(3),1,'P ALT/B SET','w');put(row(3),0,String(palt).padStart(4,'0')+'/'+q,'c');putR(lab(3),'ELEV ','w');putR(row(3),String(el).padStart(4,'0'),'c');
       if(kind==='TO'){putR(row(5),'DEPARTURE>','w');put(row(6),0,'<PERF DATA','w')}else{if(CFG().tc)put(row(5),0,'<TEMP COMP','w');putR(row(5),'ARRIVAL>','w');put(row(6),0,'<DESCENT','w');putR(row(6),'FLT PLAN>','w')}}
@@ -6567,18 +6585,17 @@ PAGES.DESC={draw(){title('DESCENT');const L=legs();const rem=remain(L,F.pos);con
     put(lab(2),1,'TOD','w');put(row(2),0,tt.tod,'c');put(lab(3),1,'DEST ELEV','w');const B=ap(activePlan().route.dst);put(row(3),0,B?String(Math.round(B.e||0)):'----','c');put(row(6),0,'<LANDING','w');putR(row(6),'PERF INIT>','w')},
   lsk(s,i){if(i===6)return go(s==='L'?'LAND':'PINIT',s==='L'?0:1);const sp=F.sp.trim();if(!sp)return;const v=+sp;if(s==='L'&&i===1){if(!(v>=40&&v<=200))return msg('INVALID ENTRY');PV.set('dsc',String(v))}else if(s==='R'&&i===1){if(!(v>=1&&v<=6))return msg('INVALID ENTRY');PV.set('ang',v.toFixed(1))}else return;F.sp='';draw()}};
 // 低温補正（ICAO の簡易式：補正量＝飛行場からの高さ×(ISA−気温)/(273+気温)）
-PAGES.TCOMP={draw(){if(!CFG().tc){title('TEMP COMP');putC(row(3),'TEMP COMP NOT ENABLED','w');put(row(6),0,'<LANDING','w');return}const pl=activePlan();const B=ap(pl.route.dst);const el=B?B.e||0:0;const o=X.LD||{};let m=null;try{m=wxFor(pl.route.dst).metar}catch(e){}const t=o.t!=null?o.t:(m?tempOf(m.raw):null);
-    const L=legs().filter(l=>(l.seg==='APP'||l.seg==='MISS')&&l.alt&&!l.hidden);const NP=Math.max(1,Math.ceil(L.length/3))+1;pages(NP);
-    if(F.pg===NP-1){title('MDA TEMP COMP',F.pg,NP);const isa=15-2*el/1000;put(lab(1),1,'PUB MDA','w');put(row(1),0,F.mdaPub!=null?String(F.mdaPub):'-----','c');
-      if(F.mdaPub!=null){putR(lab(1),'COMP MDA ','w');const h=Math.max(0,F.mdaPub-el);const c=t==null||t>=isa?F.mdaPub:Math.round(F.mdaPub+h*(isa-t)/(273+t));putR(row(1),String(c),c!==F.mdaPub?'g':'c')}
-      put(lab(2),1,'LANDING TEMP','w');put(row(2),0,t==null?'---°C':(t>=0?'+':'')+t+'°C','c');put(lab(3),1,'DEST ELEV','w');put(row(3),0,String(Math.round(el)),'c');put(row(6),0,'<LANDING','w');return}
-    title('TEMP COMP',F.pg,NP);put(lab(1),1,'LANDING TEMP','w');put(row(1),0,t==null?'---°C':(t>=0?'+':'')+t+'°C','c');putR(lab(1),'STATUS ','w');putR(row(1),F.tcOn?'ACTIVE':'OFF',F.tcOn?'g':'w');
-    const isa=15-2*el/1000;const cor=a=>{const h=Math.max(0,a-el);return t==null||t>=isa?a:Math.round(a+h*(isa-t)/(273+t))};F._tc=[];
-    for(let k=0;k<3;k++){const l=L[F.pg*3+k];if(!l)break;const a=+String(l.alt).replace(/[^0-9]/g,'');const c=cor(a);put(lab(k+2),1,l.id,'w');put(row(k+2),0,String(a),'c');putR(row(k+2),String(c),c!==a?'g':'c');F._tc.push([l.id,c,String(l.alt).replace(/[0-9]/g,'')])}
-    put(row(6),0,'<LANDING','w');if(t!=null&&t<isa)putR(row(6),(F.tcOn?'CANCEL':'ACTIVATE')+'>','w')},
+PAGES.TCOMP={draw(){const pl=activePlan();const B=ap(pl.route.dst);const el=B?B.e||0:0;const o=X.LD||{};let m=null;try{m=wxFor(pl.route.dst).metar}catch(e){}const t=o.t!=null?o.t:(m?tempOf(m.raw):null);const cfg=CFG();
+    const tt=(t==null?'---':(t>0?'+':'')+t)+'°C TEMP COMP';if(!cfg.tc){title(tt);putC(row(3),'TEMP COMP CONFIG OFF','w');put(row(6),0,'<LANDING','w');return}
+    const isa=15-2*el/1000;const need=t!=null&&(t<isa||(cfg.tcm==='HOTCOLD'&&t>isa));const cor=a=>{const h=Math.max(0,a-el);return !need?a:Math.round(a+h*(isa-t)/(273+t))};
+    const L=legs().filter(l=>(l.seg==='APP'||l.seg==='MISS')&&!l.hidden&&l.pos);const NP=Math.max(1,Math.ceil(L.length/5))+1;pages(NP);title(tt,F.pg,NP);
+    if(F.pg===NP-1){put(lab(1),1,'MDA','w');putR(lab(1),'COMP MDA ','w');put(row(1),0,F.mdaPub!=null?String(F.mdaPub):'-----','c');if(F.mdaPub!=null)putR(row(1),String(cor(F.mdaPub)),'g');put(row(6),0,'<LANDING','w');return}
+    putR(lab(1),'DB  <-ALT->  BARO ','w');F._tc=[];
+    for(let k=0;k<5;k++){const l=L[F.pg*5+k];if(!l)break;put(row(k+1),0,pad(l.id,6),'g');if(l.alt){const a=+String(l.alt).replace(/[^0-9]/g,'');const suf=String(l.alt).replace(/[0-9]/g,'');const c=cor(a);put(row(k+1),7,a+(suf?'~'+suf+'~':''),'c');putR(row(k+1),c+(suf?'~'+suf+'~':''),'b');F._tc.push([l.id,c,suf])}}
+    put(row(6),0,'<LANDING','w');if(need||F.tcOn)putR(row(6),(F.tcOn?'REMOVE':'ACTIVATE')+'>','w')},
   lsk(s,i){if(F.pg===F._pages-1&&s==='L'&&i===1){const sp=F.sp.trim();if(!sp)return;if(sp==='*DELETE*')F.mdaPub=null;else{if(!/^\d{1,4}$/.test(sp))return msg('INVALID ENTRY');F.mdaPub=+sp}F.sp='';saveF();return draw()}
     if(i!==6)return;if(s==='L')return go('LAND');if(F.pg===F._pages-1)return;if(F.tcOn){F.tcOn=false;(F.tcIds||[]).forEach(id=>delete F.vc[id]);F.tcIds=[];msg('TEMP COMP CANCELED');return}
-    const pl=activePlan();const B=ap(pl.route.dst);const el=B?B.e||0:0;const o=X.LD||{};let m=null;try{m=wxFor(pl.route.dst).metar}catch(e){}const t=o.t!=null?o.t:(m?tempOf(m.raw):null);if(t==null)return;const isa=15-2*el/1000;
+    const pl=activePlan();const B=ap(pl.route.dst);const el=B?B.e||0:0;const o=X.LD||{};let m=null;try{m=wxFor(pl.route.dst).metar}catch(e){}const t=o.t!=null?o.t:(m?tempOf(m.raw):null);if(t==null)return;const isa=15-2*el/1000;if(!(t<isa||(CFG().tcm==='HOTCOLD'&&t>isa)))return;
     F.tcIds=[];legs().filter(l=>(l.seg==='APP'||l.seg==='MISS')&&l.alt&&!l.hidden).forEach(l=>{const a=+String(l.alt).replace(/[^0-9]/g,'');const c=Math.round(a+Math.max(0,a-el)*(isa-t)/(273+t));F.vc[l.id]=Object.assign(F.vc[l.id]||{},{alt:String(c)+String(l.alt).replace(/[0-9]/g,'')});F.tcIds.push(l.id)});F.tcOn=true;saveF();draw()}};
 PAGES.RNPS={draw(){title('RNP SETTINGS');const r=F.rnpM;put(lab(1),1,'MANUAL','w');put(row(1),0,r?r.toFixed(2):'--.--','c');putR(lab(1),'ARRIVAL ','w');putR(row(1),'1.00','g');put(lab(2),1,'DEPART   APP RNAV/RAD','w');put(row(2),0,'1.00','g');putR(row(2),'0.30/0.50','g');
     put(lab(3),1,'ENRT/REMOTE MISSED APP','w');put(row(3),0,'2.00/4.00','g');putR(row(3),'1.00','g');putR(row(6),'PROGRESS 2>','w')},
@@ -6586,9 +6603,12 @@ PAGES.RNPS={draw(){title('RNP SETTINGS');const r=F.rnpM;put(lab(1),1,'MANUAL','w
 PAGES.VNAVD={draw(){title('VNAV DATA');const L=legs();const rem=remain(L,F.pos);const crz=lvlFt(PV.get('lvl'))||5000;const n=tocTodN(L,rem,crz);const gs=gsNow();const f=d=>d==null?'-----':d<=0?'PAST':nm(d)+'NM/'+etef(d/gs*60);
     put(lab(1),1,'VNAV FOM   VERT DEV','w');put(row(1),0,'36FT','c');putR(row(1),'+0FT','c');put(lab(2),1,'      DIST/ETE   ALT','w');put(row(2),0,'TOC','w');put(row(2),4,f(n.toc),'c');putR(row(2),String(crz),'c');
     put(row(3),0,'TOD','w');put(row(3),4,f(n.tod),'c');putR(row(3),String(crz),'c');put(row(6),0,'<APPRCH SPD','w');putR(row(6),'PROGRESS 2>','w')},
-  lsk(s,i){if(i===6)return s==='L'?go('APPSPD'):go('PROG',1)}};
-PAGES.AIRD={draw(){title('AIR DATA');const alt=lvlFt(PV.get('lvl'))||0;const tas=+PV.get('tas')||0;const sat=Math.round(15-2*alt/1000);put(lab(1),1,'TAS','w');put(row(1),0,String(tas),'g');putR(lab(1),'CAS ','w');putR(row(1),String(casFromTas(tas,alt)),'g');
-    put(lab(2),1,'SAT','w');put(row(2),0,(sat>=0?'+':'')+sat+'°C','g');putR(lab(2),'TAT ','w');putR(row(2),(sat>=0?'+':'')+(sat+Math.round(tas*tas/87000))+'°C','g');put(lab(3),1,'P ALT','w');put(row(3),0,String(alt),'g');putR(lab(3),'ISA DEV ','w');putR(row(3),'+0°C','g');putR(row(6),'PROGRESS 3>','w')},
+  lsk(s,i){if(i===6){if(s==='L'){X.aret='VNAVD';X.aretPg=0;return go('APPSPD',0)}return go('PROG',1)}}};
+PAGES.AIRD={draw(){title('AIR DATA 1');const alt=lvlFt(PV.get('lvl'))||0;const tas=+PV.get('tas')||0;const isa=15-2*alt/1000;const sat=Math.round(isa);const tat=sat+Math.round(tas*tas/87000);const sg=x=>(x>=0?'+':'')+x+'°C';
+    const mach=tas/(38.967*Math.sqrt(273.15+sat));put(lab(1),1,'CAS','w');putC(lab(1),'TAS','w');putR(lab(1),'MACH ','w');put(row(1),0,String(casFromTas(tas,alt)),'g');putC(row(1),String(tas),'g');putR(row(1),mach.toFixed(2).replace(/^0/,'')+'~M~','g');
+    put(lab(2),0,'PRES-ALT-BARO-ALT-DENS','w');const da=Math.round(alt+120*(sat-isa));put(row(2),0,String(alt),'g');putC(row(2),String(alt),'g');putR(row(2),String(da),'g');
+    put(lab(3),1,'SAT','w');putC(lab(3),'ISA DEV','w');putR(lab(3),'TAT ','w');put(row(3),0,sg(sat),'g');putC(row(3),sg(Math.round(sat-isa)),'g');putR(row(3),sg(tat),'g');
+    putR(lab(4),'VS ','w');putR(row(4),flying()?'0':'0','g');putR(row(6),'PROGRESS 3>','w')},
   lsk(s,i){if(s==='R'&&i===6)go('PROG',2)}};
 
 /* --- SEARCH・SUSPEND・INTERCEPT --- */
@@ -6629,7 +6649,7 @@ PAGES.INTC={draw(){const x=X.ic;if(!x){F.page='FPL';return PAGES.FPL.draw()}titl
     if(!sp)return;const n=+sp;if(!(n>=0&&n<=360))return msg('INVALID ENTRY');if(k==='L1')x.r1=n%360;else if(k==='L3')x.r2=n%360;else if(k==='R3')x.r2=(n+180)%360;else return;F.sp='';draw()}};
 
 /* ====== 第3弾：マニュアルどおり（2026-12-22） ====== */
-const CFG=()=>{F.cfg=F.cfg||{};const c=F.cfg;if(c.bank==null)c.bank=15;['auto','org','fkp'].forEach(k=>{if(c[k]==null)c[k]=false});if(c.spm==null)c.spm=true;if(c.tc==null)c.tc=true;c.out=c.out||{mcdu:true,prn:false,sto:true};return c};
+const CFG=()=>{F.cfg=F.cfg||{};const c=F.cfg;if(c.bank==null)c.bank=15;['auto','org','fkp'].forEach(k=>{if(c[k]==null)c[k]=false});if(c.spm==null)c.spm=true;if(c.tcm==null)c.tcm=c.tc===false?'OFF':'COLD';c.tc=c.tcm!=='OFF';c.out=c.out||{mcdu:true,prn:false,sto:true};return c};
 // 真方位／磁方位の表示（MAINTENANCE 3/3）
 function cT(m){return F.trueHdg?d3((m+mv(activePlan())+360)%360)+'T':d3(m)+'°'}
 // 旋回率：バンク角（FLIGHT CONFIG の BANK FACTOR、手順は 20°）
@@ -6642,7 +6662,7 @@ function spdInfo(){const L=legs();const rem=remain(L,F.pos);const crzFt=lvlFt(PV
   if(F.spdLatch)return {m:'LATCHED',v:F.spdLatch};
   if(F.spdGA&&a&&a.seg==='MISS')return {m:'GA SPD',v:+PV.get('ga')||80};
   const dst=ap(activePlan().route.dst);const firstApp=L.findIndex(l=>l.seg==='APP');
-  const inApp=(a&&(a.seg==='APP'||a.seg==='MISS'))||(rem.tot!=null&&rem.tot<=15&&dst)||(firstApp>=F.act&&L[firstApp]&&L[firstApp].pos&&F.pos&&gc(F.pos,L[firstApp].pos)<=5);
+  const inApp=(a&&(a.seg==='APP'||a.seg==='MISS'))||(rem.tot!=null&&rem.tot<=(+PV.get('appd')||15)&&dst)||(firstApp>=F.act&&L[firstApp]&&L[firstApp].pos&&F.pos&&gc(F.pos,L[firstApp].pos)<=5);
   // 地点の速度制限：上昇中はその地点まで、巡航・降下中はその地点から先
   if(ph==='CLB'){for(let i=F.act;i<L.length;i++){const v=F.vc[L[i].id];if(v&&v.spd)return {m:'WPT SPD',v:+v.spd}}}
   else{for(let i=F.act-1;i>=1;i--){const v=F.vc[L[i].id];if(v&&v.spd)return {m:'WPT SPD',v:+v.spd}}const t=L[F.act];const v=t&&F.vc[t.id];if(v&&v.spd&&rem.to!=null&&rem.to/Math.max(1,gsNow())*60<=2)return {m:'WPT SPD',v:+v.spd}}
@@ -6728,19 +6748,22 @@ function polarChk(){if(!F.pos)return;const la=Math.abs(F.pos[0]);if(!F.polar&&la
 
 /* --- FMS SETUP・FLIGHT CONFIG・FLIGHT SUMMARY OUTPUT・ENGINEER DATA・RETURN TO SERVICE・PARALLAX --- */
 const onf=b=>b?'ON':'OFF';
-PAGES.FCONF={draw(){pages(2);title('FLIGHT CONFIG',F.pg,2);const c=CFG();
-    if(F.pg===0){put(lab(1),1,'BANK FACTOR','w');put(row(1),0,String(c.bank),'c');putR(lab(2),'FPL AUTO PAGE ','w');putR(row(2),onf(c.auto)+'>','g');putR(lab(3),'ORG/DEST DISPLAY ','w');putR(row(3),onf(c.org)+'>','g');putR(lab(4),'SPECIAL MISSIONS ','w');putR(row(4),onf(c.spm)+'>','g')}
-    else{putR(lab(2),'FUNCTION KEY PAGING ','w');putR(row(2),onf(c.fkp)+'>','g');put(lab(3),1,'FLIGHT SUMMARY','w');const o=c.out;put(row(3),0,[o.mcdu&&'MCDU',o.prn&&'PRINTER',o.sto&&'STORAGE'].filter(Boolean).join('/')||'OFF','g');putR(row(3),'OR>','w');
-      put(lab(4),1,'TEMPERATURE COMP CONFIG','w');put(row(4),0,onf(c.tc),'g');putR(row(4),'OR>','w')}
-    put(row(6),0,'<FMS SETUP','w')},
+PAGES.FCONF={draw(){pages(2);title('FLIGHT CONFIG',F.pg,2);const c=CFG();const alt=(ln,cur,nxt)=>{put(row(ln),0,cur,'g');putR(row(ln),'OR ~'+nxt+'~>','w')};
+    if(F.pg===0){put(lab(1),1,'BANK FACTOR','w');put(row(1),0,c.bank+'° ~(0-15)~','g');put(lab(2),1,'FPL AUTO PAGE','w');alt(2,onf(c.auto),onf(!c.auto));put(lab(3),1,'ORG/DEST DISPLAY','w');alt(3,onf(c.org),onf(!c.org));put(lab(4),1,'SPECIAL MISSIONS','w');alt(4,onf(c.spm),onf(!c.spm))}
+    else{put(lab(1),1,'FUNCTION KEY PAGING','w');alt(1,onf(c.fkp),onf(!c.fkp));const o=c.out;put(lab(2),1,'FLIGHT SUMMARY OUTPUT','w');put(row(2),0,[o.mcdu&&'MCDU',o.prn&&'PRINTER',o.sto&&'STORAGE'].filter(Boolean).join('/')||'NONE','g');putR(row(2),'OR>','w');
+      put(lab(3),1,'TEMP COMP CONFIG','w');put(row(3),0,c.tcm==='HOTCOLD'?'HOT & COLD':c.tcm,'g');putR(row(3),'OR>','w')}
+    put(row(6),0,'<SETUP','w')},
   lsk(s,i){const c=CFG();const sp=F.sp.trim();if(s==='L'&&i===6)return go('SETUP');
     if(F.pg===0){if(s==='L'&&i===1){if(!sp)return;if(!/^\d{1,2}$/.test(sp)||+sp>15)return msg('INVALID ENTRY');c.bank=+sp;F.sp=''}else if(s==='R'&&i===2)c.auto=!c.auto;else if(s==='R'&&i===3)c.org=!c.org;else if(s==='R'&&i===4)c.spm=!c.spm;else return}
-    else{if(s==='R'&&i===2)c.fkp=!c.fkp;else if(s==='R'&&i===3)return go('FSOUT');else if(s==='R'&&i===4)c.tc=!c.tc;else return}saveF();draw()}};
-PAGES.FSOUT={draw(){title('FLIGHT SUMMARY OUTPUT');const o=CFG().out;put(lab(1),1,'MCDU','w');put(row(1),0,'<'+onf(o.mcdu),'g');put(lab(2),1,'PRINTER','w');put(row(2),0,'<'+onf(o.prn),'g');put(lab(3),1,'STORAGE','w');put(row(3),0,'<'+onf(o.sto),'g');
-    put(lab(4),1,'FLTSUM STORAGE DEVICE','w');put(row(4),0,'LAN','c');putR(row(6),'RETURN>','w')},
-  lsk(s,i){const o=CFG().out;if(s==='R'&&i===6)return go('FCONF',1);if(s!=='L')return;if(i===1)o.mcdu=!o.mcdu;else if(i===2)o.prn=!o.prn;else if(i===3)o.sto=!o.sto;else return;saveF();draw()}};
-PAGES.ENGR={draw(){title('ENGINEER DATA');const L=[['<DEBUG','NT DATA>'],['<DB VERIFY','DB HELP>'],['<CLEAR CDB','FPL WPTS>'],['<VN DATA','ZERO BITE>'],['<RM INDEX','QUERY>']];L.forEach((x,k)=>{put(row(k+1),0,x[0],'w');putR(row(k+1),x[1],'w')});put(row(6),0,'<FMS SETUP','w')},
-  lsk(s,i){const k=s+i;if(k==='L6')return go('SETUP');if(k==='R1')return go('NTDATA',0);if(k==='R3')return go('FPLWPT',0);if(k==='L4')return go('VNDATA',0);if(k==='L3'){if(F.opm==='DUAL'||F.opm==='INITIATED XFR')return msg('NOT AVAILABLE IN DUAL');X.cdb={};return go('CLRCDB')}
+    else{if(s==='R'&&i===1)c.fkp=!c.fkp;else if(s==='R'&&i===2)return go('FSOUT');else if(s==='R'&&i===3)return go('TCCONF');else return}saveF();draw()}};
+PAGES.FSOUT={draw(){title('FLIGHT SUMMARY OUTPUT');const o=CFG().out;putR(row(1),'RETURN>','w');const alt=(ln,lb,v)=>{put(lab(ln),1,lb,'w');put(row(ln),0,onf(v),'g');putR(row(ln),'OR ~'+onf(!v)+'~>','w')};alt(2,'MCDU',o.mcdu);alt(3,'PRINTER',o.prn);alt(4,'STORAGE',o.sto);
+    put(lab(5),1,'FLTSUM STORAGE DEVICE','w');put(row(5),0,'LAN','g')},
+  lsk(s,i){const o=CFG().out;if(s!=='R')return;if(i===1)return go('FCONF',1);if(i===2)o.mcdu=!o.mcdu;else if(i===3)o.prn=!o.prn;else if(i===4)o.sto=!o.sto;else return;saveF();draw()}};
+// TEMP COMP CONFIG（マニュアル 9-38〜9-40）
+PAGES.TCCONF={draw(){title('TEMP COMP CONFIG');const c=CFG();put(row(1),0,'<OFF'+(c.tcm==='OFF'?' (ACT)':''),'w');putR(row(1),'RETURN>','w');put(row(2),0,'<COLD'+(c.tcm==='COLD'?' (ACT)':''),'w','l');put(row(3),0,'<HOT & COLD'+(c.tcm==='HOTCOLD'?' (ACT)':''),'w')},
+  lsk(s,i){const c=CFG();if(s==='R'&&i===1)return go('FCONF',1);if(s!=='L'||i>3)return;c.tcm=['OFF','COLD','HOTCOLD'][i-1];c.tc=c.tcm!=='OFF';saveF();draw()}};
+PAGES.ENGR={draw(){title('ENGINEER DATA');const L=[['<DEBUG','NT DATA>'],['<DB VERIFY','DB HELP>'],['<CLEAR CDB','FPL WPTS>'],['<VN DATA','ZERO BITE>'],['<RM INDEX','QUERY INFO>']];L.forEach((x,k)=>{put(row(k+1),0,x[0],'w');putR(row(k+1),x[1],'w')})},
+  lsk(s,i){const k=s+i;if(k==='R1')return go('NTDATA',0);if(k==='R3')return go('FPLWPT',0);if(k==='L4')return go('VNDATA',0);if(k==='L3'){if(F.opm==='DUAL'||F.opm==='INITIATED XFR')return msg('NOT AVAILABLE IN DUAL');X.cdb={};return go('CLRCDB')}
     if(k==='L2')return msg('DB VERIFY COMPLETE');if(k==='R4')return msg('BITE CLEARED');if(k==='L1'||k==='R2'||k==='L5'||k==='R5')return msg('NOT AVAILABLE')}};
 PAGES.NTDATA={draw(){const o=closestNav(F.pos||(legs()[0]||{}).pos,10)||[];pages(Math.max(1,Math.ceil(o.length/5)));title('NT DATA',F.pg,F._pages);o.slice(F.pg*5,F.pg*5+5).forEach((c,k)=>{const q=navFreq(c.id,F.pos)||{};put(lab(k+1),1,c.id,'w');put(row(k+1),0,String(q.f||'---.--')+' '+(c.d!=null?nm(c.d)+'NM':''),'g')});putR(row(6),'RETURN>','w')},
   lsk(s,i){if(s==='R'&&i===6)go('ENGR')}};
@@ -6753,12 +6776,11 @@ PAGES.CLRCDB={draw(){const x=X.cdb||{};title('CLEAR CDB');if(x.conf){putC(row(2)
     put(row(1),0,'<PILOT WAYPOINTS','w');put(row(2),0,'<FLIGHT PLANS','w');put(row(3),0,'<NOTAMS','w');putR(row(6),'RETURN>','w')},
   lsk(s,i){const x=X.cdb=X.cdb||{};if(x.conf){if(i!==6)return;if(s==='R'){if(x.conf==='PILOT WAYPOINTS'){Object.keys(F.pw).forEach(k=>{if(!F.pw[k].tmp)delete F.pw[k]});try{pwApply()}catch(e){}}else if(x.conf==='FLIGHT PLANS')F.fpls={};else F.notam=[];saveF();msg('CDB CLEARED')}x.conf=null;return draw()}
     if(s==='R'&&i===6)return go('ENGR');if(s==='L'&&i>=1&&i<=3){x.conf=['PILOT WAYPOINTS','FLIGHT PLANS','NOTAMS'][i-1];draw()}}};
-PAGES.RTS={draw(){title('RETURN TO SERVICE');put(lab(1),1,'FUNCTIONAL SW ID','w');put(row(1),0,'EMU-AW139-FMS','g');put(lab(2),1,'FMS SW VERSION','w');put(row(2),0,'EMULATOR '+(window.APP_VER||'').toString().slice(0,8),'g');put(lab(3),1,'IOP SW VERSION','w');put(row(3),0,'EMULATOR','g');
-    put(lab(4),1,'A/C CONFIG','w');put(row(4),0,'00 00 00 00 00 00','g');put(row(6),0,'<MAINTENANCE','w')},
-  lsk(s,i){if(s==='L'&&i===6)go('MAINT',2)}};
+PAGES.RTS={draw(){title('RETURN TO SERVICE');put(lab(1),3,'ID: EMU7.3','w');put(row(1),2,'FMS: EMULATOR','w','s');put(lab(2),1,'ACDB: 00000000-000-00','w');put(row(6),0,'<MAINTENANCE','w');putR(row(6),'NAV IDENT>','w')},
+  lsk(s,i){if(i!==6)return;if(s==='L')return go('MAINT',2);go('IDENT')}};
 PAGES.MCDUM={draw(){title('MCDU MAINTENANCE');put(row(1),0,'<MCDU STATUS','w');putR(row(5),'PARALLAX>','w');putR(row(6),'RETURN>','w')},
   lsk(s,i){if(s==='L'&&i===1)return go('MCDUST');if(s==='R'&&i===5){X.plxB=F.page;return go('PLX')}if(s==='R'&&i===6)go('MENU')}};
-PAGES.PLX={draw(){title('PARALLAX ADJUST');const p=F.plx||{x:0,y:0};put(row(1),0,'<UP','w');put(row(2),0,'<LEFT','w');putR(row(2),'RIGHT>','w');putC(row(4),'X '+p.x+'  Y '+p.y,'g');put(row(6),0,'<DOWN','w');putR(row(6),'RETURN>','w')},
+PAGES.PLX={draw(){title('PARALLAX ADJUST');put(row(1),0,'<UP','w','l');put(row(2),0,'<LEFT','w','l');putR(row(2),'RIGHT>','w','l');put(row(6),0,'<DOWN','w');putR(row(6),'RETURN>','w')},
   lsk(s,i){const p=F.plx=F.plx||{x:0,y:0};const k=s+i;if(k==='R6'){saveF();return go('MCDUM')}if(k==='L1')p.y=Math.max(-8,p.y-1);else if(k==='L6')p.y=Math.min(8,p.y+1);else if(k==='L2')p.x=Math.max(-8,p.x-1);else if(k==='R2')p.x=Math.min(8,p.x+1);else return;plxApply();draw()}};
 // 同心ノブ（Primus EPIC 10-15）：RADIO ページの枠の値を変える。外側（大）＝上の桁、内側（小）＝下の桁
 function knobTurn(ring,step){if(F.page!=='RADIO'){F.kro=(F.kro||0)+(ring==='o'?step*24:0);F.kri=(F.kri||0)+(ring==='i'?step*24:0);knobUI();return}
@@ -6788,10 +6810,10 @@ function knobInit(){const k=document.getElementById('fmsKnob');if(!k)return;let 
   k.addEventListener('keydown',e=>{const m={ArrowUp:['o',1],ArrowDown:['o',-1],ArrowRight:['i',1],ArrowLeft:['i',-1]}[e.key];if(m){e.preventDefault();knobTurn(m[0],m[1])}});knobUI()}
 function plxApply(){const el=document.getElementById('fmsScr');if(!el)return;const p=F.plx||{x:0,y:0};el.style.transform=p.x||p.y?`translate(${p.x*2}px,${p.y*2}px)`:'';el.style.filter=F.brt&&F.brt!==1?`brightness(${F.brt})`:''}
 // DATA LOAD（クロスロード）と CONFIRM YES／NO（マニュアル 6-204〜6-207）
-PAGES.DLX={draw(){const x=X.dlx||{};title('DATA LOAD');if(x.conf){putC(row(2),'TRANSFER '+x.db,'w');putC(row(3),x.dir+' FMS 2 ?','w');putC(lab(5),'CONFIRM','w');put(row(6),0,'<NO','w');putR(row(6),'YES>','w');return}
-    put(lab(1),1,x.db||'','g');put(row(2),0,'<TO FMS 2','w');put(row(3),0,'<FROM FMS 2','w');putR(row(6),'RETURN>','w')},
+PAGES.DLX={draw(){const x=X.dlx||{};title('DATA LOAD');if(x.conf){putC(lab(1),'CONFIRM TRANSFER OF','w');putC(row(1),x.db,'w');putC(row(2),x.dir==='TO'?'FROM FMS 1':'FROM FMS 2','w');putC(lab(3),x.dir==='TO'?'TO FMS 2':'TO FMS 1','w');put(row(6),0,'<NO','w');putR(row(6),'YES>','w');return}
+    putC(lab(1),'TRANSFER OF','w');putC(row(1),x.db||'','w');put(row(2),0,'<TO FMS 2','w');put(row(3),0,'<FR FMS 2','w');put(row(6),0,'<CLEAR','w');putR(row(6),'MAINTENANCE>','w')},
   lsk(s,i){const x=X.dlx=X.dlx||{};if(x.conf){if(i!==6)return;if(s==='R'){if(F.opm==='SINGLE'||!F.opm)msg('FMS 2 NOT AVAILABLE');else msg('XFR COMPLETE')}x.conf=false;return go('DLOAD')}
-    if(s==='R'&&i===6)return go('DLOAD');if(s==='L'&&(i===2||i===3)){x.dir=i===2?'TO':'FROM';x.conf=true;draw()}}};
+    if(s==='R'&&i===6)return go('MAINT',0);if(s==='L'&&i===6)return go('DLOAD');if(s==='L'&&(i===2||i===3)){x.dir=i===2?'TO':'FROM';x.conf=true;draw()}}};
 
 // 代替飛行場までの経路（ALTERNATE FPL の VIA.TO）
 function altRte(pl){const a=F.altR;return a&&a.k===pl.route.dst+'|'+pl.route.alt?a.rte:''}
@@ -6836,7 +6858,8 @@ function gpsSeq(){const L=legs();const l=L[F.act];if(!l||!l.pos||!F.pos)return;c
 const PROCP=['DSURF','SIDS','DTRANS','DPROC','REVIEW','ARR','ASURF','APPR','ATRANS','STAR','STRANS'];
 function go(p,pg){if(p!=='FPL')F.dirMode=false;if(!PROCP.includes(p)&&F.mod&&PROCP.includes(F.page))F.mod=null;F.page=p;F.pg=pg||0;draw()}
 function key(k){logKey(k);
-  if(F.flash&&(k==='CLR'||k==='CLRL')){F.flash=null;return draw()}if(F.flash&&k==='DEL'){return}F.flash=null;
+  // CLR：今のメッセージを消して、積み上がっている次のメッセージを出す（Primus EPIC 13-4）
+  if(F.flash&&(k==='CLR'||k==='CLRL')){F.flash=k==='CLRL'?null:((F.mq||[]).shift()||null);if(k==='CLRL')F.mq=[];return draw()}if(F.flash&&k==='DEL'){return}F.flash=null;
   if(k.startsWith('LSK')){const s=k[3],i=+k[4];if(!pageOk())return draw();const P=PAGES[F.page];const d0=F._dn||0,sp0=F.sp;if(P&&P.lsk)P.lsk(s,i);
     // 何も起きなかった入力は黙って捨てない（実機と同じく INVALID ENTRY）
     if((F._dn||0)===d0&&sp0.trim()&&F.sp===sp0&&!F.flash)msg('INVALID ENTRY');return}
@@ -6853,8 +6876,8 @@ function key(k){logKey(k);
     case 'SP':if(F.sp.startsWith('*'))return;F.sp=(F.sp+' ').slice(0,W);return draw();
     case '+/-':if(F.sp.startsWith('*'))F.sp='';if(F.sp.endsWith('-'))F.sp=F.sp.slice(0,-1)+'+';else if(F.sp.endsWith('+'))F.sp=F.sp.slice(0,-1)+'-';else F.sp+='-';F.sp=F.sp.slice(0,W);return draw();
     case 'BLANK':return;
-    case 'BRT':F.brt=Math.min(1.3,+((F.brt||1)+0.1).toFixed(2));saveF();return draw();
-    case 'DIM':F.brt=Math.max(0.3,+((F.brt||1)-0.1).toFixed(2));saveF();return draw();
+    case 'BRT':F.brt=Math.min(1.3,+((F.brt||1)+0.1).toFixed(2));F.brtT=Date.now();setTimeout(()=>{if(F.open)draw()},2600);saveF();return draw();
+    case 'DIM':F.brt=Math.max(0.3,+((F.brt||1)-0.1).toFixed(2));F.brtT=Date.now();setTimeout(()=>{if(F.open)draw()},2600);saveF();return draw();
     default:if(F.sp.startsWith('*'))F.sp='';F.sp=(F.sp+k).slice(0,W);draw()}}
 function logKey(k){const now=Date.now();if(!F.t0)F.t0=now;F.log.push({t:now,k,p:F.page+(F.pg?' '+(F.pg+1):''),sp:F.sp});if(F.log.length>2000)F.log.shift();logDraw()}
 const KN={LSKL1:'LSK 1L',LSKL2:'LSK 2L',LSKL3:'LSK 3L',LSKL4:'LSK 4L',LSKL5:'LSK 5L',LSKL6:'LSK 6L',LSKR1:'LSK 1R',LSKR2:'LSK 2R',LSKR3:'LSK 3R',LSKR4:'LSK 4R',LSKR5:'LSK 5R',LSKR6:'LSK 6R',CLRL:'CLR(長押し)'};
@@ -6867,9 +6890,12 @@ function logDraw(){const el=document.getElementById('fmsLog');if(!el||el.hidden)
 const NEED={ORBIT:()=>F.pp,RADIAL:()=>F.pp,PCDR:()=>F.pp,HOLD:()=>F.hp,INTC:()=>X.ic,DTRANS:()=>{const A=ap(plan().route.dep);return A&&plan().proc.sid},STRANS:()=>{const A=ap(plan().route.dst);return A&&plan().proc.star},WINDT:()=>X.wtid&&legs().some(l=>l.id===X.wtid),PWPT:()=>X.pw};
 function pageOk(){const n=NEED[F.page];if(n&&!n()){F.page='FPL';F.pg=0;return false}return true}
 function draw(){F._dn=(F._dn||0)+1;if(!F.open)return;blank();pageOk();const P=PAGES[F.page]||PAGES.FPL;try{P.draw()}catch(e){console.error(e);put(2,0,'PAGE ERROR','a')}try{plxApply()}catch(e){}
-  const sp=F.flash||F.sp;put(13,0,pad(sp,W),'w');// スクラッチパッドのメッセージは白（実機）
-  const html=SCR.map((r,ri)=>{let h='',cur=null,buf='';const flush=()=>{if(buf)h+=`<span class="k${cur}">${esc(buf)}</span>`;buf=''};
-    for(let i=0;i<W;i++){if(r.k[i]!==cur){flush();cur=r.k[i]}buf+=r.c[i]}flush();return `<div class="ln${r.s?' sm':''}${ri===13?' spd':''}">${h}</div>`}).join('');
+  const sp=F.flash||F.sp;put(13,0,pad(sp,W),'w');
+  // BRT／DIM を押したときの明るさのバー（マニュアル 3-7：スクラッチパッドに表示）
+  if(F.brtT&&Date.now()-F.brtT<2500){const n=Math.round(((F.brt||1)-0.3)/0.1);put(13,0,pad('',W),'w');putC(13,'●'.repeat(n)+'○'.repeat(10-n),'g')}// スクラッチパッドのメッセージは白（実機）
+  const html=SCR.map((r,ri)=>{let h='',cur=null,cz=null,buf='';const sm=r.s;
+    const flush=()=>{if(!buf)return;const zc=(cz===1&&!sm)?'zs':(cz===2&&sm)?'zl':'';h+=`<span class="k${cur}">${zc?[...buf].map(ch=>ch===' '?' ':`<i class="${zc}">${esc(ch)}</i>`).join(''):esc(buf)}</span>`;buf=''};
+    for(let i=0;i<W;i++){const z=r.z?r.z[i]:0;if(r.k[i]!==cur||z!==cz){flush();cur=r.k[i];cz=z}buf+=r.c[i]}flush();return `<div class="ln${sm?' sm':''}${ri===13?' spd':''}">${h}</div>`}).join('');
   $('fmsScr').innerHTML=html;lskAlign();
   const lb=$('fmsLink');if(lb){lb.textContent=F.link?'計画：アプリと連動':'計画：練習用';lb.classList.toggle('on',!F.link)}
   simUI();mapDraw();}
@@ -7425,7 +7451,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222133332';
+window.APPV='20261222143124';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
