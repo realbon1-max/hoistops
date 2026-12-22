@@ -5293,7 +5293,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222022148';
+const PGV='20261222032249';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6576,7 +6576,7 @@ PAGES.AIRD={draw(){title('AIR DATA');const alt=lvlFt(PV.get('lvl'))||0;const tas
 
 /* --- SEARCH・SUSPEND・INTERCEPT --- */
 PAGES.SRCH={draw(){title('SEARCH PATTERNS');['SQUARE','SECTOR','LADDER','PARALLEL'].forEach((t,k)=>put(row(k+1),0,'<'+t,'w'));put(row(6),0,'<CANCEL','w')},
-  lsk(s,i){if(s!=='L')return;if(i===6){X.sr=null;return go('FPL',0)}const t=['SQUARE','SECTOR','LADDER','PARALLEL'][i-1];if(!t||!X.sr)return;Object.assign(X.sr,{t,dir:'R',sp:t==='PARALLEL'?1:2,w:t==='SECTOR'?30:t==='PARALLEL'?6:2,len:t==='SECTOR'?10:t==='SQUARE'?16:10,spd:90});go('SRCHD')}};
+  lsk(s,i){if(s!=='L')return;if(i===6){X.sr=null;return go('FPL',0)}const t=['SQUARE','SECTOR','LADDER','PARALLEL'][i-1];if(!t||!X.sr)return;Object.assign(X.sr,{t,dir:'R',sp:t==='PARALLEL'||t==='LADDER'?1:2,w:t==='SECTOR'?30:t==='PARALLEL'||t==='LADDER'?6:2,len:t==='SECTOR'?10:t==='SQUARE'?16:10,spd:90});go('SRCHD')}};
 PAGES.SRCHD={draw(){const r=X.sr;if(!r||!r.t){F.page='SRCH';return PAGES.SRCH.draw()}title(r.t+' SEARCH');put(lab(1),1,'START POS','w');put(row(1),0,r.id,'w');put(lab(2),1,'TURN DIR','w');put(row(2),0,'<','w');put(row(2),1,'LEFT',r.dir==='L'?'g':'w');put(row(2),6,'RIGHT',r.dir==='R'?'g':'w');
     putR(lab(2),(r.t==='LADDER'||r.t==='PARALLEL'?'PTRN TRK':'INIT TRK')+' ','w');putR(row(2),d3(r.trk)+'°','c');
     const lbl={SQUARE:['SPACE<--LEG-->INIT LEN','MAX RADIUS'],SECTOR:['RADIAL SPACE    ANGLE','RADIUS'],LADDER:['LEG SPACE  PTRN WIDTH','PTRN LENGTH'],PARALLEL:['LEG SPACE  PTRN WIDTH','PTRN LENGTH']}[r.t];
@@ -6592,8 +6592,11 @@ PAGES.SRCHD={draw(){const r=X.sr;if(!r||!r.t){F.page='SRCH';return PAGES.SRCH.dr
 function srchPts(S,o,v){const T=(o.trk+v+360)%360;const sg=o.dir==='L'?-1:1;const P=[];let p=S;
   if(o.t==='SQUARE'){let h=T,len=o.sp,k=0;while(P.length<40){p=dest(p,h,len);P.push(p);if(gc(S,p)>o.len)break;h=(h+90*sg+360)%360;k++;if(k%2===0)len+=o.sp}}
   else if(o.t==='SECTOR'){let h=T;for(let k=0;k<9;k++){p=dest(p,h,o.len);P.push(p);h=(h+120*sg+360)%360;if(k%3===2)h=(h+o.w*sg+360)%360}}
-  else if(o.t==='LADDER'){const n=Math.max(1,Math.floor(o.len/o.sp));let side=1;for(let k=0;k<=n;k++){p=dest(p,(T+90*sg*side+360)%360,o.w);P.push(p);if(k<n){p=dest(p,T,o.sp);P.push(p)}side=-side}}
-  else{const n=Math.max(1,Math.floor(o.w/o.sp));let dir=1;for(let k=0;k<=n;k++){p=dest(p,dir>0?T:(T+180)%360,o.len);P.push(p);if(k<n){p=dest(p,(T+90*sg+360)%360,o.sp);P.push(p)}dir=-dir}}
+  // マニュアル 6-157〜6-163：幅は初期針路の線の左右に半分ずつ振る
+  else if(o.t==='LADDER'){const n=Math.max(1,Math.ceil(o.len/o.sp));const R=(T+90*sg+360)%360,Lh=(T-90*sg+360)%360;
+    p=dest(p,R,o.w/2);P.push(p);let side=-1;for(let k=0;k<n;k++){p=dest(p,T,o.sp);P.push(p);p=dest(p,side<0?Lh:R,o.w);P.push(p);side=-side}}
+  else{const n=Math.max(1,Math.floor(o.w/o.sp));const R=(T+90*sg+360)%360,Lh=(T-90*sg+360)%360;
+    p=dest(p,Lh,o.w/2);P.push(p);let dir=1;for(let k=0;k<=n;k++){p=dest(p,dir>0?T:(T+180)%360,o.len);P.push(p);if(k<n){p=dest(p,R,o.sp);P.push(p)}dir=-dir}}
   return P.slice(0,40)}
 // INTERCEPT（マニュアル 11-4〜11-9）：FROM の fix から出る方位線と、TO の fix に入る方位線の交点に *RRxx を入れる
 PAGES.INTC={draw(){const x=X.ic;if(!x){F.page='FPL';return PAGES.FPL.draw()}title('INTERCEPT');put(lab(1),1,'FROM '+x.from,'w');put(row(1),0,(x.r1!=null?d3(x.r1):'---')+'° RAD/CRS'+(x.r1==null?' OR HDG SEL>':''),x.r1!=null?'c':'w');
@@ -7168,7 +7171,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222022149';
+window.APPV='20261222032250';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
