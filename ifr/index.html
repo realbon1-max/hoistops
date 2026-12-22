@@ -5099,7 +5099,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222075041';
+const PGV='20261222080454';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5751,6 +5751,8 @@ PAGES.FPL={draw(){if(F.cal)return calDraw();if(F.mot)return motFplDraw(legs());c
     if(sp==='*DELETE*'){if(patDelete(l))return;if(F.holds[l.id]){delete F.holds[l.id];saveF();F.sp='';return draw()}
       if(l.tmp==='pin'&&F.pins&&F.pins[l.pinOf]){F.pins[l.pinOf]=F.pins[l.pinOf].filter(x=>x!==l.id);if(!F.pins[l.pinOf].length)delete F.pins[l.pinOf];saveF();F.sp='';return draw()}
       if(l.seg==='ENR'&&l.ei!=null){if(flying()&&li===F.act){F.cal={id:l.id,ei:l.ei,li};F.sp='';return draw()}return edit(pl=>enrDelete(pl,l.ei))}return msg('INVALID DELETE')}
+    // RADIAL の waypoint の間には入れられない（マニュアル 6-136）
+    if(s==='L'&&sp&&!sp.startsWith('*')){const pr=L[li-1];if((pr&&pr.tmp==='rad'&&pr.part==='in'&&pr.of===l.id)||(l.tmp==='rad'&&l.part==='out'))return msg('INVALID ENTRY')}
     // fix の挿入（選んだ行の前に入る）
     // 地点//距離（P//D、マニュアル 9-3・旧版 7-20 の VNAV OFFSET）：計画の線に沿って地点から距離の所に *PDxx を置く。/高度 で高度制限も付けられる。
     //  手前か先か（推定・実機未確認）：地点の行に入れると「地点の手前」、地点より後ろの行に入れると「地点の先」
@@ -5796,9 +5798,9 @@ function dirTo(sl,sp,L){if(!F.pos)return msg('NO PPOS');let idx=sl.leg?sl.leg.i:
 // 飛行計画にパターンの一時 waypoint を入れる（RADIAL：*PBDxx、PROCEDURE TURN：*INTxx と折り返し）
 function injectPat(out,v){if(!Object.keys(F.pat||{}).length)return;let n=0,m=0;const res=[];
   for(let i=0;i<out.length;i++){const o=out[i];const pt=(o.pos&&!o.tmp&&F.pat[o.id])||{};
-    if(pt.rad&&pt.rad.inC!=null&&pt.rad.inD&&i>0)res.push({id:'*PBD'+String(++n).padStart(2,'0'),seg:'TMP',tmp:'rad',of:o.id,part:'in',pos:dest(o.pos,(pt.rad.inC+v+180+360)%360,pt.rad.inD),alt:''});
+    if(pt.rad&&pt.rad.inC!=null&&pt.rad.inD&&i>0)res.push({id:pt.rad.inId||'*PBD'+String(++n).padStart(2,'0'),seg:'TMP',tmp:'rad',of:o.id,part:'in',pos:dest(o.pos,(pt.rad.inC+v+180+360)%360,pt.rad.inD),alt:''});
     res.push(o);
-    if(pt.rad&&pt.rad.outC!=null&&pt.rad.outD)res.push({id:'*PBD'+String(++n).padStart(2,'0'),seg:'TMP',tmp:'rad',of:o.id,part:'out',pos:dest(o.pos,(pt.rad.outC+v+360)%360,pt.rad.outD),alt:''});
+    if(pt.rad&&pt.rad.outC!=null&&pt.rad.outD)res.push({id:pt.rad.outId||'*PBD'+String(++n).padStart(2,'0'),seg:'TMP',tmp:'rad',of:o.id,part:'out',pos:dest(o.pos,(pt.rad.outC+v+360)%360,pt.rad.outD),alt:''});
     if(pt.srch){let k=0;srchPts(o.pos,pt.srch,v).forEach(p=>res.push({id:'SP'+String(++k).padStart(3,'0'),seg:'TMP',tmp:'srch',of:o.id,pos:p,alt:''}))}
     if(pt.pt){const nx=out.slice(i+1).find(q=>q.pos);if(nx){const inb=crs(o.pos,nx.pos),ot=(inb+180)%360;const P1=dest(o.pos,ot,ptDist(pt.pt));const bc=(ot+(pt.pt.dir==='L'?-pt.pt.ang:pt.pt.ang)+360)%360;
       res.push({id:'*INT'+String(++m).padStart(2,'0'),seg:'TMP',tmp:'pt',of:o.id,pos:P1,alt:''},{id:'(PT)',seg:'TMP',tmp:'pt',hidden:true,fo:true,of:o.id,pos:dest(P1,bc,ptSpd()/60),alt:''},Object.assign({},o,{rep:true,ei:undefined,tmp:'ptin'}))}}}
@@ -5839,7 +5841,8 @@ PAGES.ORBIT={draw(){const p=F.pp;title('ORBIT');put(lab(1),1,'ORBIT FIX','w');pu
 PAGES.RADIAL={draw(){const p=F.pp;title('RADIAL');put(lab(1),1,'RADIAL FIX','w');put(row(1),0,p.id,'w');put(lab(2),1,'INBOUND','w');putR(lab(2),'OUTBOUND ','w');
     const c=x=>x==null?'---.-°':x.toFixed(1).padStart(5,'0')+'°',d=x=>x==null?'---.-':x.toFixed(1);put(row(2),0,c(p.inC),'c');putR(row(2),c(p.outC),'c');put(lab(3),1,'DIST','w');putR(lab(3),'DIST ','w');put(row(3),0,d(p.inD),'c');putR(row(3),d(p.outD),'c');
     const ok=(p.inC!=null&&p.inD)||(p.outC!=null&&p.outD);if(p.ex)putR(row(6),'DELETE>','w');else{put(row(6),0,'<CLEAR','w');if(ok)putR(row(6),'ACTIVATE>','w')}},
-  lsk(s,i){const p=F.pp;const sp=F.sp.trim();const k=s+i;const sv=()=>({inC:p.inC,inD:p.inD,outC:p.outC,outD:p.outD});
+  lsk(s,i){const p=F.pp;const sp=F.sp.trim();const k=s+i;const sv=()=>{const used=[];Object.values(F.pat||{}).forEach(q=>{if(q.rad){if(q.rad.inId)used.push(q.rad.inId);if(q.rad.outId)used.push(q.rad.outId)}});const nx=()=>{let n=1;while(used.includes('*PBD'+String(n).padStart(2,'0'))||NAV.F['*PBD'+String(n).padStart(2,'0')])n++;const id='*PBD'+String(n).padStart(2,'0');used.push(id);return id};
+      if(p.inC!=null&&p.inD&&!p.inId)p.inId=nx();if(p.outC!=null&&p.outD&&!p.outId)p.outId=nx();return {inC:p.inC,inD:p.inD,outC:p.outC,outD:p.outD,inId:p.inC!=null?p.inId:null,outId:p.outC!=null?p.outId:null}};
     if(k==='L6'&&!p.ex){F.pp=null;return go('FPL',0)}if(k==='R6'){if(p.ex)keepAct(()=>{delete F.pat[p.id].rad});else{if(!((p.inC!=null&&p.inD)||(p.outC!=null&&p.outD)))return;patSave('rad',sv())}F.pp=null;return go('FPL',0)}
     if(!sp)return;const del=sp==='*DELETE*';const v=+sp;const key={L2:'inC',R2:'outC',L3:'inD',R3:'outD'}[k];if(!key)return msg('INVALID ENTRY');
     if(del)p[key]=null;else if(/C$/.test(key)){if(!(v>=0&&v<=360))return msg('INVALID ENTRY');p[key]=v%360}else{if(!(v>0&&v<=99.9))return msg('INVALID ENTRY');p[key]=v}
@@ -6291,12 +6294,12 @@ PAGES.FPLSEL={draw(){title('FLT PLAN SELECT');if(X.conf){putC(row(2),'CONFIRM RE
   lsk(s,i){const sp=F.sp.trim().toUpperCase();
     if(X.conf){if(i!==6)return;if(s==='R'){const f=F.fpls[X.sel];const inv=X.conf==='inv';X.conf=null;edit(pl=>{const E=enrList(f.route.rte);let r=f.route.rte;
         if(inv){const ids=[...E].reverse();r=rteOf(ids.map((e,k)=>({fix:e.fix,via:k===0?'DCT':(ids[k-1].via||'DCT')})))}
-        pl.route={dep:inv?f.route.dst:f.route.dep,dst:inv?f.route.dep:f.route.dst,rte:r,alt:''};pl.proc=clone(EMPTYP)});F.act=1;F.dto=null;return go('FPL',0)}X.conf=null;return draw()}
+        pl.route={dep:inv?f.route.dst:f.route.dep,dst:inv?f.route.dep:f.route.dst,rte:r,alt:''};pl.proc=clone(EMPTYP)});if(f.pat&&!inv){Object.entries(f.pat).forEach(([k,v])=>{F.pat[k]=Object.assign(F.pat[k]||{},clone(v))});saveF()}F.act=1;F.dto=null;return go('FPL',0)}X.conf=null;return draw()}
     if(s==='L'&&i===1&&sp){if(!F.fpls[sp]){X.sfp=sp;return PAGES.FPLLIST.lsk('L',1)}X.sel=sp;F.sp='';return draw()}
     if(s==='L'&&i===6)return go('FPLLIST');if(!X.sel)return;
     if(s==='R'&&(i===1||i===2)){X.conf=i===2?'inv':'act';draw()}}};
 function saveActive(name){if(!/^[A-Z0-9-]{3,10}$/.test(name))return msg('INVALID ENTRY');if(F.fpls[name])return msg('DUPLICATE FLT PLAN NAME');if(flying())return msg('INVALID ENTRY');
-  const pl=activePlan();F.fpls[name]={route:{dep:pl.route.dep,dst:pl.route.dst,rte:pl.route.rte,alt:''},proc:clone(EMPTYP),gs:+PV.get('tas')||120};saveF();F.sp='';msg('FPL SAVED '+name)}
+  const pl=activePlan();F.fpls[name]={route:{dep:pl.route.dep,dst:pl.route.dst,rte:pl.route.rte,alt:''},proc:clone(EMPTYP),gs:+PV.get('tas')||120};{const pr={};const E=enrList(pl.route.rte).map(e=>e.fix);Object.entries(F.pat||{}).forEach(([k,v])=>{if(v.rad&&E.includes(k))pr[k]={rad:clone(v.rad)}});if(Object.keys(pr).length)F.fpls[name].pat=pr}saveF();F.sp='';msg('FPL SAVED '+name)}
 
 /* --- 操縦士の waypoint（PILOT WPT LIST・PILOT WAYPOINT） --- */
 PAGES.WPTLIST={draw(){const o=Object.keys(F.pw).sort();pages(Math.max(1,Math.ceil(o.length/8)));title('PILOT WPT LIST',F.pg,F._pages);put(lab(1),1,'SHOW WAYPOINT','w');put(row(1),0,'-----','w');F._o={};
@@ -7288,7 +7291,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222075042';
+window.APPV='20261222080455';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
