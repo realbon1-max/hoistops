@@ -1171,6 +1171,24 @@ html.fms-on,html.fms-on body{overflow:hidden}
   #fms .fz-sim .fz-sh small{display:none}#fms .fz-tg{display:inline}
   #fms .fz-sim:not(.open)>.fz-sr{display:none}
 }
+/* 地図の下のボタン：文字が折り返さないように。スマホでは小さめにして1行に収める */
+#fms .fz-rng{flex-wrap:nowrap;align-items:center;max-width:calc(100% - 16px)}
+#fms .fz-rng button{white-space:nowrap;flex:0 0 auto}
+@media (max-width:520px){
+  #fms .fz-rng{gap:5px;left:6px;bottom:6px}
+  #fms .fz-rng button{min-width:40px;height:38px;padding:0 8px;font-size:15px;border-radius:7px}
+  #fms .fz-qk{gap:5px;margin-left:2px;padding-left:6px}
+}
+/* スマホ縦：地図の下のボタンは地図に重ねず、地図の下に1列で並べる（等幅・折り返さない） */
+@media (max-width:900px) and (orientation:portrait){
+  #fms .fz-mfd{display:flex;flex-direction:column}
+  #fms #fmsMap{flex:1 1 auto;min-height:0}
+  #fms .fz-rng{position:static;max-width:none;width:100%;box-sizing:border-box;padding:6px;gap:6px;background:#0b1016;border-top:1px solid #26303a}
+  #fms .fz-rng button{flex:1 1 0;min-width:0;height:40px;padding:0 4px;font-size:15px;overflow:hidden;text-overflow:clip}
+  #fms .fz-qk{display:contents}
+  #fms .fz-qk::before{content:none}
+  #fms #fmsQRun,#fms #fmsQRate{flex:1 1 0}
+}
 /*FMSCSS-END*/
 /*RPZCSS-BEGIN*/.rpz{position:sticky;z-index:4;background:var(--paper);margin:-8px 0 8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .rpz[hidden],.rpz-next[hidden]{display:none}
@@ -5081,7 +5099,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222050647';
+const PGV='20261222051325';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6987,7 +7005,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222050648';
+window.APPV='20261222051326';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
