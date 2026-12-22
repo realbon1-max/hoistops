@@ -323,171 +323,49 @@ html[data-theme="simple"] .steps3>li{border-radius:12px}
 /* SIMPLE THEME END */
 /* TACTICAL THEME START */
 /* === TACTICAL MFD THEME (戦闘ヘリ/HUD風) === */
-:root[data-theme="tac"] {
-  /* ベースカラー：漆黒とHUDグリーン */
-  --paper: #000000;      
-  --card: #051005;       /* わずかに緑がかった黒（パネル） */
-  --ink: #4afe00;        /* HUDグリーン（主文字・線） */
-  --muted: #1e701e;      /* 暗い緑（非アクティブ・グリッド） */
-  --line: #144d14;       /* 枠線 */
 
-  /* アクセントカラー */
-  --mag: #ff9900;        /* タクティカルアンバー（経路・重要情報） */
-  --mag-soft: #331f00;
-  --go: #00ff00;         /* 純緑（正常・クリア） */
-  --go-soft: #003300;
-  --cau: #ffcc00;        /* 注意・コーション */
-  --cau-soft: #332900;
-  --no: #ff0000;         /* 警告・レッドアウト */
-  --no-soft: #330000;
-  --sky: #00ccff;        /* シアン（ATC・レーダー） */
-
-  /* マップ系カラーをダークトーンに沈める */
-  --sea: #000814;
-  --land: #0a140a;
-  --coast: #1a4d1a;
-
-  /* フォント：全体的に計器感を強める */
-  --code: 'B612', 'IBM Plex Sans JP', monospace;
-  --body: 'IBM Plex Sans JP', system-ui, sans-serif;
-  
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
 /* --- OVERRIDES FOR TACTICAL LOOK --- */
 /* 背景にうっすらとスキャンライン（走査線）を入れる */
-html[data-theme="tac"] body {
-  background: var(--paper) repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.15),
-    rgba(0, 0, 0, 0.15) 1px,
-    transparent 1px,
-    transparent 2px
-  );
-  color: var(--ink);
-}
+
 /* 角丸を排除し、すべてシャープな矩形に */
-html[data-theme="tac"] * { border-radius: 0 !important; }
+
 /* パネルとカードのスタイリング（枠線とグロー効果） */
-html[data-theme="tac"] .box,
-html[data-theme="tac"] .leg,
-html[data-theme="tac"] .stat,
-html[data-theme="tac"] .scard,
-html[data-theme="tac"] .fstep,
-html[data-theme="tac"] .wxcard,
-html[data-theme="tac"] .appr,
-html[data-theme="tac"] .map,
-html[data-theme="tac"] .tl,
-html[data-theme="tac"] .sidc {
-  background: rgba(5, 16, 5, 0.85);
-  border: 1px solid var(--muted);
-  box-shadow: inset 0 0 10px rgba(74, 254, 0, 0.05);
-}
+
 /* ヘッダー・見出しをすべて大文字化 */
-html[data-theme="tac"] h1,
-html[data-theme="tac"] h2,
-html[data-theme="tac"] h3,
-html[data-theme="tac"] nav.steps button,
-html[data-theme="tac"] .bh {
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-shadow: 0 0 4px rgba(74, 254, 0, 0.3);
-}
+
 /* MFDのベゼルボタン風のタブ */
-html[data-theme="tac"] nav.steps {
-  border-bottom: 2px solid var(--muted);
-  background: var(--paper);
-}
-html[data-theme="tac"] nav.steps button {
-  border: 1px solid transparent;
-  border-bottom: none;
-  color: var(--muted);
-}
-html[data-theme="tac"] nav.steps button[aria-selected="true"] {
-  background: var(--ink);
-  color: #000;
-  border-color: var(--ink);
-  font-weight: 700;
-  box-shadow: 0 0 8px var(--ink);
-}
-html[data-theme="tac"] nav.steps button .n { color: inherit; }
+
+
+
+
 /* 番号の色も連動 */
 
 /* ルートストリップ（ウェイポイント）の強調 */
-html[data-theme="tac"] .leg { border-color: var(--muted); }
-html[data-theme="tac"] .leg:hover { border-color: var(--mag); box-shadow: 0 0 8px var(--mag); }
-html[data-theme="tac"] .leg .icao { color: var(--mag); text-shadow: 0 0 5px rgba(255, 153, 0, 0.5); }
-html[data-theme="tac"] .arrow { background: var(--muted); height: 1px; }
+
+
+
+
 /* 入力フォーム群のハードウェア感 */
-html[data-theme="tac"] input,
-html[data-theme="tac"] select,
-html[data-theme="tac"] textarea {
-  background: #000 !important;
-  border: 1px solid var(--muted) !important;
-  color: var(--ink) !important;
-}
-html[data-theme="tac"] input:focus,
-html[data-theme="tac"] select:focus,
-html[data-theme="tac"] textarea:focus {
-  border-color: var(--ink) !important;
-  box-shadow: 0 0 6px rgba(74, 254, 0, 0.4) !important;
-  outline: none;
-}
+
+
 /* アクションボタン（EXECUTEボタン風） */
-html[data-theme="tac"] button.act {
-  background: transparent;
-  color: var(--mag);
-  border: 1px solid var(--mag);
-  font-weight: 700;
-  text-transform: uppercase;
-}
-html[data-theme="tac"] button.act:hover {
-  background: var(--mag);
-  color: #000;
-  box-shadow: 0 0 12px var(--mag);
-}
-html[data-theme="tac"] button.sub {
-  border-color: var(--muted);
-  color: var(--ink);
-  text-transform: uppercase;
-}
-html[data-theme="tac"] button.sub:hover {
-  background: var(--muted);
-  color: #000;
-}
+
+
+
+
 /* チェックリストなどのトグル類 */
-html[data-theme="tac"] .tgl input[type="checkbox"],
-html[data-theme="tac"] .check input[type="checkbox"] {
-  appearance: none;
-  width: 16px; height: 16px;
-  border: 1px solid var(--ink);
-  background: transparent;
-  position: relative;
-}
-html[data-theme="tac"] .tgl input[type="checkbox"]:checked::after,
-html[data-theme="tac"] .check input[type="checkbox"]:checked::after {
-  content: "";
-  position: absolute;
-  top: 2px; left: 2px; right: 2px; bottom: 2px;
-  background: var(--ink);
-  box-shadow: 0 0 4px var(--ink);
-}
+
+
 /* FMS MCDUのスタイルをさらに本物に近づける */
-html[data-theme="tac"] .mcdu {
-  background: #000;
-  border: 4px solid #1a1a1a;
-  border-top-color: #2a2a2a; border-left-color: #2a2a2a;
-  box-shadow: 5px 5px 15px rgba(0,0,0,0.8);
-}
-html[data-theme="tac"] .mcdu .mt { color: #00ff00; text-shadow: 0 0 3px #00ff00; }
-html[data-theme="tac"] .mr b { color: #00ccff; }
+
+
+
 /* データエントリーカラー */
-html[data-theme="tac"] .keys .sp { background: #111; color: #ff9900; }
+
 /* その他調整 */
-html[data-theme="tac"] .warnbar { border-left-width: 6px; }
-html[data-theme="tac"] .fbar { background: transparent; }
-html[data-theme="tac"] .fob { background: var(--mag); box-shadow: 0 0 4px var(--mag); width: 2px; }
+
+
+
 /* TACTICAL THEME END */
 
 /* TACTICAL UI START */
@@ -497,152 +375,46 @@ html[data-theme="tac"] .fob { background: var(--mag); box-shadow: 0 0 4px var(--
 
 /* --- 1. タイポグラフィ（計器フォントの徹底） --- */
 /* アプリ内の文字を原則等幅フォント（B612等）にし、デジタル計器感を出す */
-html[data-theme="tac"] body,
-html[data-theme="tac"] button,
-html[data-theme="tac"] input,
-html[data-theme="tac"] select,
-html[data-theme="tac"] textarea {
-  font-family: var(--code);
-  text-transform: uppercase; /* 小文字を排除して視認性向上 */
-}
+
 /* ラベル（項目名）は控えめな色で小さく表示 */
-html[data-theme="tac"] label.f,
-html[data-theme="tac"] .f,
-html[data-theme="tac"] .hint,
-html[data-theme="tac"] .note {
-  color: var(--muted) !important;
-  font-size: 11px !important;
-  letter-spacing: 0.05em;
-}
+
 /* --- 2. 入力フォーム（FMS スクラッチパッド風） --- */
 /* 従来の「四角い枠」を廃止し、アンダーラインと背景のハイライトで入力領域を示す */
-html[data-theme="tac"] input,
-html[data-theme="tac"] select,
-html[data-theme="tac"] textarea {
-  background: rgba(0, 30, 0, 0.4) !important;
-  border: none !important;
-  border-bottom: 2px solid var(--muted) !important;
-  color: var(--go) !important; /* 入力値は明るいグリーン */
-  font-size: 15px !important;
-  font-weight: 700;
-  padding: 8px 12px !important;
-  transition: all 0.2s ease-out;
-}
+
 /* フォーカス（選択）時はアンバー（琥珀色）に発光させ、現在入力中であることを強調 */
-html[data-theme="tac"] input:focus,
-html[data-theme="tac"] select:focus,
-html[data-theme="tac"] textarea:focus {
-  background: rgba(255, 153, 0, 0.15) !important;
-  border-bottom: 2px solid var(--mag) !important;
-  color: var(--mag) !important;
-  box-shadow: 0 4px 10px -2px rgba(255, 153, 0, 0.5) !important;
-}
+
 /* 単位表示部分（kt, L, ft/分など）を計器の固定表示風に */
-html[data-theme="tac"] .inp em {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 2px solid var(--muted) !important;
-  color: var(--muted) !important;
-  font-size: 11px !important;
-  padding-left: 4px;
-}
+
 /* --- 3. ボタン（OSB: Option Selection Button 風） --- */
 /* ボタンの両脇にブラケット [ ] を擬似要素で追加し、ベゼルボタン感を出す */
-html[data-theme="tac"] button.act,
-html[data-theme="tac"] button.sub {
-  position: relative;
-  background: transparent !important;
-  border: 1px solid var(--muted) !important;
-  color: var(--ink) !important;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 10px 20px !important;
-  transition: all 0.1s;
-}
-html[data-theme="tac"] button.act {
-  border-color: var(--mag) !important;
-  color: var(--mag) !important;
-}
-html[data-theme="tac"] button.act::before { content: "[ "; opacity: 0.5; margin-right: 4px; }
-html[data-theme="tac"] button.act::after { content: " ]"; opacity: 0.5; margin-left: 4px; }
-html[data-theme="tac"] button.sub::before { content: "< "; opacity: 0.5; margin-right: 4px; }
-html[data-theme="tac"] button.sub::after { content: " >"; opacity: 0.5; margin-left: 4px; }
+
+
+
+
+
+
 /* 押下・ホバー時は全体を反転発光させる */
-html[data-theme="tac"] button.act:hover,
-html[data-theme="tac"] button.act:active {
-  background: var(--mag) !important;
-  color: #000 !important;
-  box-shadow: 0 0 15px var(--mag);
-}
-html[data-theme="tac"] button.sub:hover,
-html[data-theme="tac"] button.sub:active {
-  background: var(--ink) !important;
-  color: #000 !important;
-  box-shadow: 0 0 15px var(--ink);
-}
+
+
 /* --- 4. パネル装飾（HUDのターゲットレティクル風コーナー） --- */
 /* .box (各項目のまとまり) の四隅にターゲットマーカーのような装飾を付与 */
-html[data-theme="tac"] .box {
-  position: relative;
-  background: rgba(0, 10, 0, 0.6) !important;
-  border: 1px solid rgba(74, 254, 0, 0.2) !important;
-  padding: 20px !important;
-}
-html[data-theme="tac"] .box::before,
-html[data-theme="tac"] .box::after {
-  content: "";
-  position: absolute;
-  width: 12px; height: 12px;
-  border: 2px solid var(--ink);
-  opacity: 0.7;
-}
-html[data-theme="tac"] .box::before {
-  top: -1px; left: -1px;
-  border-right: none; border-bottom: none;
-}
-html[data-theme="tac"] .box::after {
-  bottom: -1px; right: -1px;
-  border-left: none; border-top: none;
-}
+
+
+
+
 /* --- 5. レグ（ストリップ）のタクティカル化 --- */
-html[data-theme="tac"] .leg {
-  background: #000 !important;
-  border: 1px solid var(--muted) !important;
-  border-left: 3px solid var(--ink) !important; /* 左側を太線にしてリスト感を強調 */
-}
-html[data-theme="tac"] .leg.alt {
-  border-left: 3px dashed var(--mag) !important;
-}
-html[data-theme="tac"] .leg .icao {
-  font-size: 28px !important;
-  color: #fff !important;
-  text-shadow: 0 0 4px var(--ink);
-}
-html[data-theme="tac"] .leg .nm,
-html[data-theme="tac"] .leg .role {
-  color: var(--ink) !important;
-  opacity: 0.7;
-}
+
+
+
+
 /* --- 6. チェックボックス（アーミングスイッチ風） --- */
-html[data-theme="tac"] .tgl input[type="checkbox"],
-html[data-theme="tac"] .check input[type="checkbox"] {
-  border: 2px solid var(--muted) !important;
-  border-radius: 0 !important;
-  width: 18px; height: 18px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-html[data-theme="tac"] .tgl input[type="checkbox"]:checked,
-html[data-theme="tac"] .check input[type="checkbox"]:checked {
-  background: var(--no) !important; /* 選択時は警告色/アンバーに変更して状態を明示 */
-  border-color: var(--no) !important;
-  box-shadow: 0 0 8px var(--no);
-}
+
+
 /* --- 7. スクロールバーのサイバー化（Webkitブラウザ用） --- */
-html[data-theme="tac"] ::-webkit-scrollbar { width: 8px; height: 8px; }
-html[data-theme="tac"] ::-webkit-scrollbar-track { background: #000; border-left: 1px solid var(--line); }
-html[data-theme="tac"] ::-webkit-scrollbar-thumb { background: var(--muted); }
-html[data-theme="tac"] ::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+
+
+
+
 /* TACTICAL UI END */
 /* === briefing summary / phase nav (all themes) === */
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
@@ -735,8 +507,8 @@ nav.groups .bdg{position:absolute;top:7px;right:9px}
 .acsec>summary .acs-x{font-size:13px;color:var(--sky);font-weight:700}
 .acsec[open]>summary .acs-x::after{content:"（閉じる）"}
 .acsec[open]>summary{margin-bottom:8px}
-html[data-theme="ace"] .acsec>summary{background:linear-gradient(180deg,var(--card2),var(--card));border-top:2px solid var(--line2)}
-html[data-theme="ace"] .acsec>summary .acs-t{font-family:var(--head);letter-spacing:.04em;color:var(--gold)}
+
+
 .airacw{padding:0!important}
 .airacw>summary{list-style:none;display:flex;gap:8px;align-items:center;padding:10px 12px;cursor:pointer;min-height:44px;font-weight:700;font-size:13.5px}
 .airacw>summary::-webkit-details-marker{display:none}
@@ -744,8 +516,8 @@ html[data-theme="ace"] .acsec>summary .acs-t{font-family:var(--head);letter-spac
 .airacw>summary .ic{width:18px;height:18px;flex:0 0 auto}
 .airacw p{margin:0;padding:0 12px 12px;font-size:13px}
 .airacw[open] .more{display:none}
-html[data-theme="ace"] .warnbar.airacw{background:var(--cau-soft);border:1px solid rgba(242,193,78,.45);border-top:2px solid var(--cau);color:var(--ink)}
-html[data-theme="ace"] .airacw>summary .ic{stroke:var(--cau)}
+
+
 .regask{border-color:var(--cau)!important}
 .warnbar.airacw{background:var(--cau-soft);border-color:var(--cau);color:var(--ink)}
 .atcref{font-size:12px}.zhint{font-size:12px}.bub small{font-size:11.5px}.tlseg small{font-size:11px}.mr small{font-size:11px}.leg .role,.leg .nm,.leg .edit{font-size:11.5px}
@@ -797,7 +569,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height
 .flkoku.bad{border-color:var(--cau);background:var(--cau-soft)}
 .flkoku small{display:block;color:var(--muted);font-size:12px}
 .flk2{display:flex;flex-wrap:wrap;gap:4px 16px}
-html[data-theme="ace"] .flchips span{background:#0A1626;border-color:var(--line2);color:var(--ink)}
+
 .rmkt{margin-top:8px}
 .rmkh{font-size:12.5px;color:var(--muted);margin-bottom:6px}
 .rmkc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
@@ -811,13 +583,13 @@ html[data-theme="ace"] .flchips span{background:#0A1626;border-color:var(--line2
 .fplogi{border:1px solid var(--line);background:var(--card)}
 .fplogi>summary{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 12px;cursor:pointer;min-height:44px}
 .fplogi[open]{padding-bottom:10px}.fplogi>.fpltxt,.fplogi>.row{margin-left:12px;margin-right:12px}
-html[data-theme="ace"] .rmkb{background:#0A1626;border-color:var(--line2);border-radius:0}
-html[data-theme="ace"] .fplogi{background:linear-gradient(180deg,var(--card2),var(--card));border-color:var(--line2)}
+
+
 tr.lead td{background:var(--paper);font-size:13px;padding:7px 10px;border-left:3px solid transparent}
 tr.lead small{color:var(--muted)}
 .leadi{display:inline-block;width:20px;font-weight:800;color:var(--mag);font-size:16px}
 td.hdgc b{font-variant-numeric:tabular-nums;white-space:nowrap}td.hdgc small{white-space:nowrap}
-html[data-theme="ace"] tr.lead td{background:#0A1626;color:var(--ink)}
+
 
 /* press feedback / selected / toast */
 button,.act,.sub{transition:transform .08s ease,filter .12s ease,background-color .15s ease}
@@ -859,164 +631,115 @@ tr.lead.tt.sum td{font-size:13.5px}
 .fsh .atcn{width:auto!important;min-width:24px;padding:0 6px;border-radius:12px!important}
 /* summary END */
 /* === ACE THEME（ナイト／オリジナル） === */
-:root[data-theme="ace"]{
-  --paper:#070E1A;--card:#0F1C2E;--card2:#132641;--ink:#E9EEF4;--muted:#93A4B8;--line:#22385A;--line2:#2B4469;
-  --mag:#FF8A1F;--mag-soft:#3A220C;--go:#3FD17F;--go-soft:#0E3122;--cau:#F2C14E;--cau-soft:#382D10;
-  --no:#FF5A4E;--no-soft:#3E1512;--sky:#5EC8FF;--sea:#0A1A2C;--land:#18263A;--coast:#3B5677;
-  --gold:#F2C14E;--burn:#FF8A1F;--burn-hi:#FFB061;--hud:#5EC8FF;--on-burn:#0A0F18;
-  --lift:0 6px 18px rgba(0,0,0,.38),0 1px 0 rgba(255,255,255,.03) inset;
-  --ease:cubic-bezier(.16,1,.3,1);
-  --code:'B612','IBM Plex Sans JP',system-ui,sans-serif;
-  --head:'Saira Condensed','IBM Plex Sans JP',system-ui,sans-serif;
-  --body:'IBM Plex Sans JP','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;
-  color-scheme:dark;background:var(--paper)}
-html[data-theme="ace"] body{caret-color:var(--burn);
-  background:
-    radial-gradient(1100px 460px at 50% -160px,rgba(255,138,31,.16),transparent 62%),
-    repeating-linear-gradient(0deg,rgba(94,200,255,.03) 0 1px,transparent 1px 40px),
-    repeating-linear-gradient(90deg,rgba(94,200,255,.03) 0 1px,transparent 1px 40px),
-    var(--paper);
-  min-height:100vh}
+
+
 /* 見出し */
-html[data-theme="ace"] h1,html[data-theme="ace"] h2,html[data-theme="ace"] h3{font-family:var(--head);letter-spacing:.04em;text-wrap:balance}
-html[data-theme="ace"] h2{font-size:21px;color:#fff;display:flex;align-items:center;gap:10px;margin:28px 0 10px}
-html[data-theme="ace"] h2:first-child{margin-top:4px}
-html[data-theme="ace"] h2::before{content:"";width:18px;height:10px;flex:0 0 auto;
-  background:linear-gradient(135deg,transparent 0 30%,var(--burn) 30% 50%,transparent 50% 65%,var(--burn) 65% 85%,transparent 85%)}
-html[data-theme="ace"] h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
-html[data-theme="ace"] h3{color:var(--gold);font-size:15px;margin:20px 0 8px}
-html[data-theme="ace"] .bh{color:var(--gold);letter-spacing:.04em}
-html[data-theme="ace"] .bh::before{width:8px;height:12px;background:var(--burn);clip-path:polygon(0 0,45% 0,100% 50%,45% 100%,0 100%,55% 50%)}
-html[data-theme="ace"] p.hint,html[data-theme="ace"] .note{color:var(--muted)}
+
+
+
+
+
+
+
+
+
 /* ヘッダー */
-html[data-theme="ace"] header.top{position:relative;padding:12px 16px;
-  background:linear-gradient(100deg,var(--card) 0%,rgba(15,28,46,.82) 70%,rgba(255,138,31,.10) 100%);
-  border:1px solid var(--line);border-top:2px solid var(--burn);box-shadow:var(--lift);
-  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
-html[data-theme="ace"] header.top::after{content:"";position:absolute;right:0;bottom:0;width:120px;height:5px;
-  background:repeating-linear-gradient(135deg,var(--gold) 0 8px,transparent 8px 16px);opacity:.65}
-html[data-theme="ace"] header.top h1{font-size:28px;font-weight:700;line-height:1.05;color:#fff;display:flex;align-items:center;gap:10px}
-html[data-theme="ace"] header.top h1::before{content:"";width:46px;height:22px;flex:0 0 auto;background:center/contain no-repeat
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 44'%3E%3Cg fill='%23F2C14E'%3E%3Cpath d='M46 4 52 16 46 40 40 16Z'/%3E%3Cpath d='M41 18 2 10 6 16 30 22 4 20 9 26 38 27Z'/%3E%3Cpath d='M51 18 90 10 86 16 62 22 88 20 83 26 54 27Z'/%3E%3C/g%3E%3Ccircle cx='46' cy='18' r='4' fill='%23FF8A1F'/%3E%3C/svg%3E")}
-html[data-theme="ace"] .airac{font-family:var(--code);letter-spacing:.04em;color:var(--hud)}
-html[data-theme="ace"] .airac b{color:var(--gold)}
+
+
+
+
+
+
 /* タブ */
-html[data-theme="ace"] nav.steps{background:rgba(7,14,26,.94);border-bottom:1px solid var(--line2);gap:2px;padding:6px 0 0;scrollbar-width:none}
-html[data-theme="ace"] nav.steps::-webkit-scrollbar{display:none}
-html[data-theme="ace"] nav.steps button{font-family:var(--head);letter-spacing:.06em;font-weight:600;color:var(--muted);
-  background:linear-gradient(180deg,#12223A,#0C1828);border:none;
-  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:18px;padding-right:18px;
-  transition:color .18s var(--ease),background-color .18s var(--ease)}
-html[data-theme="ace"] nav.steps button:not([aria-selected="true"]):hover{color:#fff;background:linear-gradient(180deg,#183052,#10203A)}
-html[data-theme="ace"] nav.steps button[aria-selected="true"]{color:var(--on-burn);background:linear-gradient(180deg,var(--burn-hi),var(--burn))}
-html[data-theme="ace"] nav.steps button[aria-selected="true"] svg{color:var(--on-burn);stroke:var(--on-burn)}
+
+
+
+
+
+
 /* カード：HUDブラケット */
-html[data-theme="ace"] .box,html[data-theme="ace"] .stat,html[data-theme="ace"] .scard,html[data-theme="ace"] .fstep,
-html[data-theme="ace"] .wxcard,html[data-theme="ace"] .appr,html[data-theme="ace"] .sidc,html[data-theme="ace"] .hero,
-html[data-theme="ace"] .atcs,html[data-theme="ace"] .fpltxt{
-  position:relative;background:linear-gradient(180deg,var(--card2),var(--card));
-  border:1px solid var(--line);border-radius:0;box-shadow:var(--lift)}
-html[data-theme="ace"] .box{
-  background-image:
-    linear-gradient(var(--hud),var(--hud)),linear-gradient(var(--hud),var(--hud)),
-    linear-gradient(var(--hud),var(--hud)),linear-gradient(var(--hud),var(--hud)),
-    linear-gradient(180deg,var(--card2),var(--card));
-  background-size:14px 2px,2px 14px,14px 2px,2px 14px,100% 100%;
-  background-position:0 0,0 0,100% 100%,100% 100%,0 0;background-repeat:no-repeat}
+
+
 /* 状態色は左の太線ではなく上辺2pxで示す */
-html[data-theme="ace"] .stat{border-top:2px solid var(--burn)}
-html[data-theme="ace"] .hero{border-top:2px solid var(--hud)}
-html[data-theme="ace"] .wxcard{border-top:2px solid var(--sky)}
-html[data-theme="ace"] .fpltxt{border-top:2px solid var(--burn);font-variant-numeric:tabular-nums}
-html[data-theme="ace"] .scard{border-top:2px solid var(--muted)}
-html[data-theme="ace"] .scard.go{border-color:var(--line);border-top-color:var(--go)}
-html[data-theme="ace"] .scard.cau{border-color:var(--line);border-top-color:var(--cau)}
-html[data-theme="ace"] .scard.no{border-color:var(--line);border-top-color:var(--no)}
-html[data-theme="ace"] .atcs{border-left-color:var(--line) !important;border-top:2px solid var(--ph,var(--ink))}
-html[data-theme="ace"] .warnbar{border:1px solid rgba(255,90,78,.45);border-top:2px solid var(--no);background:var(--no-soft)}
-html[data-theme="ace"] .msg{border:1px solid rgba(255,90,78,.45);border-top:2px solid var(--no)}
-html[data-theme="ace"] .msg.cau{border-color:rgba(242,193,78,.4);border-top-color:var(--cau)}
-html[data-theme="ace"] .msg.ok{border-color:rgba(63,209,127,.4);border-top-color:var(--go)}
-html[data-theme="ace"] .atcref{border-left-width:1px;border-left-color:var(--line2);background:#0A1626}
-html[data-theme="ace"] .pitem{border-left-width:1px}
-html[data-theme="ace"] .stat .v{color:#fff;font-variant-numeric:tabular-nums}
-html[data-theme="ace"] .stat .k{font-family:var(--head);letter-spacing:.06em}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ストリップ */
-html[data-theme="ace"] .leg{background:linear-gradient(180deg,var(--card2),#0D1A2C);border:1px solid var(--line);border-top:2px solid var(--hud);
-  transition:border-color .18s var(--ease)}
-html[data-theme="ace"] .leg:first-child{border-top-color:var(--go)}
-html[data-theme="ace"] .leg.alt{border-top:2px dashed var(--cau)}
-html[data-theme="ace"] .leg:hover{border-color:var(--line2)}
-html[data-theme="ace"] .leg .icao{font-family:var(--head);font-size:34px;letter-spacing:.04em;color:#fff}
-html[data-theme="ace"] .leg .role{font-family:var(--head);letter-spacing:.1em;color:var(--gold)}
-html[data-theme="ace"] .leg .wx{font-variant-numeric:tabular-nums}
-html[data-theme="ace"] .arrow{color:var(--burn)}
+
+
+
+
+
+
+
+
 /* 入力 */
-html[data-theme="ace"] input,html[data-theme="ace"] select,html[data-theme="ace"] textarea{
-  background:#081322 !important;color:#fff !important;border:1px solid var(--line2) !important;border-radius:0 !important;font-family:var(--code)}
-html[data-theme="ace"] input::placeholder,html[data-theme="ace"] textarea::placeholder{color:#7F93AB;opacity:1}
-html[data-theme="ace"] input:hover,html[data-theme="ace"] select:hover,html[data-theme="ace"] textarea:hover{border-color:#3A5A86 !important}
-html[data-theme="ace"] input:focus,html[data-theme="ace"] select:focus,html[data-theme="ace"] textarea:focus{
-  outline:none;border-color:var(--hud) !important;box-shadow:0 0 0 2px rgba(94,200,255,.28)}
-html[data-theme="ace"] input:disabled,html[data-theme="ace"] select:disabled,html[data-theme="ace"] textarea:disabled{opacity:.5;cursor:not-allowed}
-html[data-theme="ace"] input[type="checkbox"],html[data-theme="ace"] input[type="radio"]{accent-color:var(--burn)}
+
+
+
+
+
+
 /* ボタン（斜めカット：フォーカス枠は内側に描いて切れないように） */
-html[data-theme="ace"] button.act,html[data-theme="ace"] a.act{display:inline-block;text-decoration:none;font-family:var(--head);letter-spacing:.08em;font-weight:700;
-  color:var(--on-burn) !important;background:linear-gradient(180deg,var(--burn-hi),var(--burn)) !important;border:none;border-radius:0;
-  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:10px 20px;
-  transition:filter .15s var(--ease),transform .15s var(--ease)}
-html[data-theme="ace"] button.act:hover,html[data-theme="ace"] a.act:hover{filter:brightness(1.1)}
-html[data-theme="ace"] button.act:active,html[data-theme="ace"] a.act:active{transform:translateY(1px);filter:brightness(.95)}
-html[data-theme="ace"] button.sub,html[data-theme="ace"] a.sub{font-family:var(--head);letter-spacing:.05em;color:var(--hud) !important;background:rgba(94,200,255,.06);
-  border:1px solid var(--line2) !important;border-radius:0 !important;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);padding-left:14px;padding-right:14px;
-  transition:background-color .15s var(--ease),color .15s var(--ease)}
-html[data-theme="ace"] button.sub:hover,html[data-theme="ace"] a.sub:hover{background:rgba(94,200,255,.14);color:#fff !important}
-html[data-theme="ace"] button.sub:active{transform:translateY(1px)}
-html[data-theme="ace"] button:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
-html[data-theme="ace"] button:focus-visible,html[data-theme="ace"] a:focus-visible,html[data-theme="ace"] nav.steps button:focus-visible{
-  outline:2px solid #fff;outline-offset:-4px}
-html[data-theme="ace"] .chip{border-radius:0 !important;background:rgba(242,193,78,.12) !important;color:var(--gold) !important;border:1px solid rgba(242,193,78,.4) !important}
-html[data-theme="ace"] ol.steps3>li{border-left-color:var(--line2)}
-html[data-theme="ace"] ol.steps3>li::before{background:var(--burn) !important;color:var(--on-burn) !important;border-color:var(--burn) !important;font-family:var(--head)}
+
+
+
+
+
+
+
+
+
+
+
 /* 表・地図 */
-html[data-theme="ace"] th{color:var(--gold);font-family:var(--head);letter-spacing:.04em}
-html[data-theme="ace"] td{font-variant-numeric:tabular-nums}
-html[data-theme="ace"] .map,html[data-theme="ace"] .tl{border:1px solid var(--line);border-radius:0;background:var(--sea)}
-html[data-theme="ace"] a{color:var(--hud);text-underline-offset:3px}
-html[data-theme="ace"] .disc{color:var(--muted);border-top-color:var(--line2)}
+
+
+
+
+
 /* ブラウザ部品 */
-html[data-theme="ace"]{scrollbar-color:var(--line2) #081322}
-html[data-theme="ace"] ::-webkit-scrollbar{width:8px;height:8px}
-html[data-theme="ace"] ::-webkit-scrollbar-track{background:#081322}
-html[data-theme="ace"] ::-webkit-scrollbar-thumb{background:var(--line2)}
-html[data-theme="ace"] ::-webkit-scrollbar-thumb:hover{background:#3A5A86}
-html[data-theme="ace"] ::selection{background:var(--burn);color:#000}
-@media (prefers-reduced-motion:reduce){html[data-theme="ace"] *{transition:none !important}}
-html[data-theme="ace"] nav.groups button{font-family:var(--head);letter-spacing:.06em;font-size:15px;background:linear-gradient(180deg,#12223A,#0C1828);border:1px solid var(--line);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
-html[data-theme="ace"] nav.groups button.on{color:var(--on-burn);background:linear-gradient(180deg,var(--burn-hi),var(--burn));border-color:var(--burn);box-shadow:none}
-html[data-theme="ace"] nav.groups button.on .ic{stroke:var(--on-burn)}
-html[data-theme="ace"] nav.groups button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-html[data-theme="ace"] nav.steps button{min-height:40px;font-size:14px}
-html[data-theme="ace"] nav.steps button[aria-selected="true"]{color:#fff;background:linear-gradient(180deg,#1C3558,#132641);box-shadow:inset 0 -2px 0 var(--burn)}
-html[data-theme="ace"] nav.steps button[aria-selected="true"] svg{color:var(--burn);stroke:var(--burn)}
-html[data-theme="ace"] .verdict{background:linear-gradient(180deg,var(--card2),var(--card));border-top:2px solid var(--line2);box-shadow:var(--lift)}
-html[data-theme="ace"] .verdict.v-go{border-top-color:var(--go)}
-html[data-theme="ace"] .verdict.v-cau{border-top-color:var(--cau)}
-html[data-theme="ace"] .verdict.v-no{background:linear-gradient(180deg,#4A1814,var(--no-soft));border-color:rgba(255,90,78,.5);border-top-color:var(--no)}
-html[data-theme="ace"] .verdict .vt{font-family:var(--head);font-size:26px;letter-spacing:.04em;color:#fff}
-html[data-theme="ace"] .verdict .vr{font-family:var(--head);font-size:20px;letter-spacing:.06em;color:var(--hud)}
-html[data-theme="ace"] .bi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:0}
-html[data-theme="ace"] .bi.s-no{border-color:rgba(255,90,78,.55)}
-html[data-theme="ace"] .bi .bl{font-family:var(--head);font-size:16px;letter-spacing:.04em;color:#fff}
-html[data-theme="ace"] .bi .bln{border-color:var(--line2);color:var(--hud);border-radius:0}
-html[data-theme="ace"] .sumempty{background:linear-gradient(180deg,var(--card2),var(--card));border:1px dashed var(--line2)}
-html[data-theme="ace"] .leg.add.need{border:1px solid rgba(242,193,78,.55);border-top:2px solid var(--cau);background:linear-gradient(180deg,#2E2610,#1C1A10)}
-@media (max-width:640px){
-  html[data-theme="ace"] nav.groups{background:rgba(7,14,26,.97);border-top:1px solid var(--line2)}
-  html[data-theme="ace"] nav.groups button{clip-path:none;background:none;border:none;color:var(--muted);font-size:12.5px}
-  html[data-theme="ace"] nav.groups button.on{background:none;color:var(--burn);box-shadow:inset 0 3px 0 var(--burn)}
-  html[data-theme="ace"] nav.groups button.on .ic{stroke:var(--burn)}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* ACE THEME END */
 
 
@@ -1064,7 +787,7 @@ nav.groups button svg.ic{width:22px;height:22px}nav.groups button{font-size:16px
   header.top h1::before{width:30px!important;height:15px!important}
   header.top .airac{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
   header.top>.row{flex:0 0 auto;flex-direction:column;align-items:stretch;gap:4px!important}
-  html[data-theme="ace"] header.top>.row{margin-right:8px}
+  
   header.top>.row button{font-size:11.5px!important;padding:5px 8px!important;min-height:32px!important;min-width:0!important}
   html[data-grp]:not([data-grp="plan"]) .strip{gap:4px}
   html[data-grp]:not([data-grp="plan"]) .leg .wx2 .wvc{display:none}
@@ -1091,21 +814,21 @@ nav.groups button svg.ic{width:22px;height:22px}nav.groups button{font-size:16px
 :root[data-theme="simple"]{--r:8px;--note:#4F5D6B;--chev:#5F6E7C}
 :root[data-theme="light"]{--r:3px;--note:#43586A;--chev:#566B7D}
 :root[data-theme="dark"]{--r:4px;--note:#B2C2CF;--chev:#94A8B8;color-scheme:dark}
-:root[data-theme="tac"]{--r:0px;--note:#4FD24F;--chev:#4afe00;color-scheme:dark}
-:root[data-theme="ace"]{--r:2px;--note:#B4C3D3;--chev:#FF8A1F;color-scheme:dark}
+
+
 
 /* ---------- 注釈の読みやすさ ---------- */
 .note,.stripnote,.pnote,.airac,small.calc,.disc{font-size:max(var(--fs-note),12px);line-height:var(--lh-note);color:var(--note)}
 p.hint,.empty{font-size:13px;line-height:var(--lh-note);color:var(--note)}
 label.f{color:var(--note)}
-html[data-theme="tac"] .note,html[data-theme="tac"] .hint,html[data-theme="tac"] .stripnote,html[data-theme="tac"] .airac,html[data-theme="tac"] label.f,html[data-theme="tac"] .f,html[data-theme="tac"] .disc,html[data-theme="tac"] .pnote{color:var(--note)!important;font-size:12px!important;line-height:1.55}
-html[data-theme="tac"] p.hint{font-size:12.5px!important}
+
+
 
 /* ---------- ボタン：主（.act）・副（.sub）・テキスト（.txt）。形は共通、色はモードの既存の色 ---------- */
 button.act,a.act,button.sub,a.sub{min-height:var(--btn-h);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1.3;padding:8px 14px;border-radius:var(--r);box-sizing:border-box;text-align:center;white-space:normal}
 button.txt,a.txt{min-height:var(--btn-h);display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:14px;color:var(--sky);background:none;border:none;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-:root[data-theme="tac"] button.txt,:root[data-theme="tac"] a.txt{color:var(--sky)}
-:root[data-theme="ace"] button.txt,:root[data-theme="ace"] a.txt{color:var(--hud)}
+
+
 button.act:focus-visible,button.sub:focus-visible,button.txt:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 /* 長い文字のチップ：省略せずに2列以上で折り返す */
 .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px}
@@ -1118,8 +841,8 @@ select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;paddi
 select::-ms-expand{display:none}
 input[type="datetime-local"],input[type="date"],input[type="time"]{min-height:var(--btn-h);border-radius:var(--r);font-family:var(--code);letter-spacing:.02em}
 input[type="datetime-local"]::-webkit-calendar-picker-indicator{opacity:.85;cursor:pointer}
-:root[data-theme="tac"] input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(64%) sepia(100%) saturate(1200%) hue-rotate(60deg)}
-:root[data-theme="ace"] input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(62%) sepia(90%) saturate(1500%) hue-rotate(350deg)}
+
+
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea{border-radius:var(--r)}
 
 /* 飛行場の選択：検索できる一覧 */
@@ -1128,7 +851,7 @@ button.appk{font:inherit;font-size:14px;text-align:left;min-height:var(--btn-h);
   background-image:linear-gradient(45deg,transparent 50%,var(--chev) 50%),linear-gradient(135deg,var(--chev) 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 button.appk .appk-t{overflow:hidden;text-overflow:ellipsis}
 button.appk.ph{color:var(--note)}
-:root[data-theme="tac"] button.appk{background-color:#000;border-color:var(--line);color:var(--ink)}
+
 #appkSheet{position:fixed;inset:0;z-index:300;display:none;background:rgba(0,0,0,.45)}
 #appkSheet.on{display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 6vh) 12px 12px}
 #appkSheet .pane2{width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -1145,7 +868,7 @@ button.appk.ph{color:var(--note)}
 
 /* ---------- ヘッダーと段階ナビを固定 ---------- */
 header.top{position:sticky!important;top:0;z-index:40;background:var(--paper);padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:8px;margin-top:-8px}
-:root[data-theme="ace"] header.top{background:linear-gradient(100deg,var(--card) 0%,rgba(15,28,46,.95) 70%,rgba(40,30,22,.95) 100%),var(--paper);padding-top:12px}
+
 header.top .hbtns{display:flex!important;flex-direction:row!important;gap:6px!important;flex-wrap:nowrap!important;align-items:center!important;flex:0 0 auto}
 header.top .hbtns button{white-space:nowrap}
 header.top .hbtns button .hic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1156,13 +879,13 @@ header.top .hbtns button .hic{width:18px;height:18px;flex:0 0 auto;fill:none;str
   header.top{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
   header.top>div:first-child{min-width:0;flex:1}
   header.top h1{font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  :root[data-theme="ace"] header.top h1{font-size:16px!important;gap:6px!important}
-  :root[data-theme="ace"] header.top h1::before{width:30px!important;height:15px!important}
+  
+  
   header.top .airac{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
   header.top .hbtns{gap:4px}
   header.top .hbtns button{flex-direction:column;gap:1px;min-width:48px;min-height:44px;padding:4px 6px!important;font-size:10.5px!important;line-height:1.1}
   header.top .hbtns button .bl2{display:none}
-  :root[data-theme="tac"] header.top .hbtns button::before,:root[data-theme="tac"] header.top .hbtns button::after{display:none!important;content:none!important}
+  
 }
 
 /* ---------- 表示モードのメニュー ---------- */
@@ -1180,8 +903,8 @@ header.top .hbtns button .hic{width:18px;height:18px;flex:0 0 auto;fill:none;str
 /* ---------- 空き状態 ---------- */
 .empty.es{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px dashed var(--line);background:var(--card);border-radius:var(--r);color:var(--ink);font-size:14px;line-height:1.6}
 .empty.es .esic{width:34px;height:34px;flex:0 0 auto;fill:none;stroke:var(--sky);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
-:root[data-theme="tac"] .empty.es .esic{stroke:var(--ink)}
-:root[data-theme="ace"] .empty.es .esic{stroke:var(--burn)}
+
+
 .empty.es .est{flex:1;min-width:0}
 .empty.es .est p{margin:0 0 10px;color:var(--ink)}
 
@@ -1195,22 +918,22 @@ header.top .hbtns button .hic{width:18px;height:18px;flex:0 0 auto;fill:none;str
 .accbar[aria-expanded="true"]{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .acc-body.acc-closed{display:none!important}
 .accbar[aria-expanded="true"]+.acc-body{border-top:none}
-:root[data-theme="ace"] .accbar{background:linear-gradient(180deg,var(--card2),var(--card));border-top:2px solid var(--line2)}
-:root[data-theme="ace"] .accbar .at{font-family:var(--head);letter-spacing:.04em;color:var(--gold)}
-:root[data-theme="tac"] .accbar{background:#000;border-color:var(--line)}
-:root[data-theme="tac"] .accbar .ax{color:var(--sky)}
+
+
+
+
 
 /* ---------- 計算ツールの枠 ---------- */
 .calcframe{border:1px solid var(--line);background:var(--card);border-radius:var(--r);overflow:hidden;max-width:100%}
 .calcframe .calcbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ink)}
 .calcframe .calcbar::before{content:"//";font-family:var(--code);color:var(--mag)}
-:root[data-theme="tac"] .calcframe .calcbar::before{color:var(--ink)}
-:root[data-theme="ace"] .calcframe .calcbar{font-family:var(--head);letter-spacing:.04em;color:var(--gold);background:linear-gradient(180deg,var(--card2),var(--card))}
-:root[data-theme="ace"] .calcframe .calcbar::before{color:var(--burn)}
+
+
+
 .calcframe #calcHost{border:none!important;background:transparent!important;overflow:hidden;max-width:100%}
 #calcHost iframe{display:block;width:100%!important;max-width:100%;border:0}
-:root[data-theme="tac"] .calcframe{position:relative}
-:root[data-theme="ace"] .calcframe{position:relative;box-shadow:var(--lift)}
+
+
 /* 各モードの個別指定より優先して、押しやすい高さをそろえる */
 html[data-theme] button.act,html[data-theme] a.act,html[data-theme] button.sub,html[data-theme] a.sub,html[data-theme] button.txt{min-height:var(--btn-h)}
 label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){min-height:40px;align-items:center}
@@ -1219,7 +942,7 @@ label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){min-height:40
   html[data-theme] nav.steps button{flex-direction:column!important;gap:3px!important;padding:7px 4px 6px!important;min-height:52px}
   html[data-theme] nav.steps button .tlab{white-space:nowrap;font-size:11.5px;line-height:1.15;letter-spacing:0}
   html[data-theme] nav.steps button svg.ic{width:24px!important;height:24px!important}
-  :root[data-theme="ace"] header.top h1::before{display:none}
+  
 }
 
 /* ---------- ルート・機体の見出し：大きさと太さをそろえ、アイコンを付ける ---------- */
@@ -1229,13 +952,13 @@ label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){min-height:40
 #p-route .fhic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:var(--sky);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="light"] #p-route .fhic{stroke:var(--mag)}
 :root[data-theme="dark"] #p-route .fhic{stroke:var(--mag)}
-:root[data-theme="tac"] #p-route .fhic{stroke:var(--ink)}
-:root[data-theme="tac"] #p-route .fh{color:var(--ink)!important;font-size:13.5px!important}
-:root[data-theme="ace"] #p-route .fhic{stroke:var(--burn)}
-:root[data-theme="ace"] #p-route .fh{color:var(--gold)!important;font-family:var(--head)}
+
+
+
+
 /* 中くらいの幅（iPad縦など）でも、ヘッダーの題名がつぶれないように */
 @media (max-width:900px){header.top .hbtns button .bl2{display:none}
-  :root[data-theme="tac"] header.top .hbtns button::before,:root[data-theme="tac"] header.top .hbtns button::after{display:none!important;content:none!important}
+  
   header.top>div:first-child{min-width:0;flex:1}}
 
 small.utcsub{display:block;margin-top:3px;font-family:var(--code);font-size:12.5px;color:var(--note);letter-spacing:.02em}
@@ -1243,11 +966,11 @@ small.utcsub{display:block;margin-top:3px;font-family:var(--code);font-size:12.5
 .blist .bl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .blist .bpic{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:var(--sky);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="light"] .blist .bpic,:root[data-theme="dark"] .blist .bpic{stroke:var(--mag)}
-:root[data-theme="tac"] .blist .bpic{stroke:var(--ink)}
-:root[data-theme="ace"] .blist .bpic{stroke:var(--burn)}
+
+
 /* ERC(エンルートチャート)準拠の航空路色 */
 :root{--ercR:#225789;--ercC:#AD4C28;--ercS:#0A91DA}
-:root[data-theme="ace"],:root[data-theme="tac"],:root[data-theme="dark"]{--ercR:#6FA8E0;--ercC:#E0875C;--ercS:#4FC3F7}
+:root[data-theme="dark"]{--ercR:#6FA8E0;--ercC:#E0875C;--ercS:#4FC3F7}
 /* 入力欄の高さをそろえる（ラベルが2行でも欄の位置が下でそろう） */
 :is(.grid:has(#depMode),.grid:has(#arrRule))>label.f:not([style*="none"]){display:flex;flex-direction:column}
 :is(.grid:has(#depMode),.grid:has(#arrRule))>label.f>:is(select,input){margin-top:auto}
@@ -1301,16 +1024,16 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper{padding:4px 0
 input[type="datetime-local"]::-webkit-datetime-edit-year-field,input[type="datetime-local"]::-webkit-datetime-edit-month-field,input[type="datetime-local"]::-webkit-datetime-edit-day-field,input[type="datetime-local"]::-webkit-datetime-edit-hour-field,input[type="datetime-local"]::-webkit-datetime-edit-minute-field{padding:6px 3px}
 #tabs button,#groups button{min-height:44px}
 /* 3. タクティカル：小さい文字・ラベル・単位・プレースホルダを読みやすい緑に（AA 4.5:1 以上） */
-:root[data-theme="tac"]{--muted:#3DB83D}
-:root[data-theme="tac"] ::placeholder{color:#3A9F3A!important;opacity:1!important}
-:root[data-theme="tac"] .inp em,:root[data-theme="tac"] label.f,:root[data-theme="tac"] .hint,:root[data-theme="tac"] .note{color:var(--muted)}
-:root[data-theme="tac"] .tag[style*="#9A6508"],:root[data-theme="ace"] .tag[style*="#9A6508"]{color:#E0A63A!important}
-:root[data-theme="tac"] [style*="color:var(--red,#c00)"],:root[data-theme="ace"] [style*="color:var(--red,#c00)"]{color:#FF6B6B!important}
-:root[data-theme="tac"] .phase>div[style*="--mag"],:root[data-theme="ace"] .phase>div[style*="--mag"]{color:#111!important}
+
+
+
+
+
+
 .tlseg[style*="#6B7B88"]{background:#55636E!important}
 /* 3. ナイト：灰青の小さい文字・プレースホルダを明るく（AA 4.5:1 以上） */
-:root[data-theme="ace"]{--muted:#AAB9CA;--note:#C2CFDC}
-html[data-theme="ace"] input::placeholder,html[data-theme="ace"] textarea::placeholder,:root[data-theme="ace"] ::placeholder{color:#97AAC0!important;opacity:1!important}
+
+
 html body header.top #resetBtn,html body header.top #fmBtn,html body header.top #themeBtn{min-height:44px!important;min-width:44px!important}
 .accbar .as,.as{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
 @media (min-width:641px){header.top>div:first-child{flex:1 1 auto;min-width:0}}
@@ -4904,7 +4627,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 /* ===== 飛行モード：ForeFlight 風の見た目（見た目だけ。機能は上の定義のまま） ===== */
 #fm{--fmBg:#070D14;--fmPan:rgba(8,14,22,.86);--fmPan2:rgba(8,14,22,.55);--fmLn:rgba(150,180,210,.22);--fmInk:#FFFFFF;--fmLab:#8DA3B8;--fmSky:#7CC4FF;--fmA:#1F8BFF;--fmA2:#0F5FC2;--fmWarn:#FFC23D;--fmAlert:#FF4D5E;--fmMag:#E046C6;
   background:var(--fmBg);font-family:'Saira Condensed','IBM Plex Sans JP','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;font-weight:600}
-:root[data-theme="tac"] #fm{--fmBg:#000;--fmPan:rgba(0,6,2,.88);--fmPan2:rgba(0,6,2,.55);--fmLn:rgba(110,190,130,.25);--fmInk:#D8F5DF;--fmLab:#6E9C7E;--fmSky:#8CF0A6;--fmA:#2FB45A;--fmA2:#1E7A3C;--fmWarn:#E6C24A;--fmAlert:#E5535E;--fmMag:#C65AB8}
+
 #fm #fmMap{background:#1A2633}
 /* 上：計器ストリップ */
 #fm #fmTop{padding:env(safe-area-inset-top,0px) 0 0;gap:0;flex-wrap:nowrap;align-items:stretch;background:var(--fmPan);border-bottom:1px solid var(--fmLn);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -4988,12 +4711,12 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 /* ---- VFR用レイヤー・3D（ONのときだけ描く） ---- */
 #fmVfr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:var(--vOp)}
 #fm{--vTwr:#4FA8FF;--vOth:#E25CCB;--vNav:#5DB0FF;--vFix:#E6EDF4;--vAwy:#8FC3EE;--vHalo:rgba(3,8,15,.92);--vOp:.95}
-:root[data-theme="tac"] #fm{--vTwr:#5FCB86;--vOth:#B46AAB;--vNav:#5FCB86;--vFix:#A9CCB3;--vAwy:#4C8F62;--vHalo:rgba(0,0,0,.92);--vOp:.72}
+
 :root[data-theme="dark"] #fm{--vOp:.82}
 #fmVfr text{font-weight:700;paint-order:stroke;stroke:var(--vHalo);stroke-width:3.2px;stroke-linejoin:round;letter-spacing:.02em}
 #fmVfr .tw{fill:var(--vTwr)}#fmVfr .ot{fill:var(--vOth)}#fmVfr .nv{fill:var(--vNav)}#fmVfr .fx{fill:var(--vFix)}#fmVfr .aw{fill:var(--vAwy)}
 #fm{--vCta:#9BE07A;--vAcc:#46D3C3;--vAca:#AFC0D2;--vCtr:#5AAEFF;--vIz:#E25CCB;--vPca:#9C7BFF;--vTrn:#FFD23D;--vMil:#FF9A3D;--vRst:#FF5A6A}
-:root[data-theme="tac"] #fm{--vCta:#7FAF6A;--vAcc:#4FA88F;--vAca:#7E9A88;--vCtr:#5FCB86;--vIz:#B46AAB;--vPca:#8C86C8;--vTrn:#C9B347;--vMil:#C98A4A;--vRst:#C85A62}
+
 #fmVfr .as{stroke-width:1.7;fill-opacity:.09;stroke-linejoin:round}
 #fmVfr .as.CTR{stroke:var(--vCtr);fill:var(--vCtr);stroke-dasharray:7 4}#fmVfr .as.IZ{stroke:var(--vIz);fill:var(--vIz);stroke-dasharray:7 4}
 #fmVfr .as.PCA{stroke:var(--vPca);fill:var(--vPca);stroke-width:2.2}#fmVfr .as.TRN{stroke:var(--vTrn);fill:var(--vTrn);fill-opacity:.07}
@@ -5036,7 +4759,7 @@ load();bind();navInit();airacCheck();show(S.tab||(S.route.dep&&S.route.dst?'sum'
 #fm #fmVfrM .vi.on{border-color:var(--fmA)}
 #fm #fmVfrM p{margin:8px 2px 0;font-size:11.5px;line-height:1.55;color:var(--fmLab)}
 #fm.d3{background:linear-gradient(180deg,#3E5F82 0,#14283C 120px,#0B1420 260px)}
-:root[data-theme="tac"] #fm.d3{background:linear-gradient(180deg,#0E2416 0,#000 200px)}
+
 #fm #fm3dMap{position:absolute;inset:0;display:none;background:#0B1420}#fm.d3 #fm3dMap{display:block}#fm #fm3dLbl{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}#fm.d3 #fm3dLbl{display:block}#fm3dLbl div{position:absolute;font:700 12px/1.15 system-ui,sans-serif;white-space:nowrap;text-shadow:0 0 3px #000,0 0 2px #000}#fm3dLbl i{font-style:normal;font-weight:400;font-size:10px}#fm.d3 #fmMap{visibility:hidden}
 #fm #fm3dMap .maplibregl-ctrl-attrib{display:none}
 #fm.d3 #fmSvg .sc{display:none}
@@ -5293,7 +5016,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222032606';
+const PGV='20261222032819';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -7171,7 +6894,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222032606';
+window.APPV='20261222032819';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
