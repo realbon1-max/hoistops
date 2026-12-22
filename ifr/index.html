@@ -1349,12 +1349,12 @@ html.fms-on,html.fms-on body{overflow:hidden}
 #fms .fz-fk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 #fms .k.bl{background:linear-gradient(#4a4f55,#373b40);pointer-events:none}
 #fms .k{min-height:40px;border-radius:6px;border:1px solid #15181b;background:linear-gradient(#5a6067,#3d4247);color:#f4f6f8;font-weight:700;font-size:12.5px;line-height:1.05;padding:2px}
-#fms .fz-kp{display:grid;grid-template-columns:1fr auto;gap:8px}
-#fms .fz-alg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-#fms .fz-nu{display:grid;grid-template-columns:auto auto;gap:6px;align-content:start}
-#fms .fz-nug{display:grid;grid-template-columns:repeat(3,44px);gap:4px;align-content:start}
-#fms .fz-spc{display:grid;grid-template-columns:44px;gap:4px;align-content:start}
-#fms .k.al,#fms .k.nu{min-height:36px;font-size:14px;background:linear-gradient(#e9ecef,#c6cbd0);color:#111;border-color:#7d848b}
+#fms .fz-kp{display:grid;grid-template-columns:6fr 4fr;gap:10px;align-items:start;max-width:620px;margin:0 auto;width:100%}
+#fms .fz-alg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#fms .fz-nu{display:grid;grid-template-columns:3fr 1fr;gap:5px;align-content:start}
+#fms .fz-nug{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
+#fms .fz-spc{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start}
+#fms .k.al,#fms .k.nu{min-height:0;aspect-ratio:1/1;width:100%;max-width:58px;justify-self:center;font-size:clamp(12px,3.6vw,16px);background:linear-gradient(#e9ecef,#c6cbd0);color:#111;border-color:#7d848b}
 #fms .k.fn2{background:linear-gradient(#5a6067,#3d4247);color:#fff;font-size:12px}
 #fms .fz-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 #fms .fz-mfd{flex:1;min-height:0;min-width:0;position:relative;background:#05080a;border-radius:12px;border:1px solid #26303a;overflow:hidden}
@@ -1409,7 +1409,7 @@ html.fms-on,html.fms-on body{overflow:hidden}
   #fms .fz-bar button{padding:0 9px;font-size:12px}
   #fms .fz-bez{grid-template-columns:28px 1fr 28px}
   #fms .fz-scr{font-size:clamp(11px,3.9vw,16px)}
-  #fms .fz-nug{grid-template-columns:repeat(3,36px)}#fms .fz-spc{grid-template-columns:36px}#fms .fz-kp{gap:6px}}
+  #fms .fz-kp{gap:8px}#fms .fz-alg,#fms .fz-nug,#fms .fz-spc,#fms .fz-nu{gap:4px}}
 
 @media (max-width:420px){header.top{grid-template-columns:1fr!important;row-gap:6px}header.top>span.row{justify-self:end;grid-column:1!important;grid-row:2!important}header.top>div:first-child{grid-column:1!important}header.top .airac{grid-row:3!important;grid-column:1!important}}
 
@@ -1424,6 +1424,10 @@ html.fms-on,html.fms-on body{overflow:hidden}
 #fms .fz-gs{display:inline-flex;align-items:center;gap:4px}#fms .fz-gs input{width:64px;min-height:34px;border-radius:8px;border:1px solid #4b535b;background:#0f1215;color:#fff;font:inherit;padding:0 6px}
 #fms .fz-st{color:#9fe7a5;font:12px/1.3 ui-monospace,Menlo,monospace}
 #fms #fmsMap .vm{fill:none;stroke:#efe6c4;stroke-width:1.6}#fms #fmsMap .vt{fill:#efe6c4;font:600 12px ui-monospace,Menlo,monospace}
+#fms .k.nu{border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+#fms .k.al{border-radius:5px}
+#fms .k.al.fn2{font-size:clamp(10px,2.9vw,13px)}
+#fms .fz-spc .k.nu{width:91%}
 /*FMSCSS-END*/
 /*RPZCSS-BEGIN*/.rpz{position:sticky;z-index:4;background:var(--paper);margin:-8px 0 8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .rpz[hidden],.rpz-next[hidden]{display:none}
@@ -5289,7 +5293,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222013522';
+const PGV='20261222014716';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -7135,7 +7139,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222013522';
+window.APPV='20261222014716';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
