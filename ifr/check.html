@@ -67,6 +67,8 @@ main{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
 .vb.ng[aria-pressed="true"]{background:var(--ng);border-color:var(--ng);color:#fff}
 #memo{flex:1 1 260px;min-height:40px;height:40px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:8px}
 .nav{display:inline-flex;gap:6px}
+.unc{flex:1 1 100%;background:#FFF4D6;border:1px solid #E0A800;color:#5C4300;border-radius:4px;padding:6px 10px;font-size:12.5px;line-height:1.5}.unc b{font-family:var(--code)}.unc[hidden]{display:none}
+.ub{display:inline-block;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FFF4D6;border:1px solid #E0A800;border-radius:8px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .kbd{font:11.5px var(--code);color:var(--muted)}
@@ -105,6 +107,7 @@ main{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
     <button type="button" data-f="all" aria-pressed="true">すべて</button>
     <button type="button" data-f="todo">未確認</button>
     <button type="button" data-f="ng">要修正</button>
+    <button type="button" data-f="unc" title="アプリが推定・補完・近似した手順">不確定</button>
   </div>
   <div class="seg" role="group" aria-label="表示" id="view">
     <button type="button" data-v="both" aria-pressed="true">並べる</button>
@@ -131,6 +134,7 @@ main{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
       </section>
     </div>
     <div class="verdict">
+      <div class="unc" id="unc" hidden></div>
       <span class="name" id="pname"></span>
       <button type="button" class="vb ok" id="vOk" aria-pressed="false">合っている</button>
       <button type="button" class="vb ng" id="vNg" aria-pressed="false">おかしい</button>
@@ -142,6 +146,7 @@ main{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
 </main>
 <div class="toast" id="toast"></div>
 <script src="check.js"></script>
+<script src="uncertain.js"></script>
 <script src="pgeo.js"></script>
 <script>
 (function(){
@@ -156,22 +161,24 @@ let ST={};try{ST=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){ST={}}
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 const nsp=s=>String(s).replace(/\s+/g,' ').trim();
 const key=(a,p)=>a+'|'+p[0]+'|'+p[1];
+const CU=window.CKU||{};const unc=(a,p)=>CU[key(a,p)]||null;
 let apt=null,idx=0,filt='all',page=0,showLbl=true;
 
 // ---- 空港の選択
 const APTS=Object.keys(CK);
 const byR={};for(const a of APTS){(byR[CK[a].r]=byR[CK[a].r]||[]).push(a)}
 const RG=CKR.filter(r=>byR[r]).concat(Object.keys(byR).filter(r=>!CKR.includes(r)));
-function aptOpts(){$('aptSel').innerHTML=RG.map(r=>'<optgroup label="'+esc(r||'その他')+'">'+byR[r].map(a=>{const P=CK[a].P;const n=P.filter(p=>ST[key(a,p)]).length;const ng=P.filter(p=>(ST[key(a,p)]||{}).s==='ng').length;return '<option value="'+a+'">'+a+' '+esc(CK[a].n)+'　'+n+'/'+P.length+(ng?'　要修正'+ng:'')+'</option>'}).join('')+'</optgroup>').join('');if(apt)$('aptSel').value=apt}
+function aptOpts(){$('aptSel').innerHTML=RG.map(r=>'<optgroup label="'+esc(r||'その他')+'">'+byR[r].map(a=>{const P=CK[a].P;const n=P.filter(p=>ST[key(a,p)]).length;const ng=P.filter(p=>(ST[key(a,p)]||{}).s==='ng').length;const nu=P.filter(p=>unc(a,p)&&!ST[key(a,p)]).length;return '<option value="'+a+'">'+a+' '+esc(CK[a].n)+'　'+n+'/'+P.length+(ng?'　要修正'+ng:'')+(nu?'　不確定'+nu:'')+'</option>'}).join('')+'</optgroup>').join('');if(apt)$('aptSel').value=apt}
 function prog(){let n=0,ok=0,ng=0;for(const a of APTS)for(const p of CK[a].P){n++;const s=(ST[key(a,p)]||{}).s;if(s==='ok')ok++;else if(s==='ng')ng++}
-  $('prog').innerHTML='<span>確認 <b>'+(ok+ng)+'</b> / '+n+'</span><span class="ok">合っている <b>'+ok+'</b></span><span class="ng">要修正 <b>'+ng+'</b></span>'}
+  let nu=0,nuL=0;for(const a of APTS)for(const p of CK[a].P)if(unc(a,p)){nu++;if(!ST[key(a,p)])nuL++}
+  $('prog').innerHTML='<span>確認 <b>'+(ok+ng)+'</b> / '+n+'</span><span class="ok">合っている <b>'+ok+'</b></span><span class="ng">要修正 <b>'+ng+'</b></span><span title="アプリが推定・補完・近似した手順">不確定（未確認） <b>'+nuL+'</b> / '+nu+'</span>'}
 
 // ---- 方式の一覧
-function visible(){const P=CK[apt].P;return P.map((p,i)=>i).filter(i=>{const s=(ST[key(apt,P[i])]||{}).s;return filt==='all'||(filt==='todo'&&!s)||(filt==='ng'&&s==='ng')})}
+function visible(){const P=CK[apt].P;return P.map((p,i)=>i).filter(i=>{const s=(ST[key(apt,P[i])]||{}).s;return filt==='all'||(filt==='todo'&&!s)||(filt==='ng'&&s==='ng')||(filt==='unc'&&unc(apt,P[i]))})}
 function list(){const P=CK[apt].P;const V=visible();let h='',last='';const os=[];
   for(const i of V){const p=P[i];if(p[0]!==last){h+='<h3>'+KN[p[0]]+'</h3>';last=p[0]}const s=(ST[key(apt,p)]||{}).s||'';
-    h+='<button type="button" data-i="'+i+'"'+(i===idx?' aria-current="true"':'')+'><span class="dot '+s+'"></span><span>'+esc(p[1]||'（名前なし）')+'</span></button>';
-    os.push('<option value="'+i+'">'+(s==='ok'?'✓ ':s==='ng'?'✗ ':'・')+KN[p[0]]+'　'+esc(p[1]||'（名前なし）')+'</option>')}
+    h+='<button type="button" data-i="'+i+'"'+(i===idx?' aria-current="true"':'')+'><span class="dot '+s+'"></span><span>'+esc(p[1]||'（名前なし）')+(unc(apt,p)?'<span class="ub">不確定</span>':'')+'</span></button>';
+    os.push('<option value="'+i+'">'+(s==='ok'?'✓ ':s==='ng'?'✗ ':'・')+KN[p[0]]+'　'+esc(p[1]||'（名前なし）')+(unc(apt,p)?'（不確定）':'')+'</option>')}
   if(!V.length)h='<p style="padding:12px;color:var(--muted);font-size:13px">この絞り込みに当てはまる方式はありません。</p>';
   $('list').innerHTML=h;$('procSel').innerHTML=os.join('');if(V.includes(idx))$('procSel').value=idx;
   const c=$('list').querySelector('[aria-current="true"]');if(c)c.scrollIntoView({block:'nearest'})}
@@ -225,7 +232,7 @@ $('pages').onclick=e=>{const b=e.target.closest('[data-pg]');if(b){page=+b.datas
 $('chartBox').onclick=e=>{const cb=$('chartBox');const on=!cb.classList.contains('zoom');const r=cb.getBoundingClientRect();const fx=(e.clientX-r.left+cb.scrollLeft)/cb.scrollWidth,fy=(e.clientY-r.top+cb.scrollTop)/cb.scrollHeight;cb.classList.toggle('zoom',on);if(on){cb.scrollLeft=fx*cb.scrollWidth-cb.clientWidth/2;cb.scrollTop=fy*cb.scrollHeight-cb.clientHeight/2}};
 
 // ---- 判定
-function verdict(){const p=CK[apt].P[idx];const v=ST[key(apt,p)]||{};$('pname').textContent=apt+'　'+KN[p[0]]+'　'+(p[1]||'（名前なし）');
+function verdict(){const p=CK[apt].P[idx];const v=ST[key(apt,p)]||{};const u=unc(apt,p);const ub=$('unc');ub.hidden=!u;if(u)ub.innerHTML='<b>不確定</b>（アプリが推定・補完・近似した所があります。チャートと見比べてください）<br>'+u.map(x=>'<b>'+esc(x.n)+'</b>：'+esc(x.why)).join('<br>');$('pname').textContent=apt+'　'+KN[p[0]]+'　'+(p[1]||'（名前なし）');
   document.querySelector('.verdict').classList.toggle('ng',v.s==='ng'||!!v.m);$('vOk').setAttribute('aria-pressed',v.s==='ok');$('vNg').setAttribute('aria-pressed',v.s==='ng');$('memo').value=v.m||'';
   const G=pgOf(apt,p);const q=G&&QN[G.q];$('qb').innerHTML=q?'<span class="qb '+q[0]+'">'+q[1]+'</span>':''}
 function setS(s){const k=key(apt,CK[apt].P[idx]);const v=ST[k]||{};if(v.s===s){delete v.s}else v.s=s;v.t=Date.now();if(!v.s&&!v.m)delete ST[k];else ST[k]=v;save();verdict();list();prog();aptOpts();if(v.s==='ok')setTimeout(()=>move(1),150)}
@@ -237,13 +244,16 @@ function show(i){idx=i;page=0;$('chartBox').classList.remove('zoom');$('chartBox
 function move(d){const V=visible();if(!V.length)return;let j=V.indexOf(idx);if(j<0)j=d>0?-1:V.length;j+=d;
   if(j>=0&&j<V.length)return show(V[j]);
   // 空港の端まで来たら次の空港へ
-  const all=RG.flatMap(r=>byR[r]);const ai=all.indexOf(apt)+(d>0?1:-1);if(ai<0||ai>=all.length)return;setApt(all[ai],d>0?'first':'last')}
+  // 空港の端まで来たら、絞り込みに当てはまる方式がある次の空港へ
+  const all=RG.flatMap(r=>byR[r]);const has=a=>CK[a].P.some(p=>{const s=(ST[key(a,p)]||{}).s;return filt==='all'||(filt==='todo'&&!s)||(filt==='ng'&&s==='ng')||(filt==='unc'&&unc(a,p))});
+  let ai=all.indexOf(apt);do{ai+=d>0?1:-1}while(ai>=0&&ai<all.length&&!has(all[ai]));if(ai<0||ai>=all.length)return;setApt(all[ai],d>0?'first':'last')}
 function setApt(a,where){apt=a;$('aptSel').value=a;const V=visible();const P=CK[a].P;let i=0;if(V.length)i=where==='last'?V[V.length-1]:V[0];list();show(i)}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('aptSel').onchange=e=>setApt(e.target.value);
 $('procSel').onchange=e=>show(+e.target.value);
 $('list').onclick=e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)};
-$('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;for(const x of $('filt').children)x.setAttribute('aria-pressed',x===b);list()};
+$('filt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;for(const x of $('filt').children)x.setAttribute('aria-pressed',x===b);
+  if(filt==='unc'&&!visible().length){const a=RG.flatMap(r=>byR[r]).find(a=>CK[a].P.some(p=>unc(a,p)));if(a)return setApt(a)}list()};
 $('view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;for(const x of $('view').children)x.setAttribute('aria-pressed',x===b);$('panes').className='panes'+(b.dataset.v==='both'?'':' v-'+b.dataset.v);try{localStorage.setItem(SK+'-view',b.dataset.v)}catch(e){}setTimeout(fit,0)};
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){move(1);e.preventDefault()}else if(e.key==='ArrowLeft'){move(-1);e.preventDefault()}else if(e.key==='1')setS('ok');else if(e.key==='2'){setS('ng');$('memo').focus();e.preventDefault()}});
 function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1800)}
