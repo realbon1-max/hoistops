@@ -1163,15 +1163,8 @@ html.fms-on,html.fms-on body{overflow:hidden}
   #fms .fz-bar>*{flex:0 0 auto}#fms .fz-bar .sp{display:none}
   #fms .fz-bar b{font-size:14px}
   #fms .fz-bar button{min-height:36px;padding:0 10px;font-size:12.5px;white-space:nowrap}
-  /* MCDU の画面（LSK 付き）は上に残し、下へスクロールするとキーの代わりに地図が見える */
-  #fms .fz-body{gap:0}
-  #fms .fz-mcdu{display:contents}
-  #fms .fz-bez,#fms .fz-fk,#fms .fz-kp{background:#33383e;padding:8px 10px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
-  #fms .fz-bez{position:sticky;top:0;z-index:3;border-radius:14px 14px 0 0;box-shadow:0 6px 10px -6px #000c}
-  #fms .fz-fk{padding-top:4px}
-  #fms .fz-kp{border-radius:0 0 14px 14px;margin-bottom:8px}
+  /* エミュレーターの欄は地図の下へ畳んで置く（MCDU のすぐ下に地図） */
   #fms .fz-sim{order:0}
-  #fms .fz-mfd{flex:0 0 max(260px,calc(100dvh - var(--fzScrH,330px) - var(--fzBarH,48px) - 70px))}
   #fms .fz-qk{display:inline-flex}
   #fms .fz-rng button{min-width:44px}
   #fms .fz-sim .fz-sh{cursor:pointer;min-height:32px;align-items:center}
@@ -5088,7 +5081,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222045618';
+const PGV='20261222050045';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6993,7 +6986,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222045619';
+window.APPV='20261222050046';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
