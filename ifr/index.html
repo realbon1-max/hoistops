@@ -1465,7 +1465,7 @@ html.rpzmv-lock,html.rpzmv-lock body{overflow:hidden}
 .rpzmv-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .rpzmv-top>b{font-size:14px;color:var(--ink)}
 .rpzmv-st{font-size:12px;font-weight:700;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpzmv-st.bad{color:var(--no)}.rpzmv-st.miss{color:var(--cau)}.rpzmv-st.ok{color:var(--go)}
-.rpzmv-set,.rpzmv-x{font:inherit;font-size:13px;min-height:40px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.rpzmv-set,.rpzmv-x{font:inherit;font-size:13px;min-height:40px;padding:4px 10px;white-space:nowrap;flex:none;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .rpzmv-top>b{white-space:nowrap}.rpzmv-x{font-weight:700}
 .rpzmv-strip .rpz-h{display:none}
 .rpzmv-body{flex:1 1 auto;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
@@ -5267,7 +5267,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222012416';
+const PGV='20261222013014';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6961,6 +6961,9 @@ const short=s=>String(s||'').replace(/-RNAV$/,'').replace(/ DEPARTURE| ARRIVAL/,
 const appS=n=>String(n||'').replace(/ or (LOC|LDA|NDB|VOR)( [A-Z])?/,'').replace(/\s*\(.*\)/,'').replace(/RWY\s*/,'').replace(/\s+/g,'');
 const pl=a=>{let d=0;for(let i=1;i<a.length;i++)if(a[i-1]&&a[i])d+=gc(a[i-1],a[i]);return d};
 const fp=f=>{try{return fixPos(f)}catch(e){return null}};
+// 公示直行経路か航空路で直接つながっているか
+function linked(a,b){if(!a||!b)return false;if(a===b)return true;try{const D=window.DIR||(typeof DIR!=='undefined'?DIR:null);if(D&&((D[a]||[]).some(d=>d.to===b)||(D[b]||[]).some(d=>d.to===a)))return true}catch(e){}
+  try{const R=(typeof NAV!=='undefined'&&NAV.R)||{};for(const k in R){const P=R[k].p;const i=P.indexOf(a);if(i>=0&&(P[i+1]===b||P[i-1]===b))return true}}catch(e){}return false}
 
 // 今の計画の状態を調べる
 function state(){const P=procSel();const R=S.route;const A=ap(R.dep),B=ap(R.dst);let C=null;try{C=routeCalc()}catch(e){}
@@ -6980,9 +6983,9 @@ function state(){const P=procSel();const R=S.route;const A=ap(R.dep),B=ap(R.dst)
   // つながりの確認
   const gaps=[];
   const sidEnd=C&&C.sid&&C.sid.sidEnd||'';
-  if(!vfrD&&P.sid&&sidEnd&&pts.length&&sidEnd!==pts[0]&&!pts.includes(sidEnd)){const a=fp(sidEnd),b=fp(pts[0]);gaps.push({at:'sid',a,b,from:sidEnd,to:pts[0],d:a&&b?gc(a,b):null,msg:'SID の出口から航空路の最初の fix まで、公示されていない直行になっています'});p.sid.bad=p.enr.bad=true}
+  if(!vfrD&&P.sid&&sidEnd&&pts.length&&sidEnd!==pts[0]&&!pts.includes(sidEnd)&&!linked(sidEnd,pts[0])){const a=fp(sidEnd),b=fp(pts[0]);gaps.push({at:'sid',a,b,from:sidEnd,to:pts[0],d:a&&b?gc(a,b):null,msg:'SID の出口から航空路の最初の fix まで、公示されていない直行になっています'});p.sid.bad=p.enr.bad=true}
   const last=pts[pts.length-1];let stE=null;try{const E=entriesFor(B.star||[],P.star);stE=[...E.rw,...E.tr][P.starE||0]}catch(e){}const st0=stE&&stE[1]&&stE[1][0];
-  if(!vfrA&&starOn&&st0&&last&&st0!==last&&!pts.includes(st0)){const a=fp(last),b=fp(st0);gaps.push({at:'star',a,b,from:last,to:st0,d:a&&b?gc(a,b):null,msg:'航空路の最後の fix から STAR の入口まで、公示されていない直行になっています'});p.enr.bad=p.star.bad=true}
+  if(!vfrA&&starOn&&st0&&last&&st0!==last&&!pts.includes(st0)&&!linked(last,st0)){const a=fp(last),b=fp(st0);gaps.push({at:'star',a,b,from:last,to:st0,d:a&&b?gc(a,b):null,msg:'航空路の最後の fix から STAR の入口まで、公示されていない直行になっています'});p.enr.bad=p.star.bad=true}
   const starEnd=starFx[starFx.length-1];
   if(!vfrA&&starOn&&x&&starEnd&&appFx.length&&!appFx.includes(starEnd)&&!(C.arr.appFix||[]).some(f=>f[0]===starEnd)){const a=fp(starEnd),b=fp(appFx[0]);gaps.push({at:'app',a,b,from:starEnd,to:appFx[0],d:a&&b?gc(a,b):null,msg:'STAR の終わりが進入方式の fix につながっていません'});p.star.bad=p.app.bad=true}
   // 距離の帯（出発〜SID出口／航空路／STAR／進入）
@@ -7073,7 +7076,7 @@ function mvRender(st){const o=mvEl();const body=o.querySelector('.rpzmv-body');c
   if(mb&&mb.parentNode!==body){body.querySelectorAll('#mapBox').forEach(x=>{if(x!==mb)x.remove()});body.appendChild(mb);if(MV.vb&&MAP){MAP.vb=MV.vb;MV.vb=null}setTimeout(mvSize,0)}
   o.querySelector('.rpzmv-strip').innerHTML=stripHTML(st).replace(/<button type="button" class="rpz-mapb"[^>]*>[^<]*<\/button>/,'');
   const miss=['rw','sid','enr','star','app'].filter(k=>!st.p[k].ok).map(k=>st.p[k].t);
-  o.querySelector('.rpzmv-st').textContent=st.gaps.length?'つながっていない所 '+st.gaps.length+' か所':miss.length?'未選択：'+miss.join('・'):'ルートができました';
+  o.querySelector('.rpzmv-st').textContent=st.gaps.length?'未接続 '+st.gaps.length+' か所':miss.length?'未選択：'+miss.join('・'):'ルートができました';
   o.querySelector('.rpzmv-st').className='rpzmv-st '+(st.gaps.length?'bad':miss.length?'miss':'ok');
   const hasR=!!(S.route.rte||'').trim();const tip=`<div class="rpzmv-tip"><span>${hasR?'航空路の線や fix をタップすると、経路の続きを足せます':st.P.sid?'航空路の線をタップすると、SID の出口（'+esc((st.C&&st.C.sid&&st.C.sid.sidEnd)||'')+'）から経路を延ばせます':'航空路の線や fix をタップすると、そこから経路を始められます'}</span>${hasR?'<button type="button" class="rpzmv-undo" data-rpzact="undo">↶ 1区間戻す</button>':''}</div>`;
   o.querySelector('.rpzmv-f').innerHTML=tip+nextHTML(st,true);
@@ -7110,7 +7113,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222012416';
+window.APPV='20261222013015';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
