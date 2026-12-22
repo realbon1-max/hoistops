@@ -1202,6 +1202,19 @@ html.fms-on,html.fms-on body{overflow:hidden}
 #fms .fz-mapm button::before{content:'□ ';}
 #fms .fz-mapm button.on{color:#fff;border-color:#3fe36b;background:#16301f}
 #fms .fz-mapm button.on::before{content:'■ ';color:#3fe36b}
+/* ラインセレクトキー：実機のようにキーの面の白い線と、ベゼルの斜めの白い線（キー→画面） */
+#fms .fz-bez{column-gap:12px}
+#fms .lsk{overflow:visible}
+#fms .lsk::after{content:'';position:absolute;left:24%;right:24%;top:50%;height:2px;margin-top:-1px;background:#e9edf0;border-radius:1px;box-shadow:0 1px 0 #0006}
+#fms .lsk::before{content:'';position:absolute;top:50%;width:15px;height:1.5px;background:#d9dee2;opacity:.85;pointer-events:none}
+#fms .fz-lsks.l .lsk::before{left:100%;margin-left:1px;transform-origin:left center;transform:rotate(22deg)}
+#fms .fz-lsks.r .lsk::before{right:100%;margin-right:1px;transform-origin:right center;transform:rotate(-22deg)}
+@media (max-width:600px){#fms .fz-bez{column-gap:9px}#fms .lsk::before{width:11px}}
+/* 英字・数字キー：実機と同じ黒いキーに白い文字 */
+#fms .k.al,#fms .k.nu{background:linear-gradient(#34383d,#1b1e21);color:#f2f4f6;border-color:#050607;box-shadow:inset 0 1px 0 #50565d,0 2px 0 #0009}
+#fms .k.nu{box-shadow:inset 0 1px 0 #50565d,inset 0 -2px 0 #0006,0 2px 0 #0009}
+#fms .k.al.fn2{background:linear-gradient(#34383d,#1b1e21);color:#f2f4f6}
+#fms .k .bx{display:inline-block;padding:0 .22em;border:1.5px solid #f2f4f6;border-radius:2px;line-height:1.15}
 /*FMSCSS-END*/
 /*RPZCSS-BEGIN*/.rpz{position:sticky;z-index:4;background:var(--paper);margin:-8px 0 8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .rpz[hidden],.rpz-next[hidden]{display:none}
@@ -5112,7 +5125,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222093536';
+const PGV='20261222095709';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6931,7 +6944,7 @@ function arcDraw(sv,w,h){const A=legs();const pl=activePlan();const v=mv(pl);con
 
 /* ---------- 画面の組み立て ---------- */
 function build(){if(document.getElementById('fms'))return;
-  const K=(k,t,c)=>`<button type="button" class="k ${c||''}" data-k="${k}">${t}</button>`;const B=()=>`<button type="button" class="k bl" data-k="BLANK" aria-label="（なし）" tabindex="-1"></button>`;
+  const K=(k,t,c)=>`<button type="button" class="k ${c||''}" data-k="${k}">${['N','S','E','W','PREV','NEXT'].includes(k)?`<span class="bx">${t}</span>`:t}</button>`;/* 実機は N・S・E・W・PREV・NEXT の文字が白い枠で囲まれている */const B=()=>`<button type="button" class="k bl" data-k="BLANK" aria-label="（なし）" tabindex="-1"></button>`;
   const lsk=s=>[1,2,3,4,5,6].map(i=>`<button type="button" class="lsk" data-k="LSK${s}${i}" aria-label="LSK ${i}${s}"></button>`).join('');
   const alpha='ABCDEFGHIJKLMNOPQR'.split('').map(c=>K(c,c,'al')).join('')+'<span></span>'+'STUVW'.split('').map(c=>K(c,c,'al')).join('')+'<span></span>'+['X','Y','Z'].map(c=>K(c,c,'al')).join('')+K('DEL','DEL','al fn2')+K('CLR','CLR','al fn2');
   const num=['1','2','3','4','5','6','7','8','9'].map(c=>K(c,c,'nu')).join('')+K('SP','SP','nu')+K('0','0','nu')+K('.','•','nu');
@@ -7338,7 +7351,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222093537';
+window.APPV='20261222095710';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
