@@ -5125,7 +5125,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222102842';
+const PGV='20261222113912';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6062,7 +6062,7 @@ PAGES.ARR={draw(){const pl=plan(),P=pl.proc;title('ARRIVAL');putR(lab(1),'AIRPOR
     {const o=minOpts(pl),c=minSel(pl);if(c){putR(lab(2),'RNAV MIN ','w');putR(row(2),c.k+(o.length>1?'>':' '),'g');if(c.k==='LPV'||c.k==='LP'){const f=fasOf(pl);putR(lab(5),c.k+' CH/REF ','w');putR(row(5),f&&f.ch?f.ch+'/'+(f.rpi||'----'):'-----/----','g')}}}
     put(row(6),0,'<REVIEW','w');putR(row(6),'ACTIVATE>','w')},
   lsk(s,i){const sp=F.sp.trim();if(s==='R'){if(i===6)activate();else if(i===2&&minOpts(plan()).length)go('AMIN');return}
-    if(sp==='*DELETE*'){const P=pend().proc;if(i===1){F.arrSurf='';const A=ap(plan().route.dst);const x=(A.iac||[]).find(q=>q.n===P.app);if(x){P.app='';if(!P.star)P.arrMode='star'}}else if(i===2){P.app='';if(!P.star)P.arrMode='star'}else if(i===3){P.star='';P.starE=0;P.arrMode=P.app?'full':'star'}F.sp='';return draw()}
+    if(sp==='*DELETE*'){const P=pend().proc;if(i===1){F.arrSurf='';const A=ap(plan().route.dst);const x=(A&&A.iac||[]).find(q=>q.n===P.app);if(x){P.app='';if(!P.star)P.arrMode='star'}}else if(i===2){P.app='';if(!P.star)P.arrMode='star'}else if(i===3){P.star='';P.starE=0;P.arrMode=P.app?'full':'star'}F.sp='';return draw()}
     if(i===1)go('ASURF');else if(i===2)go('APPR');else if(i===3)go('STAR');else if(i===6)review('ARR')}};
 PAGES.ASURF={draw(){const pl=plan(),A=ap(pl.route.dst);const rw=(A&&A.rw||[]).map(r=>({t:r.id,v:r.id}));pages(Math.max(1,Math.ceil(rw.length/4)));
     title(pl.route.dst+' SURFACES',F.pg,F._pages);put(lab(1),1,'RUNWAY','w');putR(lab(1),'HELIPAD ','w');F._o={};
@@ -6407,11 +6407,11 @@ PAGES.DLK={draw(){title('DATALINK');put(row(1),0,'<FPL REQUEST','w');put(row(2),
 
 /* --- FLIGHT SUMMARY・CROSSING POINTS --- */
 F.fs=F.fs||{to:null,land:null,air:0,gnd:0};
-PAGES.FLTSUM={draw(){title('FLIGHT SUMMARY');const s=F.fs;put(lab(1),1,'T/O     ENROUTE   LAND','w');put(row(1),0,s.to?zt(s.to):'----','g');put(row(1),8,s.to?etef(((s.land||Date.now())-s.to)/60000*F.sim.x):'--+--','g');putR(row(1),s.land?zt(s.land):'----','g');
+PAGES.FLTSUM={draw(){title('FLIGHT SUMMARY');const s=F.fs||{air:0,gnd:0};put(lab(1),1,'T/O     ENROUTE   LAND','w');put(row(1),0,s.to?zt(s.to):'----','g');put(row(1),8,s.to?etef(((s.land||Date.now())-s.to)/60000*F.sim.x):'--+--','g');putR(row(1),s.land?zt(s.land):'----','g');
     const u=toU(used());put(lab(2),1,'FUEL USED   AVG TAS/GS','w');put(row(2),0,u==null?'----':String(u),'g');putR(row(2),Math.round(+PV.get('tas')||0)+'/'+Math.round(gsNow()),'g');
     put(lab(3),1,'AIR <--DIST--> GROUND','w');put(row(3),0,Math.round(s.air)+'NM','g');putR(row(3),Math.round(s.gnd)+'NM','g');{const o=CFG().out;if(o.sto)put(row(6),0,'<SAVE','w');if(o.prn)put(row(5),0,'<PRINT','w')}putR(row(6),'PROGRESS 3>','w')},
   lsk(s,i){const sp=F.sp.trim();if(s==='L'&&i===2&&sp==='*DELETE*'){burned=0;F.sp='';return draw()}if(!((i===6&&(s==='R'||CFG().out.sto))||(i===5&&s==='L'&&CFG().out.prn)))return;if(s==='R')return go('PROG',2);
-    const t=`FLIGHT SUMMARY\nT/O ${F.fs.to?zt(F.fs.to):'-'} LAND ${F.fs.land?zt(F.fs.land):'-'}\nFUEL USED ${toU(used())}\nAIR ${Math.round(F.fs.air)}NM GND ${Math.round(F.fs.gnd)}NM`;if(i===5){try{const fr=document.createElement('iframe');fr.style.display='none';document.body.appendChild(fr);fr.contentDocument.write('<pre>'+t+'</pre>');fr.contentDocument.close();fr.contentWindow.print();setTimeout(()=>fr.remove(),3000)}catch(e){}return msg('PRINTING')}
+    const fsx=F.fs||{air:0,gnd:0};const t=`FLIGHT SUMMARY\nT/O ${fsx.to?zt(fsx.to):'-'} LAND ${fsx.land?zt(fsx.land):'-'}\nFUEL USED ${toU(used())}\nAIR ${Math.round(fsx.air)}NM GND ${Math.round(fsx.gnd)}NM`;if(i===5){try{const fr=document.createElement('iframe');fr.style.display='none';document.body.appendChild(fr);fr.contentDocument.write('<pre>'+t+'</pre>');fr.contentDocument.close();fr.contentWindow.print();setTimeout(()=>fr.remove(),3000)}catch(e){}return msg('PRINTING')}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='FLTSUM_'+zt(Date.now())+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)}catch(e){}msg('FLTSUM SAVED')}};
 PAGES.XPTS={draw(){title('CROSSING POINTS');put(row(1),0,'<PPOS DIR','w');putR(row(1),'LAT/LON>','w');put(row(2),0,'<CROSS RADIAL','w');putR(row(2),'PT ABEAM>','w')},
   lsk(s,i){const k=s+i;X.xp={};if(k==='L1')go('XPPOS');else if(k==='R1')go('XLL');else if(k==='L2')go('XRAD');else if(k==='R2')go('XABM')}};
@@ -6773,7 +6773,9 @@ const PROCP=['DSURF','SIDS','DTRANS','DPROC','REVIEW','ARR','ASURF','APPR','ATRA
 function go(p,pg){if(p!=='FPL')F.dirMode=false;if(!PROCP.includes(p)&&F.mod&&PROCP.includes(F.page))F.mod=null;F.page=p;F.pg=pg||0;draw()}
 function key(k){logKey(k);
   if(F.flash&&(k==='CLR'||k==='CLRL')){F.flash=null;return draw()}if(F.flash&&k==='DEL'){return}F.flash=null;
-  if(k.startsWith('LSK')){const s=k[3],i=+k[4];const P=PAGES[F.page];if(P&&P.lsk)P.lsk(s,i);return}
+  if(k.startsWith('LSK')){const s=k[3],i=+k[4];if(!pageOk())return draw();const P=PAGES[F.page];const d0=F._dn||0,sp0=F.sp;if(P&&P.lsk)P.lsk(s,i);
+    // 何も起きなかった入力は黙って捨てない（実機と同じく INVALID ENTRY）
+    if((F._dn||0)===d0&&sp0.trim()&&F.sp===sp0&&!F.flash)msg('INVALID ENTRY');return}
   if(k==='DLK'){F.dirMode=false;F.mod=null;return go('DLK')}
   const fk={FPL:'FPL',PROG:'PROG',PERF:'PERFX',NAV:'NAVX',MENU:'MENU',RADIO:'RADIO'};
   if(fk[k]){F.dirMode=false;if(F.mod){F.mod=null}if(CFG().fkp&&F.page===fk[k]){F.pg++;return draw()}return go(fk[k],0)}
@@ -6795,7 +6797,10 @@ function logDraw(){const el=document.getElementById('fmsLog');if(!el||el.hidden)
   el.querySelector('.fz-lg').scrollTop=1e9;el.querySelector('.fz-cnt').textContent=F.log.length+' 操作'}
 
 /* ---------- 描画 ---------- */
-function draw(){if(!F.open)return;blank();const P=PAGES[F.page]||PAGES.FPL;try{P.draw()}catch(e){console.error(e);put(2,0,'PAGE ERROR','a')}try{plxApply()}catch(e){}
+// ページに必要な前提（パターンの fix など）がないときは ACTIVE FLT PLAN に戻す
+const NEED={ORBIT:()=>F.pp,RADIAL:()=>F.pp,PCDR:()=>F.pp,HOLD:()=>F.hp,INTC:()=>X.ic,DTRANS:()=>{const A=ap(plan().route.dep);return A&&plan().proc.sid},STRANS:()=>{const A=ap(plan().route.dst);return A&&plan().proc.star},WINDT:()=>X.wtid&&legs().some(l=>l.id===X.wtid),PWPT:()=>X.pw};
+function pageOk(){const n=NEED[F.page];if(n&&!n()){F.page='FPL';F.pg=0;return false}return true}
+function draw(){F._dn=(F._dn||0)+1;if(!F.open)return;blank();pageOk();const P=PAGES[F.page]||PAGES.FPL;try{P.draw()}catch(e){console.error(e);put(2,0,'PAGE ERROR','a')}try{plxApply()}catch(e){}
   const sp=F.flash||F.sp;put(13,0,pad(sp,W),F.flash?'a':(F.sp.startsWith('*')?'w':'w'));
   const html=SCR.map((r,ri)=>{let h='',cur=null,buf='';const flush=()=>{if(buf)h+=`<span class="k${cur}">${esc(buf)}</span>`;buf=''};
     for(let i=0;i<W;i++){if(r.k[i]!==cur){flush();cur=r.k[i]}buf+=r.c[i]}flush();return `<div class="ln${r.s?' sm':''}${ri===13?' spd':''}">${h}</div>`}).join('');
@@ -7011,7 +7016,7 @@ function pgReady(){if(window.PGEO)return;if(window.fmPgLoad)window.fmPgLoad();le
 function open(){pwApply();build();pgReady();F.open=true;$('fms').hidden=false;document.documentElement.classList.add('fms-on');$('fmsHide').classList.toggle('on',F.hideMap);srcApply();fitScr();if(!F.posOk){F.page='IDENT';F.pg=0}
   if(!F.pos&&F.src==='SIM'){const L=legs();if(L[0]&&L[0].pos)F.pos=L[0].pos.slice();F.act=Math.min(1,Math.max(0,L.length-1))}draw()}
 function close(){F.open=false;if(F.pos){F.lastPos=F.pos.slice();saveF()}simStop();if(F.gpsW!=null){navigator.geolocation.clearWatch(F.gpsW);F.gpsW=null}const e=$('fms');if(e)e.hidden=true;document.documentElement.classList.remove('fms-on')}
-window.fmsOpen=open;window.fmsLegs=()=>legs();window.fmsDbg={PV,PAGES,go,key,X,F:()=>F,draw:()=>mapDraw()};
+window.fmsOpen=open;window.fmsLegs=()=>legs();window.fmsDbg={entriesFor:(a,b)=>entriesFor(a,b),tick:()=>simTick(),simStop:()=>simStop(),reset:()=>simReset(),PV,PAGES,go,key,X,F:()=>F,draw:()=>mapDraw()};
 function addBtn(){const fb=document.getElementById('fmBtn');if(!fb||document.getElementById('fmsBtn'))return;const b=document.createElement('button');b.className='sub';b.id='fmsBtn';b.type='button';b.innerHTML='<svg class="hic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h3M14 15h2"/></svg><span class="bl">FMS</span>';b.title='FMS エミュレーター（練習・ブリーフィング用）';b.onclick=open;fb.parentNode.insertBefore(b,fb.nextSibling)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();setTimeout(addBtn,800);
 })();
@@ -7354,7 +7359,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222102843';
+window.APPV='20261222113913';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
