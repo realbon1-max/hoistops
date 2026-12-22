@@ -5125,7 +5125,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222095709';
+const PGV='20261222102842';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5891,14 +5891,17 @@ PAGES.PREVW={draw(){const o=patList();pages(Math.max(1,Math.ceil(o.length/5)));t
 // 自機の誘導（標準旋回で曲がり、fly-by は手前から旋回を始め、flyover は真上を通ってから曲がる）
 // LATERAL OFFSET（マニュアル 10-6・10-7）：航空路の区間だけを左右に平行移動して飛ぶ。
 //  SID・STAR・進入・パターン中、出発地 10NM・目的地 25NM 以内では入れられない。90° を超える変針・手順の手前で OFFSET CANCEL NEXT WPT を出して自動で消える。
+// 航路の区間か（オフセット・MOT を入れられる区間）。TO が STAR・進入の最初の fix でも、そこへ向かう区間は手順の外（マニュアル 10-7「手順を飛んでいる間は不可」）
+function legOfs(L,i){const l=L[i],p=L[i-1];if(!l||!l.pos||!p)return false;if(l.tmp&&l.tmp!=='pin')return false;if(l.seg==='ENR'||l.seg==='DEST'||l.seg==='ALTN')return true;
+  if(l.seg==='STAR')return p.seg!=='STAR';if(l.seg==='APP')return !/^(STAR|APP)$/.test(p.seg);return false}
 function ofsNM(){if(!F.ofs)return 0;const v=parseFloat(F.ofs.slice(1));return F.ofs[0]==='L'?-v:v}
-function ofsAllowed(){const L=legs();const a=L[F.act];if(!a||a.seg!=='ENR'||F.hs||F.os||F.susp||F.mot||F.polar)return false;const pl=activePlan();const A=ap(pl.route.dep),B=ap(pl.route.dst);
+function ofsAllowed(){const L=legs();const a=L[F.act];if(!a||!legOfs(L,F.act)||F.hs||F.os||F.susp||F.mot||F.polar)return false;const pl=activePlan();const A=ap(pl.route.dep),B=ap(pl.route.dst);
   if(F.pos&&A&&A.p&&gc(F.pos,A.p)<10)return false;if(F.pos&&B&&B.p&&gc(F.pos,B.p)<25)return false;return true}
-function ofsLegs(L){const d=ofsNM();if(!d)return L;return L.map((l,i)=>{if(l.seg!=='ENR'||!l.pos)return l;const p=L[i-1]&&L[i-1].pos,n=L[i+1]&&L[i+1].seg==='ENR'&&L[i+1].pos;
+function ofsLegs(L){const d=ofsNM();if(!d)return L;return L.map((l,i)=>{const ai=legOfs(L,i),an=legOfs(L,i+1);if(!l.pos||!(ai||an))return l;const p=ai&&L[i-1]&&L[i-1].pos,n=an&&L[i+1]&&L[i+1].pos;
     const cin=p?crs(p,l.pos):(n?crs(l.pos,n):0),cout=n?crs(l.pos,n):cin;let h=((cout-cin+540)%360)-180;const bis=(cin+h/2+360)%360;const k=Math.max(0.5,Math.cos(h/2*Math.PI/180));
     return Object.assign({},l,{pos:dest(l.pos,(bis+(d>0?90:-90)+360)%360,Math.abs(d)/k)})})}
 // 次の waypoint で offset が消えるか（手順へ入る・90° を超える変針・パターン）
-function ofsEnds(L,i){const l=L[i],n=L[i+1],p=L[i-1];if(!l||!n||n.seg!=='ENR')return true;if(F.pat[l.id]||F.holds[l.id])return true;if(p&&p.pos&&l.pos&&n.pos){const h=Math.abs(((crs(l.pos,n.pos)-crs(p.pos,l.pos))+540)%360-180);if(h>90)return true}return false}
+function ofsEnds(L,i){const l=L[i],n=L[i+1],p=L[i-1];if(!l||!n||!legOfs(L,i+1))return true;if(F.pat[l.id]||F.holds[l.id])return true;if(p&&p.pos&&l.pos&&n.pos){const h=Math.abs(((crs(l.pos,n.pos)-crs(p.pos,l.pos))+540)%360-180);if(h>90)return true}return false}
 function guide(st,L,gs,dt){const to=L[st.act];if(!to||!to.pos)return 'end';if(to.arc&&!(st.from&&F.dto&&F.dto.i===st.act))return arcGuide(st,to,L[st.act+1],gs,dt);const from=st.from||(L[st.act-1]&&L[st.act-1].pos)||st.pos;
   const lc=crs(from,to.pos);const df=gc(from,st.pos),bf=crs(from,st.pos);const RAD=Math.PI/180;const xtk=df*Math.sin((bf-lc)*RAD),along=df*Math.cos((bf-lc)*RAD);const len=gc(from,to.pos);
   const des=(lc-Math.max(-45,Math.min(45,xtk*35))+360)%360;let diff=((des-st.hdg+540)%360)-180;if(to.turn&&!st.td){if(Math.abs(diff)<15)st.td=true;else if(to.turn==='L'&&diff>0)diff-=360;else if(to.turn==='R'&&diff<0)diff+=360}const mx=turnRate(to,gs)*dt;st.hdg=(st.hdg+Math.max(-mx,Math.min(mx,diff))+360)%360;
@@ -6621,7 +6624,7 @@ function motMerge(B){const M=F.mot;const c=MOTC.get(B);if(c&&c.v===M.v)return c.
 function motPush(){if(F.src!=='SIM'&&!F.pos)return msg('MOT NOT AVAILABLE');if(!F.pos||!flying())return msg('MOT NOT AVAILABLE');
   if(Math.abs(F.pos[0])>=89)return msg('MOT NOT AVAILABLE');if(gsNow()<60)return msg('MOT NOT AVAILABLE');
   const B=legsOf(activePlan());let act0=F.mot?F.mot.act0:F.act;const a=B[act0];
-  if(!F.mot&&(!a||!(a.seg==='ENR'||a.seg==='TMP'||a.seg==='DEST')||F.missAct))return msg('MOT NOT AVAILABLE');
+  if(!F.mot&&(!a||!(legOfs(B,act0)||a.seg==='TMP')||F.missAct))return msg('MOT NOT AVAILABLE');
   // 飛行番号（1〜9）と文字（A〜Z）
   const to=F.fs&&F.fs.to;if(F.motTo!==to){F.motTo=to;F.motF=((F.motF||0)%9)+1;F.motL=0}const id='MOT'+F.motF+String.fromCharCode(65+(F.motL%26));F.motL++;
   const p=F.pos.slice();const w=windNow();const fc=w&&w.s>0?w.d:((F.hdgT!=null?F.hdgT:0)+180)%360;// 最終進入は風に向かう（風なしは逆方位：推定）
@@ -6755,7 +6758,7 @@ function simTick(){const L=legs();if(!F.pos||!L[F.act]||!L[F.act].pos){simStop()
     const ob=!to.tmp&&F.pat[to.id]&&F.pat[to.id].orbit;if(ob&&gc(F.pos,to.pos)<=ob.r+0.02){F.os={i:F.act,ang:crs(to.pos,F.pos)};continue}
     if(F.hdgT==null){const o0=L[0];const rw=o0&&o0.ap&&/^RW/.test(o0.id)?rwyOf(o0.ap,o0.id.slice(2)):null;F.hdgT=rw&&F.act===1?rw.b:crs(F.pos,to.pos)}
     const st={pos:F.pos,hdg:F.hdgT,act:F.act,from:F.dto&&F.dto.i===F.act?F.dto.from:null,td:F.tdI===F.act};
-    const LG=F.ofs&&L[F.act]&&L[F.act].seg==='ENR'?ofsLegs(L):L;if(F.ofs&&!F.ofsW&&ofsEnds(L,F.act)){const rr=remain(LG,F.pos);if(rr.to!=null&&rr.to/gs*60<=2){F.ofsW=true;msg('OFFSET CANCEL NEXT WPT')}}
+    const LG=F.ofs&&legOfs(L,F.act)?ofsLegs(L):L;if(F.ofs&&!F.ofsW&&ofsEnds(L,F.act)){const rr=remain(LG,F.pos);if(rr.to!=null&&rr.to/gs*60<=2){F.ofsW=true;msg('OFFSET CANCEL NEXT WPT')}}
     {const l=L[F.act];if(l&&l.seg==='APP'&&!F._lpvMsg){const c=minSel(activePlan());if(c&&(c.k==='LPV'||c.k==='LP')){const fi=L.findIndex((q,k)=>k>=F.act&&q.role==='FAF');if(fi>=0&&raimAt(Date.now()+300000,raimS().prnD,'D'+activePlan().route.dst)==='UNAVAIL'){F._lpvMsg=true;msg('PREDICT LPV UNAVAIL')}}}}
     const r=guide(st,LG,gs,dt);F.pos=st.pos;F.hdgT=st.hdg;if(st.td)F.tdI=F.act;
     if(r==='seq'){if(F.ofs&&ofsEnds(L,F.act)){F.ofs='';F.ofsW=false}if(F.dto&&F.dto.i===F.act)F.dto=null;const l=L[F.act];if(F.pat[l.id]&&F.pat[l.id].sus&&!l.tmp){F.susp=true;continue}if(F.holds[l.id]&&!F.hs&&!l.tmp){F.hs={i:F.act,s:0};F.pos=l.pos.slice();continue}if(!advance(L))break}}
@@ -6884,7 +6887,7 @@ function mapDraw(){const sv=$('fmsMap');if(!sv)return;const box=sv.getBoundingCl
     const alt=(F.vc[l.id]&&F.vc[l.id].alt)||l.alt;
     if(MO().ids)s+=`<text x="${q[0]+8}" y="${q[1]+4}" class="fl${on?' on':''}${mi?' mi':''}">${esc(l.id)}${alt?`<tspan class="fa" x="${q[0]+8}" dy="12">${esc(alt)}</tspan>`:''}</text>`});
   if(F.pos){const q=P(F.pos);let tr=0;const l=A[F.act];if(F.hdgT!=null&&flying())tr=F.hdgT;else if(l&&l.pos)tr=crs(F.pos,l.pos);s+=`<g transform="translate(${q[0]},${q[1]}) rotate(${tr})"><path d="M0,-11L7,8L0,4L-7,8Z" class="own"/></g>`}
-  if(F.ofs){const O=ofsLegs(A).filter((l,i)=>i>=F.act-1&&l.seg==='ENR'&&l.pos);if(O.length>1)s+=`<path d="M${O.map(l=>pt(P(l.pos))).join('L')}" fill="none" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="8 6"/>`}
+  if(F.ofs){const O=ofsLegs(A).filter((l,i)=>i>=F.act-1&&l.pos&&(legOfs(A,i)||legOfs(A,i+1)));if(O.length>1)s+=`<path d="M${O.map(l=>pt(P(l.pos))).join('L')}" fill="none" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="8 6"/>`}
   s+=`<text x="10" y="18" class="mt">${F.mod?'選択中（ACTIVATE 前）は水色の破線':'ACTIVE'}・北が上・${rngTxt(F.rng)}NM${F.view==='plan'?(F.pv?'・手動（全体で戻す）':'・計画全体'):''}${F.link?'':'・練習用の計画'}</text>`;
   if(F.src==='SIM'&&F.sim.run){const t=A[F.act];const rr=remain(A,F.pos);s+=`<text x="10" y="38" class="mt" style="fill:#3fe36b">飛行中 ×${F.sim.x}（×1 は実際の速さ：${Math.round(gsNow())}kt）${t?' → '+esc(t.id)+(rr.to!=null?' '+rr.to.toFixed(1)+'NM':''):''}</text>`}
   sv.innerHTML=s}
@@ -6909,7 +6912,7 @@ function arcDraw(sv,w,h){const A=legs();const pl=activePlan();const v=mv(pl);con
   s+=`<circle cx="${cx}" cy="${cy}" r="${R/2}" class="ac-ring"/><text x="${cx+R/2+6}" y="${cy}" class="ac-rl" font-size="${fs*1.1}" dominant-baseline="central">[${(F.rng/2).toFixed(1)}]</text>`;
   // 経路
   let g='';const from=F.dto&&F.dto.i===F.act?F.dto.from:(A[F.act-1]&&A[F.act-1].pos);
-  if(F.ofs){const O=ofsLegs(A).filter((l,i)=>i>=F.act-1&&l.seg==='ENR'&&l.pos);if(O.length>1)g+=`<path d="M${O.map(l=>P(l.pos).map(v=>v.toFixed(1)).join(',')).join('L')}" fill="none" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="8 6"/>`}
+  if(F.ofs){const O=ofsLegs(A).filter((l,i)=>i>=F.act-1&&l.pos&&(legOfs(A,i)||legOfs(A,i+1)));if(O.length>1)g+=`<path d="M${O.map(l=>P(l.pos).map(v=>v.toFixed(1)).join(',')).join('L')}" fill="none" stroke="#ff4fd8" stroke-width="2" stroke-dasharray="8 6"/>`}
   {const pp=predPath(A);if(pp){const e=F.hs||F.os?0:(pp.seq[F.act]!=null?pp.seq[F.act]:pp.pts.length-1);const k=missIdx(A,pp);
     if(e>0)g+=`<path d="${pathD(pp.pts,P,0,e)}" class="ac-act"/>`;g+=`<path d="${pathD(pp.pts,P,e,Math.max(e,k))}" class="ac-fp"/>`;if(k<pp.pts.length-1)g+=`<path d="${pathD(pp.pts,P,Math.max(e,k),pp.pts.length-1)}" class="ac-ms"/>`}}
   g+=patShapes(A,P,'ac-fp','ac-act');
@@ -7351,7 +7354,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222095710';
+window.APPV='20261222102843';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
