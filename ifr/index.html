@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="ace">
+<html lang="ja" data-theme="simple">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4824,9 +4824,9 @@ function bind(){
     S.route=structuredClone(DEF.route);S.proc={};S.plView={};S._selAw=null;S._selFx=null;S._selDr=null;S.fpl.lvl='';S.chk={};if(typeof MAP!=='undefined')MAP=null;if(typeof SUG!=='undefined')SUG=null;save();
     ['dep','dst','alt','talt'].forEach(k=>{const el=$(k);if(el)el.value='';const s=$(k+'_s');if(s)s.value=''});try{renderVia()}catch(e){}if($('rteIn'))$('rteIn').value='';
     S.tab='route';save();location.reload()}}
-  const THN={ace:'ナイト',simple:'シンプル',light:'クラシック',dark:'ダーク',tac:'タクティカル'};const thLab=()=>{const t=document.documentElement.dataset.theme||'ace';$('themeBtn').textContent='表示：'+(THN[t]||t)};
-  $('themeBtn').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||'ace';r.dataset.theme={ace:'simple',simple:'light',light:'dark',dark:'tac',tac:'ace'}[cur]||'ace';try{localStorage.setItem('ifrtheme',r.dataset.theme)}catch(e){}thLab();try{const cd=calcFrame&&calcFrame.contentWindow&&calcFrame.contentWindow.document;if(cd)cd.documentElement.dataset.theme=r.dataset.theme}catch(e){}try{renderAll()}catch(e){}};
-  try{let th=localStorage.getItem('ifrtheme');if(!localStorage.getItem('ifrace1')){th='ace';localStorage.setItem('ifrace1','1');localStorage.setItem('ifrtheme','ace')}document.documentElement.dataset.theme=th||'ace'}catch(e){document.documentElement.dataset.theme='ace'}thLab();
+  const THN={simple:'シンプル',light:'クラシック',dark:'ダーク'};const thLab=()=>{const t=document.documentElement.dataset.theme||'simple';$('themeBtn').textContent='表示：'+(THN[t]||t)};
+  $('themeBtn').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||'simple';r.dataset.theme={simple:'light',light:'dark',dark:'simple'}[cur]||'simple';try{localStorage.setItem('ifrtheme',r.dataset.theme)}catch(e){}thLab();try{const cd=calcFrame&&calcFrame.contentWindow&&calcFrame.contentWindow.document;if(cd)cd.documentElement.dataset.theme=r.dataset.theme}catch(e){}try{renderAll()}catch(e){}};
+  try{let th=localStorage.getItem('ifrtheme');if(!['simple','light','dark'].includes(th)){th='simple';localStorage.setItem('ifrtheme',th)}document.documentElement.dataset.theme=th}catch(e){document.documentElement.dataset.theme='simple'}thLab();
   renderVia();
 }
 function renderVia(){$('viaList').innerHTML=S.route.via.map((v,k)=>`<span class="chip">${esc(v)}<button type="button" aria-label="${esc(v)}を削除" data-k="${k}">×</button></span>`).join('');
@@ -5293,7 +5293,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222032249';
+const PGV='20261222032606';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6848,20 +6848,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 const $=id=>document.getElementById(id);
 const SVG=(d,c)=>`<svg class="${c||'hic'}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const THEMES=[['simple','シンプル','ライトグレー × 白 × 青',['#F3F5F8','#FFFFFF','#1F66B2']],['light','クラシック','ブルーグレー × 紺 × ピンク',['#E9EFF3','#13293D','#A3195B']],['dark','ダーク','濃紺 × マゼンタ',['#0E1822','#15222F','#E46A9F']],['tac','タクティカル','黒 × ネオングリーン',['#000000','#051005','#4afe00']],['ace','ナイト','ネイビー × オレンジ',['#070E1A','#0F1C2E','#FF8A1F']]];
+const THEMES=[['simple','シンプル','ライトグレー × 白 × 青',['#F3F5F8','#FFFFFF','#1F66B2']],['light','クラシック','ブルーグレー × 紺 × ピンク',['#E9EFF3','#13293D','#A3195B']],['dark','ダーク','濃紺 × マゼンタ',['#0E1822','#15222F','#E46A9F']]];
 const THN=Object.fromEntries(THEMES.map(t=>[t[0],t[1]]));
 
 /* ---- 1. 表示モード：5つから直接選ぶメニュー ---- */
 function setTheme(t){const r=document.documentElement;r.dataset.theme=t;try{localStorage.setItem('ifrtheme',t)}catch(e){}
   try{const cd=calcFrame&&calcFrame.contentWindow&&calcFrame.contentWindow.document;if(cd)cd.documentElement.dataset.theme=t}catch(e){}
   thLabel();try{renderAll()}catch(e){}setTimeout(stick,50)}
-function thLabel(){const b=$('themeBtn');if(!b)return;const t=document.documentElement.dataset.theme||'ace';
+function thLabel(){const b=$('themeBtn');if(!b)return;const t=document.documentElement.dataset.theme||'simple';
   b.innerHTML=SVG('<circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>')+`<span class="bl">表示<span class="bl2">：${THN[t]||t}</span></span>`;
   b.setAttribute('aria-label','表示モード：'+(THN[t]||t)+'（選ぶ）');b.setAttribute('aria-haspopup','menu');b.title='表示モードを選ぶ（いま：'+(THN[t]||t)+'）'}
 function thMenu(){let m=$('thMenu');if(!m){m=document.createElement('div');m.id='thMenu';m.setAttribute('role','menu');document.body.appendChild(m);
     document.addEventListener('click',e=>{if(m.classList.contains('on')&&!m.contains(e.target)&&!e.target.closest('#themeBtn'))m.classList.remove('on')});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')m.classList.remove('on')})}
-  const cur=document.documentElement.dataset.theme||'ace';
+  const cur=document.documentElement.dataset.theme||'simple';
   m.innerHTML='<div class="tt">表示モード</div>'+THEMES.map(([k,n,d,c])=>`<button type="button" role="menuitemradio" aria-checked="${k===cur}" data-th="${k}"><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><span>${n}<span class="ds">${d}</span></span>${k===cur?SVG('<path d="M5 12l5 5 9-10"/>','ck'):''}</button>`).join('');
   const hh=document.documentElement.classList.contains('hidehelp');
   m.insertAdjacentHTML('beforeend',`<div class="hlp"><div class="tt">説明文</div><button type="button" role="menuitemcheckbox" aria-checked="${hh}" id="hlpBtn"><span>長い説明を1行に省略<span class="ds">ⓘの付いた行を押すと開きます</span></span>${hh?SVG('<path d="M5 12l5 5 9-10"/>','ck'):''}</button></div>`);
@@ -7171,7 +7171,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222032250';
+window.APPV='20261222032606';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
