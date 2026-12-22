@@ -1189,6 +1189,11 @@ html.fms-on,html.fms-on body{overflow:hidden}
   #fms .fz-qk::before{content:none}
   #fms #fmsQRun,#fms #fmsQRate{flex:1 1 0}
 }
+
+/* 地図の記号（Primus EPIC 6-97・6-98）：無線施設は緑、飛行場・ヘリポートはシアン */
+#fms #fmsMap .sy-nv{fill:none;stroke:#3fe36b;stroke-width:1.6}#fms #fmsMap .sy-dot{fill:#3fe36b}#fms #fmsMap .sy-nvl{fill:#3fe36b}
+#fms #fmsMap .sy-ap{fill:none;stroke:#33d6e6;stroke-width:1.8}#fms #fmsMap .sy-apl{fill:#33d6e6}#fms #fmsMap .sy-hp{fill:#33d6e6}#fms #fmsMap .sy-ht{fill:#0b0f1c;font-weight:700}
+#fms #fmsMap .ac-sym.ac-am{fill:none;stroke:#ffd21f}
 /*FMSCSS-END*/
 /*RPZCSS-BEGIN*/.rpz{position:sticky;z-index:4;background:var(--paper);margin:-8px 0 8px;padding:6px 0 8px;border-bottom:1px solid var(--line)}
 .rpz[hidden],.rpz-next[hidden]{display:none}
@@ -5099,7 +5104,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261222090707';
+const PGV='20261222092946';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -6802,6 +6807,33 @@ function mapGest(sv){if(sv._g)return;sv._g=1;sv.style.touchAction='none';const p
   sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
   sv.addEventListener('wheel',e=>{e.preventDefault();if(isPlan())planZoom(e.deltaY<0?1.25:0.8);else arcStep(e.deltaY<0?-1:1)},{passive:false});
   sv.addEventListener('dblclick',()=>{if(isPlan()){F.pv=null;mapDraw()}})}
+
+/* --- 地図の無線施設・飛行場の記号（Primus EPIC パイロットガイド 6-97・6-98） ---
+   無線施設：自機に近い 10 局（緑、識別符号は右）。飛行場・ヘリポート：近い 10 か所（シアン）。飛行計画の waypoint になっているものは重ねて描かない */
+let NVS=null;
+function navSet(){if(NVS)return NVS;const G={};(typeof AIPX!=='undefined'&&AIPX.nav||[]).forEach(x=>{const id=x[0];if(!id||x[2]==null)return;const q=[+x[2],+x[3]];let g=(G[id]=G[id]||[]).find(o=>gc(o.p,q)<1.5);if(!g){g={id,p:q,t:{}};G[id].push(g)}g.t[x[1]]=1});
+  const out=[];Object.values(G).forEach(a=>a.forEach(g=>{const t=g.t;const vor=t.VOR||t['VOR/DME']||t.VORTAC,dme=t.DME||t.TACAN||t['VOR/DME']||t.VORTAC;out.push({id:g.id,p:g.p,k:vor&&dme?'VD':vor?'V':dme?'D':(t.NDB?'N':'VD')})}));
+  navaids().forEach(([k,v])=>{if(!out.some(o=>o.id===k&&gc(o.p,[v[0],v[1]])<1.5))out.push({id:k,p:[v[0],v[1]],k:'VD',est:1})});NVS=out;return out}
+function symNav(k,x,y,r){const f=n=>n.toFixed(1);const dot=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.max(1.2,r*0.13))}" class="sy-dot"/>`;
+  const hex=(rr)=>{let d='';for(let i=0;i<6;i++){const a=(i*60+30)*Math.PI/180;d+=(i?'L':'M')+f(x+rr*Math.cos(a))+','+f(y+rr*Math.sin(a))}return d+'Z'};
+  const dme=(rr)=>{let d='';for(let i=0;i<3;i++){const a=(i*120+90)*Math.PI/180,b=a+Math.PI/3,c2=a-Math.PI/3;d+=`M${f(x+rr*0.55*Math.cos(c2))},${f(y+rr*0.55*Math.sin(c2))}Q${f(x+rr*1.15*Math.cos(a))},${f(y+rr*1.15*Math.sin(a))} ${f(x+rr*0.55*Math.cos(b))},${f(y+rr*0.55*Math.sin(b))}`}
+    for(let i=0;i<3;i++){const a=(i*120+150)*Math.PI/180;d+=`M${f(x+rr*0.55*Math.cos(a-Math.PI/3))},${f(y+rr*0.55*Math.sin(a-Math.PI/3))}Q${f(x+rr*0.42*Math.cos(a))},${f(y+rr*0.42*Math.sin(a))} ${f(x+rr*0.55*Math.cos(a+Math.PI/3))},${f(y+rr*0.55*Math.sin(a+Math.PI/3))}`}return d};
+  if(k==='V')return `<path d="${hex(r*0.62)}" class="sy-nv"/>`+dot;
+  if(k==='D')return `<path d="${dme(r)}" class="sy-nv"/>`+dot;
+  if(k==='N'){let t='';[0,90,180,270].forEach(a=>{const q=a*Math.PI/180;t+=`M${f(x+r*0.55*Math.cos(q))},${f(y+r*0.55*Math.sin(q))}L${f(x+r*0.95*Math.cos(q))},${f(y+r*0.95*Math.sin(q))}`});return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*0.7)}" class="sy-nv"/><path d="${t}" class="sy-nv"/>`+dot}
+  return `<path d="${dme(r)}" class="sy-nv"/><path d="${hex(r*0.48)}" class="sy-nv"/>`+dot}
+function symApt(heli,x,y,r){const f=n=>n.toFixed(1);if(heli)return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*0.75)}" class="sy-hp"/><text x="${f(x)}" y="${f(y)}" class="sy-ht" font-size="${f(r*1.05)}" text-anchor="middle" dominant-baseline="central">H</text>`;
+  let t='';[0,90,180,270].forEach(a=>{const q=a*Math.PI/180;t+=`M${f(x+r*0.55*Math.cos(q))},${f(y+r*0.55*Math.sin(q))}L${f(x+r*0.95*Math.cos(q))},${f(y+r*0.95*Math.sin(q))}`});
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*0.55)}" class="sy-ap"/><path d="${t}" class="sy-ap"/>`}
+function mapSyms(A,P,ctr,r,fsz,vis){if(!ctr)return '';const wp=new Set();A.forEach(l=>{if(l.pos){wp.add(l.id);if(l.ap)wp.add(l.ap)}});let s='';const used=[];
+  A.forEach(l=>{if(l.pos&&!l.hidden){const q=P(l.pos);used.push([q[0]+8,q[1]+fsz*0.35,(l.id.length+1)*fsz*0.62]);if(l.alt)used.push([q[0]+8,q[1]+fsz*1.4,6*fsz*0.62])}});
+  // 識別符号の置き場所：右→右下→左→左下の順に、ほかの文字と重ならない所
+  const lab=(q,id)=>{const wd=id.length*fsz*0.62;const C=[[q[0]+r+3,q[1]+fsz*0.35,'start'],[q[0]+r+3,q[1]+fsz*1.35,'start'],[q[0]-r-3,q[1]+fsz*0.35,'end'],[q[0]-r-3,q[1]+fsz*1.35,'end']];
+    const hit=(x0,x1,y)=>used.some(u=>Math.abs(u[1]-y)<fsz*0.9&&!(x1<u[0]||x0>u[0]+u[2]));let pick=C[0];for(const c of C){const x0=c[2]==='end'?c[0]-wd:c[0];if(!hit(x0,x0+wd,c[1])){pick=c;break}}
+    const x0=pick[2]==='end'?pick[0]-wd:pick[0];used.push([x0,pick[1],wd]);return `x="${pick[0].toFixed(1)}" y="${pick[1].toFixed(1)}" text-anchor="${pick[2]}"`};
+  Object.keys(DB).filter(k=>DB[k].p&&!wp.has(k)).map(k=>({k,d:gc(ctr,DB[k].p)})).sort((a,b)=>a.d-b.d).slice(0,10).forEach(o=>{const q=P(DB[o.k].p);if(!vis(q))return;const heli=/HELI|ヘリポート/i.test(DB[o.k].n||'');s+=symApt(heli,q[0],q[1],r)+`<text ${lab(q,o.k)} class="sy-apl" font-size="${fsz}">${esc(o.k)}</text>`});
+  navSet().filter(o=>!wp.has(o.id)).map(o=>({o,d:gc(ctr,o.p)})).sort((a,b)=>a.d-b.d).slice(0,10).forEach(({o})=>{const q=P(o.p);if(!vis(q))return;s+=symNav(o.k,q[0],q[1],r)+`<text ${lab(q,o.id)} class="sy-nvl" font-size="${fsz}">${esc(o.id)}</text>`});
+  return s}
 function mapDraw(){const sv=$('fmsMap');if(!sv)return;const box=sv.getBoundingClientRect();const w=box.width||400,h=box.height||400;sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
   if(F.hideMap){sv.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" class="mt">地図を隠しています（審査・訓練）</text>`;return}
   sv.classList.toggle('arc',F.view!=='plan'&&!!F.pos);
@@ -6823,6 +6855,7 @@ function mapDraw(){const sv=$('fmsMap');if(!sv)return;const box=sv.getBoundingCl
   // 待機経路
   const act=F.act;
   if(!F.hs&&!F.os&&A[act]&&A[act].pos&&(F.pos||A[act-1])){const pp=predPath(A);if(pp){const e=pp.seq[act]!=null?pp.seq[act]:pp.pts.length-1;s+=`<path d="${pathD(pp.pts,P,0,e)}" class="ac"/>`}}
+  s+=mapSyms(Lm||A,P,F.pos||c,9,11,q=>q[0]>-20&&q[0]<w+20&&q[1]>-20&&q[1]<h+20);
   (Lm||A).forEach((l,i)=>{if(!l.pos||l.hidden||(l.tmp==='srch'&&l.id!=='SP001'))return;const q=P(l.pos);if(q[0]<-40||q[0]>w+40||q[1]<-40||q[1]>h+40)return;const on=!Lm&&i===act;const mi=l.seg==='MISS'&&!F.missAct;
     if(/^RW/.test(l.id)||l.ap)s+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" class="apt${on?' on':''}"/>`;
     else s+=`<path d="M${q[0]},${q[1]-6}L${q[0]+5.5},${q[1]+4}L${q[0]-5.5},${q[1]+4}Z" class="fx${on?' on':''}${mi?' mi':''}"/>`;
@@ -6859,12 +6892,12 @@ function arcDraw(sv,w,h){const A=legs();const pl=activePlan();const v=mv(pl);con
     if(e>0)g+=`<path d="${pathD(pp.pts,P,0,e)}" class="ac-act"/>`;g+=`<path d="${pathD(pp.pts,P,e,Math.max(e,k))}" class="ac-fp"/>`;if(k<pp.pts.length-1)g+=`<path d="${pathD(pp.pts,P,Math.max(e,k),pp.pts.length-1)}" class="ac-ms"/>`}}
   g+=patShapes(A,P,'ac-fp','ac-act');
   if(F.dto&&F.dto.i===F.act){const q=P(F.dto.from);g+=`<text x="${q[0]+fs*0.7}" y="${q[1]-fs*0.2}" class="ac-am" font-size="${fs*1.2}">${F.vec&&F.vec.i===F.act?'VECTORS':'DIRECT'}</text>`}
-  else if(A[F.act-1]&&A[F.act-1].pos&&flying()){const q=P(A[F.act-1].pos);g+=`<text x="${q[0]+fs*0.7}" y="${q[1]-fs*0.2}" class="ac-am" font-size="${fs*1.1}">${esc(A[F.act-1].id)}</text>`}
   // TOC・TOD
   const rem=remain(A,own);g+=vMarks(A,P,'ac-tx',fs);
+  g+=mapSyms(A,P,own,fs*0.75,fs*1.0,q=>Math.hypot(q[0]-cx,q[1]-cy)<=R*1.02);
   // waypoint（4 つ角の星）
   const star=(x,y,r)=>`M${x},${y-r}L${x+r*0.28},${y-r*0.28}L${x+r},${y}L${x+r*0.28},${y+r*0.28}L${x},${y+r}L${x-r*0.28},${y+r*0.28}L${x-r},${y}L${x-r*0.28},${y-r*0.28}Z`;
-  A.forEach((l,i)=>{if(!l.pos||l.hidden||(l.tmp==='srch'&&l.id!=='SP001'&&i!==F.act)||(i<F.act&&!(i===F.act-1&&!F.dto)))return;if(l.seg==='MISS'&&!F.missAct&&false)return;const q=P(l.pos);if(Math.hypot(q[0]-cx,q[1]-cy)>R*1.02)return;const on=i===F.act;const c=on?'ac-mg':(l.seg==='MISS'&&!F.missAct?'ac-cy':'ac-wt');
+  A.forEach((l,i)=>{if(!l.pos||l.hidden||(l.tmp==='srch'&&l.id!=='SP001'&&i!==F.act)||(i<F.act&&!(i===F.act-1&&!F.dto)))return;if(l.seg==='MISS'&&!F.missAct&&false)return;const q=P(l.pos);if(Math.hypot(q[0]-cx,q[1]-cy)>R*1.02)return;const on=i===F.act;const c=on?'ac-mg':(i===F.act-1&&flying()?'ac-am':(l.seg==='MISS'&&!F.missAct?'ac-cy':'ac-wt'));
     const r=fs*0.75;if(/^RW/.test(l.id)&&l.ap){const rw=rwyOf(l.ap,l.id.slice(2));const q2=rw&&rw.t?P(dest(rw.t,rw.b,(rw.l||2000)/1852)):null;g+=q2?`<path d="M${pt(q)}L${pt(q2)}" class="ac-rw ${c}"/>`:'';g+=`<circle cx="${q[0]}" cy="${q[1]}" r="${r*0.7}" class="ac-sym ${c}"/>`}
     else g+=`<path d="${star(q[0],q[1],r)}" class="ac-sym ${c}"/>`+(foMark(l)?`<circle cx="${q[0]}" cy="${q[1]}" r="${r*1.25}" class="ac-sym ${c}"/>`:'');
     g+=`<text x="${q[0]+r+3}" y="${q[1]-r*0.6}" class="${c}" font-size="${fs*1.15}">${esc(l.id)}</text>`});
@@ -7292,7 +7325,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261222090708';
+window.APPV='20261222092947';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
