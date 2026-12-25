@@ -5152,7 +5152,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261225030516';
+const PGV='20261225033210';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5777,7 +5777,7 @@ PAGES.FPL={draw(){if(F.cal)return calDraw();if(F.mot)return motFplDraw(legs());c
       if(t==='ALTERNATE'){F.altAct=true;saveF();draw();return}
       if(t==='CLEAR FPL'){F.altAct=false;F.missAct=false;F.fs=null;return edit(pl=>{pl.route={dep:'',dst:'',rte:'',alt:''};pl.proc=clone(EMPTYP)})}
       if(t==='RESUME'){if(F.motSus)return motResume();const l=L[F.act];if(l&&F.pat[l.id])delete F.pat[l.id].sus;F.susp=false;saveF();if(F.susp===false&&L[F.act+1]){F.act++;F.dto=F.pos?{i:F.act,from:F.pos.slice(),t:Date.now()}:null}draw();return}
-      if(t==='ACT VECTORS'){const fi=L.findIndex(l=>l.role==='FAF');const f=L[fi];if(!f||!f.pos||!F.pos)return msg('INVALID ENTRY');const ic=f.crs!=null?f.crs:magOf(crs(F.pos,f.pos),mv(activePlan()));
+      if(t==='ACT VECTORS'){const fi=L.findIndex(l=>l.role==='FAF');const f=L[fi];if(needPos())return;if(!f||!f.pos||!F.pos)return msg('INVALID ENTRY');const ic=f.crs!=null?f.crs:magOf(crs(F.pos,f.pos),mv(activePlan()));
         const back=dest(f.pos,(ic+mv(activePlan())+180)%360,8);F.act=fi;F.dto={i:fi,from:back,t:Date.now()};F.vec={i:fi};F.pg=0;draw();return}
       if(t==='EXIT'){if(!F.os&&!F.hs){const t2=L[F.act];if(t2&&F.pat[t2.id]&&F.pat[t2.id].orbit){keepAct(()=>{delete F.pat[t2.id].orbit});draw();return}}if(F.os){const L2=legs();const id=L2[F.os.i]&&L2[F.os.i].id;F.os=null;keepAct(()=>{if(F.pat[id])delete F.pat[id].orbit});F.sp='';advance(legs());draw();return}if(F.hs){F.holdExit=true}else{const id=L[F.act]&&L[F.act].id;delete F.holds[id];saveF()}draw();return}
       if(t==='RESUME HOLD'){F.holdExit=false;draw();return}return}
@@ -5842,7 +5842,9 @@ function fpl6(L){const o={};const rem=remain(L,F.pos);
   if(!F.perfOk)o.r='PERF INIT';else if(rem.tot!=null&&rem.tot<=200&&activePlan().route.dst)o.r='ARRIVAL';
   return o}
 // 直行（DIRECT-TO）。マニュアル 11-2：選んだ waypoint より前は消え、選んだ waypoint が TO になる
-function dirTo(sl,sp,L){if(!F.pos)return msg('NO PPOS');let idx=sl.leg?sl.leg.i:sl.i;
+// 今の位置が要る操作：POSITION INIT で位置を LOAD していないと NO PRESENT POSITION（マニュアル 13-10）
+function needPos(){if(F.posOk&&F.pos)return false;msg('NO PRESENT POSITION');return true}
+function dirTo(sl,sp,L){if(needPos())return;let idx=sl.leg?sl.leg.i:sl.i;
   if(sp){idx=L.findIndex((l,k)=>k>=Math.max(1,F.act-1)&&l.id===sp);
     if(idx<0){const a=L[F.act];let k;if(!a||a.seg==='SID'||a.seg==='ORIG')k=0;else if(a.seg==='ENR')k=a.ei;else{if(!fixPos(sp)&&!F.pw[sp])return msg('NOT IN DATA BASE');if(!procPin(a,sp))return msg('NOT IN FLT PLAN');k=null}
       const lastSid=L.filter(x=>x.seg==='SID').pop();if(k!=null&&!edit(pl=>enrInsert(pl,k,sp,lastSid&&lastSid.id)))return;const L2=legs();idx=L2.findIndex((l,q)=>q>=1&&l.id===sp);if(idx<0)return;}}
@@ -5882,7 +5884,7 @@ function patSel(sp,l,i){F.sp='';if(!CFG().spm&&(sp==='*ORBIT*'||sp==='*RADIAL*')
   if(sp==='*INTERCEPT*'&&l.arc){let f=i-1;while(f>=0&&(!L[f].pos||L[f].hidden||L[f].arcStart||L[f].tmp==='arcint'))f--;if(f<0)return msg('INVALID ENTRY');X.ic={from:L[f].id,fi:f,to:l.id,ti:i,r1:null,r2:null,arc:true};return go('INTC')}
   if(sp==='*INTERCEPT*'){let f=i-1;while(f>=0&&(!L[f].pos||L[f].hidden))f--;if(f<0||!L[i].pos)return msg('INVALID ENTRY');X.ic={from:L[f].id,fi:f,to:l.id,ti:i,r1:null,r2:null};return go('INTC')}
   if(sp==='*SEARCH*'){const st=isFrom&&F.pos?F.pos:l.pos;const trk=isFrom?Math.round(trackNow(L)||0):(l.crs!=null?Math.round(l.crs):0);X.sr={id:l.id,trk};return go('SRCH')}
-  if(sp==='*SUSPEND*'){if(isFrom&&F.pos){const a=L[F.act];if(!a)return msg('INVALID ENTRY');const id=tmpWpt('SUS',F.pos.slice(),'');F.pat[id]={sus:true};if(a.seg==='ENR'&&a.ei!=null)edit(pl=>enrInsert(pl,a.ei,id));else if(!procPin(a,id))return msg('INVALID ENTRY');else draw();const L2=legs();const k=L2.findIndex(q=>q.id===id);if(k>0){F.act=k;F.dto={i:k,from:F.pos.slice(),t:Date.now()}}return draw()}
+  if(sp==='*SUSPEND*'){if(isFrom&&needPos())return;if(isFrom&&F.pos){const a=L[F.act];if(!a)return msg('INVALID ENTRY');const id=tmpWpt('SUS',F.pos.slice(),'');F.pat[id]={sus:true};if(a.seg==='ENR'&&a.ei!=null)edit(pl=>enrInsert(pl,a.ei,id));else if(!procPin(a,id))return msg('INVALID ENTRY');else draw();const L2=legs();const k=L2.findIndex(q=>q.id===id);if(k>0){F.act=k;F.dto={i:k,from:F.pos.slice(),t:Date.now()}}return draw()}
     keepAct(()=>{F.pat[l.id]=Object.assign(F.pat[l.id]||{},{sus:true})});return draw()}
   if(sp==='*FLYOVER*'){keepAct(()=>{F.pat[l.id]=Object.assign(F.pat[l.id]||{},{fo:true})});return draw()}
   const p=F.pat[l.id]||{};
@@ -6179,7 +6181,7 @@ PAGES.SIM={draw(){title('POS SENSORS (EMU)');const p=F.pos;
   lsk(s,i){const k=s+i;if(k==='L1'){F.src=F.src==='GPS'?'SIM':'GPS';saveF();srcApply();draw();return}
     if(k==='R1'){F.sim.x={1:4,4:16,16:64,64:1}[F.sim.x]||1;draw();return}
     if(k==='L3'){const v=+F.sp;if(F.sp&&v>=30&&v<=300){F.sim.gs=v;F.sp='';draw()}else if(F.sp)msg('INVALID ENTRY');return}
-    if(k==='R3'&&F.src==='SIM'){F.sim.run?simStop():simStart();draw();return}
+    if(k==='R3'&&F.src==='SIM'){if(!F.sim.run&&needPos())return;F.sim.run?simStop():simStart();draw();return}
     if(k==='R4'&&F.src==='SIM'){simReset();return}
     if(k==='L6')return go('NAVX',0);if(k==='R6')return go('PROG',0)}};
 
@@ -6193,7 +6195,7 @@ function rnpNow(L){if(F.mot)return null;if(F.rnpM)return F.rnpM;return rnpLeg(L,
 // 手入力の RNP の自動取り消し（8-10）：次の区間の RNP が小さいと、手前で PILOT RNP CANCEL NEXT WP、その区間に入ると取り消して PILOT RNP CANCELLED
 function rnpChk(L){if(!F.rnpM||F.mot)return;const a=rnpLeg(L,F.act);if(a<F.rnpM){F.rnpM=null;F.rnpW=null;saveF();msg('PILOT RNP CANCELLED');return}
   const to=L[F.act],n=L[F.act+1];if(!to||!to.pos||!n||!F.pos)return;const d=gc(F.pos,to.pos),gs=Math.max(60,gsNow());if(d/gs*60<=2&&rnpLeg(L,F.act+1)<F.rnpM&&F.rnpW!==to.id){F.rnpW=to.id;msg('PILOT RNP CANCEL NEXT WP')}}
-PAGES.PROG={draw(){pages(3);title('PROGRESS',F.pg,3);const L=legs();const gs=gsNow();const rem=remain(L,F.pos);
+PAGES.PROG={draw(){pages(3);title('PROGRESS',F.pg,3);const L=legs();const gs=gsNow();const rem=F.posOk?remain(L,F.pos):{to:null,next:null,tot:null};
     if(F.pg===0){putR(lab(1),'DIST  ETE  FUEL','w');put(lab(1),1,'TO','w');put(lab(2),1,'NEXT','w');put(lab(3),1,'DEST','w');
       const line=(r,id,d,k)=>{put(row(r),0,pad(id||'----',6),k);if(d!=null){const m=d/gs*60;const f=fuelAt(m);putR(row(r),nm(d).padStart(5)+' '+etef(m)+' '+(f==null?'---':String(f)).padStart(4),'w')}};
       line(1,L[F.act]&&L[F.act].id,rem.to,'m');line(2,L[F.act+1]&&L[F.act+1].id,rem.next,'w');line(3,activePlan().route.dst,rem.tot,'w');
@@ -6484,7 +6486,7 @@ function xLine(def,p){const v=mv(activePlan());if(!p||!F.pos)return;const c=magO
 function alongFind(test){const L=legs();let p=F.pos||(L[0]&&L[0].pos);if(!p)return null;for(let i=F.act;i<L.length;i++){const q=L[i].pos;if(!q)continue;const d=gc(p,q);const n=Math.max(2,Math.ceil(d/0.5));
     let prev=p;for(let k=1;k<=n;k++){const c=dest(p,crs(p,q),d*k/n);const r=test(prev,c);if(r)return r;prev=c}p=q}return null}
 PAGES.XPPOS={draw(){title('PPOS DIRECT');const x=X.xp;put(lab(1),1,'WAYPOINT   RAD/DIS FR','w');put(row(1),0,x.id||'-----','w');
-    if(x.p&&F.pos){putR(row(1),d3(magOf(crs(x.p,F.pos),mv(activePlan())))+'/'+Math.round(gc(x.p,F.pos)),'g');xLine(x.id,x.p)}put(row(6),0,'<CROSS PTS','w')},
+    if(x.p&&F.pos&&F.posOk){putR(row(1),d3(magOf(crs(x.p,F.pos),mv(activePlan())))+'/'+Math.round(gc(x.p,F.pos)),'g');xLine(x.id,x.p)}put(row(6),0,'<CROSS PTS','w')},
   lsk(s,i){const sp=F.sp.trim().toUpperCase();if(s==='L'&&i===6)return go('XPTS');if(s==='L'&&i===1&&sp){const pi=placeIn(sp);if(!pi)return msg('NOT IN DATA BASE');X.xp={id:sp,p:pi.p};F.sp='';return draw()}if(s==='L'&&i===2&&X.xp.id){F.sp=X.xp.id;draw()}}};
 PAGES.XABM={draw(){title('POINT ABEAM');const x=X.xp;put(lab(1),1,'WAYPOINT     PT ABEAM','w');put(row(1),0,x.id||'-----','w');if(x.def){putR(row(1),x.def.split('/').slice(1).join('/'),'g');xLine(x.def,x.q)}put(row(6),0,'<CROSS PTS','w')},
   lsk(s,i){const sp=F.sp.trim().toUpperCase();if(s==='L'&&i===6)return go('XPTS');if(s==='L'&&i===2&&X.xp.def){F.sp=X.xp.def;return draw()}
@@ -6664,7 +6666,7 @@ PAGES.INTC={draw(){const x=X.ic;if(!x){F.page='FPL';return PAGES.FPL.draw()}titl
   lsk(s,i){const x=X.ic;const sp=F.sp.trim();const k=s+i;if(k==='L6'){X.ic=null;return go('FPL',0)}
     if(x.arc){const L=legs();const l=L[x.ti];if(k==='R6'&&x.r1!=null){const v=mv(activePlan());const a=x.hdg?F.pos:(L[x.fi]&&L[x.fi].pos);if(!a||!l||!l.arc)return msg('INVALID ENTRY');const p=arcIsect(a,(x.r1+v+360)%360,l.arc.c,l.arc.r);if(!p)return msg('NO CRS TO ARC INTERCEPT');
         let n=1;const used=Object.values(F.arcInt||{}).map(q=>q.id);while(used.includes('*INT'+String(n).padStart(2,'0')))n++;F.arcInt=Object.assign({},F.arcInt||{},{[l.id]:{id:'*INT'+String(n).padStart(2,'0'),p}});saveF();X.ic=null;const L2=legs();const q=L2.findIndex(o=>o.tmp==='arcint');if(x.hdg&&q>0){F.act=q;F.dto={i:q,from:F.pos.slice(),t:Date.now()}}return go('FPL',0)}
-      if(k==='R1'&&x.r1==null){if(!F.pos)return msg('NO PPOS');x.hdg=true;x.r1=Math.round(trackNow(L)||0);return draw()}if(k==='L1'&&sp){const n=+sp;if(!(n>=0&&n<=360))return msg('INVALID ENTRY');x.hdg=false;x.r1=n%360;F.sp='';return draw()}return}
+      if(k==='R1'&&x.r1==null){if(needPos())return;x.hdg=true;x.r1=Math.round(trackNow(L)||0);return draw()}if(k==='L1'&&sp){const n=+sp;if(!(n>=0&&n<=360))return msg('INVALID ENTRY');x.hdg=false;x.r1=n%360;F.sp='';return draw()}return}
     if(k==='R6'&&x.r1!=null&&x.r2!=null){const v=mv(activePlan());const L=legs();const a=L[x.fi]&&L[x.fi].pos,b=L[x.ti]&&L[x.ti].pos;if(!a||!b)return msg('INVALID ENTRY');const p=isect(a,(x.r1+v+360)%360,b,(x.r2+v+360)%360);if(!p)return msg('NO INTERCEPT');
       const l=L[x.ti];const id=tmpWpt('RR',p,'');F.page='FPL';if(l.seg==='ENR'&&l.ei!=null)edit(pl=>enrInsert(pl,l.ei,id));else if(!procPin(l,id))return msg('INVALID ENTRY');X.ic=null;return go('FPL',0)}
     if(k==='R1'&&x.r1==null){x.r1=Math.round(trackNow(legs())||0);return draw()}
@@ -7109,7 +7111,7 @@ function build(){if(document.getElementById('fms'))return;
   $('fmsLogCp').onclick=()=>{const t0=F.t0||0;const t=F.log.map(x=>{const s=Math.round((x.t-t0)/1000);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}\t${KN[x.k]||x.k}\t${x.p}\t${x.sp||''}`}).join('\n');
     try{navigator.clipboard.writeText(t).then(()=>toast('操作ログをコピーしました'))}catch(e){}};
   $('fmsSrc').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.s)return;F.src=b.dataset.s;saveF();srcApply();if(F.src==='SIM'&&!F.pos){const L=legs();if(L[0]&&L[0].pos)F.pos=L[0].pos.slice()}draw()};
-  $('fmsRun').onclick=()=>{if(F.src!=='SIM')return toast('端末の GPS で動いています。模擬飛行に切り替えると開始できます','bad');F.sim.run?simStop():simStart();draw()};
+  $('fmsRun').onclick=()=>{if(F.src!=='SIM')return toast('端末の GPS で動いています。模擬飛行に切り替えると開始できます','bad');if(!F.sim.run&&!F.posOk){msg('NO PRESENT POSITION');toast('POSITION INIT（NAV IDENT の 6R）で位置を LOAD してから開始します','bad');draw();return}F.sim.run?simStop():simStart();draw()};
   $('fmsQRun').onclick=()=>$('fmsRun').click();knobInit();
   {const mb=$('fmsMapM'),mm=$('fmsMapMenu');const sync=()=>{const o=MO();mm.querySelectorAll('button').forEach(b=>{const on=!!o[b.dataset.m];b.setAttribute('aria-checked',on);b.classList.toggle('on',on)})};
     mb.onclick=e=>{e.stopPropagation();mm.hidden=!mm.hidden;mb.setAttribute('aria-expanded',!mm.hidden);sync()};
@@ -7474,7 +7476,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261225030516';
+window.APPV='20261225033210';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
