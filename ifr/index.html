@@ -1307,7 +1307,7 @@ html.rpzmv-lock,html.rpzmv-lock body{overflow:hidden}
 <header class="top">
   <div>
     <h1>IFRブリーフィング</h1>
-    <div class="airac"><span class="ac-l">航空路誌データ </span><b id="airacHdr">AIRAC 2026-10-29</b><span id="dbCnt">（全国133飛行場・航空路374・fix 4,120）</span></div>
+    <div class="airac"><span class="ac-l">航空路誌データ </span><b id="airacHdr">AIRAC 2026-12-24</b><span id="dbCnt">（全国133飛行場・航空路374・fix 4,120）</span></div>
   </div>
   <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="sub" id="resetBtn" type="button" title="飛行場・出発・経路・到着・進入を消します">リセット</button><button class="sub" id="themeBtn" type="button">表示切替</button></span>
 </header>
@@ -5152,7 +5152,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261225021715';
+const PGV='20261225030516';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -7279,7 +7279,7 @@ function helps(){document.querySelectorAll('p.hint,p.note,div.note,.box>.note').
 document.addEventListener('click',e=>{if(!document.documentElement.classList.contains('hidehelp'))return;const l=e.target.closest('.lh');if(!l||e.target.closest('a,button,input,select'))return;l.classList.toggle('open')});
 try{setHelp(localStorage.getItem('ifrhelp2')==='hide')}catch(e){setHelp(false)}
 /* ---- 起動と再描画への追従 ---- */
-function dbCount(){const e=$('dbCnt');if(!e||e.dataset.n||typeof DB==='undefined')return;const n=Object.keys(DB).length,ni=Object.keys(DB).filter(k=>(DB[k].iac||[]).length).length;
+function dbCount(){try{const ah=$('airacHdr');if(ah&&typeof AIRAC_EFF!=='undefined')ah.textContent='AIRAC '+AIRAC_EFF}catch(x){}const e=$('dbCnt');if(!e||e.dataset.n||typeof DB==='undefined')return;const n=Object.keys(DB).length,ni=Object.keys(DB).filter(k=>(DB[k].iac||[]).length).length;
   const nr=typeof NAV!=='undefined'?Object.keys(NAV.R).length:0,nf=typeof NAV!=='undefined'?Object.keys(NAV.F).length:0;e.dataset.n=n;
   e.textContent=`（全国${n}飛行場・航空路${nr}・fix ${nf.toLocaleString('en-US')}）`;e.title=`飛行場・ヘリポート ${n}か所（うち計器進入方式あり ${ni}か所）、航空路 ${nr}本、fix・無線施設 ${nf}点`}
 /* 1・5・6. 確認タブの計算ツール（iframe）：タブを折り返して全部見せる・44pxのタップ領域・飛行場リストの件数の説明 */
@@ -7474,7 +7474,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261225021715';
+window.APPV='20261225030516';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
