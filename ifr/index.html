@@ -5163,7 +5163,7 @@ function tfInfo(){const el=$('fmTfcInfo');const b=$('fmTfc');b.classList.toggle(
   if(TF.err&&(!TF.t||age>30)){el.className='err';el.innerHTML='他機：取得できません（8秒ごとに再試行） <button type="button" id="fmTfDet">'+(TF.det?'閉じる':'詳細')+'</button>'+(TF.det?'<div class="det">'+esc(TF.err)+'<br><button type="button" id="fmPxBtn">中継サーバー'+(tfPx()?'（設定済み）':'を設定')+'</button></div>':'');return}
   el.className=TF.near?'err':'';el.textContent='他機 '+(TF.n||0)+'機'+(TF.near?'（接近 '+TF.near+'）':'')+' ・ '+age+'秒前 ・ '+(TF.src?TF.src.lic:'')+' ・ 参考表示'}
 /* ---- ベクター（ルート・飛行場・自機） ---- */
-const PGV='20261226015155';
+const PGV='20261226021556';
 /* ---- SID・STAR・アプローチの線を地図に重ねる（pgeo.js：AIPのwaypoint座標・コーディング表とチャートから作った線） ---- */
 const PGC={SID:'#3CE07A',STAR:'#FFB020',APP:'#FF6B8B'};
 let pgLoading=false;
@@ -5574,8 +5574,10 @@ const saveF=()=>{try{localStorage.setItem(LS,JSON.stringify({rng:F.rng,hideMap:F
 /* ---------- 計画の扱い ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const EMPTYP={drw:'',sid:'',sidE:0,sidT:-1,star:'',starE:0,app:'',arrMode:'star',vecNm:10};
-function appPlan(){const P=procSel();return {route:{dep:S.route.dep||'',dst:S.route.dst||'',rte:S.route.rte||'',alt:S.route.alt||''},proc:clone(P)}}
-function activePlan(){if(!F.link){if(!F.own)F.own=appPlan();return clone(F.own)}return appPlan()}
+// 実機の ORIGIN は空港だけ（KDAL）。滑走路（RW13L KDAL）は DEPARTURE で滑走路を選んで ACTIVATE したときだけ入る（パイロットガイド 4-9・4-28）。
+// アプリが風から自動で選んだだけの離陸滑走路（drwManual なし・SID なし）は FMS には入れない
+function appPlan(){const P=procSel();const q=clone(P);if(!q.drwManual&&!q.sid)q.drw='';return {route:{dep:S.route.dep||'',dst:S.route.dst||'',rte:S.route.rte||'',alt:S.route.alt||''},proc:q}}
+function activePlan(){if(!F.link){if(!F.own)F.own=appPlan();const o=clone(F.own);if(o.proc&&!o.proc.drwManual&&!o.proc.sid)o.proc.drw='';return o}return appPlan()}
 function plan(){return F.mod||activePlan()}
 function pend(){if(!F.mod)F.mod=activePlan();return F.mod}
 function withPlan(pl,fn){const k={dep:S.route.dep,dst:S.route.dst,rte:S.route.rte,alt:S.route.alt,depMode:S.route.depMode,arrRule:S.route.arrRule};const P=procSel();const kp=clone(P);
@@ -7527,7 +7529,7 @@ setTimeout(()=>{init();render()},900);
 })();
 </script>
 <script>
-window.APPV='20261226020621';
+window.APPV='20261226022337';
 (function(){const a=document.querySelector('.airac');if(a){const s=document.createElement('span');s.className='appv';const v=window.APPV;s.textContent=' · アプリ版 '+v.slice(4,6)+'/'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12);a.appendChild(s);const k=document.createElement('a');k.href='./check.html';k.className='appv';k.textContent=' · 方式線の照合';k.style.color='inherit';a.appendChild(k)}})();
 if('serviceWorker' in navigator&&window.isSecureContext){const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__swr){window.__swr=1;location.reload()}});
