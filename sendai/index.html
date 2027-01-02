@@ -3148,7 +3148,7 @@ function destBtn(){ const p=MAP.pick, box=$('mInfo'); if(!p||!box) return; const
     drawSave(); drawLayer(); drawPanel(); destBtn0(); }); }
 function mapInfo0(){
   const box=$('mInfo'); const p=MAP.pick;
-  if(!p){ box.innerHTML='<div class="mi">地図をクリックすると、その地点のホバリング性能を表示します。</div>'; return; }
+  if(!p){ box.innerHTML='<div class="mi mi0">地図をクリックすると、その地点のホバリング性能を表示します。</div>'; return; }
   if(p.loading){ box.innerHTML=`<div class="mi">標高を読み取り中…${llAll(p.lat,p.lon)}</div>`; return; }
   if(p.err||isNaN(p.h)){ box.innerHTML=`<div class="mi"><b class="caution">この地点の標高を読み取れません</b>${llAll(p.lat,p.lon)}${p.err||'標高データがない地点（海・湖など）'}</div>`; return; }
   const t=MAP.thr||mapThresholds(); const W=+$('gw').value, wind=getHW();
@@ -8477,4 +8477,29 @@ ui(); rxStart(); setTimeout(fromHash,800);
 setInterval(()=>{ try{ if(Object.keys(R.peers).length){ uiList(); drawMap(); } }catch(e){} },20000);
 window.IMK={S,R,ingest,pub,drawMap};
 })();
+</script>
+
+<style id="mCompCss">
+#mComp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#mComp>button,#mComp>details>summary{font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);color:var(--curve);cursor:pointer;white-space:nowrap;list-style:none;min-height:0;margin:0}
+#mComp>details{border:0!important;padding:0!important;background:none!important;margin:0!important;font-size:13px}
+#mComp>details>summary::-webkit-details-marker{display:none}
+#mComp>details[open]{flex-basis:100%;order:9;border:1px solid var(--rule)!important;border-radius:10px;padding:6px 10px!important;background:var(--paper)!important}
+#mComp>details[open]>summary{border:0;padding:0 0 4px;background:none}
+#mComp .mchint{display:none;font-size:12px;color:var(--muted)}
+.mside:has(#mInfo .mi0) #mComp .mchint{display:inline}
+#mInfo .mi.mi0{display:none}
+#drawPanel>.mrow:has(>#dImp){display:none}
+.msets:not(:has(>*)){display:none}
+</style>
+<script id="mCompJs">
+// 地図の下の「共有を取り込む」「オフライン用に地図を保存」「地図の使い方」と案内文を、1行の小さなボタンにまとめる
+(function(){ const side=document.querySelector('.mside'); if(!side||document.getElementById('mComp')) return;
+  const c=document.createElement('div'); c.id='mComp';
+  const b=document.createElement('button'); b.type='button'; b.textContent='📥 共有を取り込む'; b.title='共有された位置を取り込む';
+  b.onclick=()=>{ try{ importDialog(); }catch(e){ const d=document.getElementById('dImp'); if(d) d.click(); } }; c.appendChild(b);
+  const ts=side.querySelector('details.tsbox'); if(ts) c.appendChild(ts);
+  const ex=document.querySelector('.msets details.mset.explain'); if(ex){ const sm=ex.querySelector('summary'); if(sm) sm.textContent='ⓘ 地図の使い方'; c.appendChild(ex); }
+  const h=document.createElement('span'); h.className='mchint'; h.textContent='地図をタップすると、その地点の性能を表示'; c.appendChild(h);
+  side.insertBefore(c,side.firstChild); })();
 </script>
