@@ -8254,3 +8254,227 @@ setInterval(()=>{ const st=V3.st; if(!st||!st.alive||!$('v3Ov')) return; if(st.p
 })();
 
 </script>
+<style id="imkCss">
+#imksec .imkh{font-weight:800;font-size:15px;margin:12px 0 4px}#imksec .imkh small{font-weight:600;color:var(--mute);margin-left:6px;font-size:12.5px}
+#imksec .imkgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--rule) 30%,transparent)}
+#imksec .imkgrp .dot{width:10px;height:10px;border-radius:50%;background:#9aa4b2;flex:none}#imksec .imkgrp .dot.on{background:#2e9d4f}#imksec .imkgrp .dot.ng{background:#d4361e}
+#imksec .imkgrp button{margin-left:auto}
+#imksec .imkst{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#imksec .imkst button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:12px;border:1.5px solid var(--rule);background:var(--panel);font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;min-height:74px}
+#imksec .imkst button svg{width:30px;height:30px;color:var(--ac)}
+#imksec .imkst button small{font-weight:600;font-size:11px;color:var(--mute)}
+#imksec .imkst button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--panel))}
+#imksec .imkst button:disabled{opacity:.6}
+#imkOut{border:2px solid #1c6fb8;border-radius:12px;padding:8px 10px;margin:10px 0 4px;background:color-mix(in srgb,#1c6fb8 6%,var(--panel))}
+#imkOut textarea{width:100%;box-sizing:border-box;min-height:92px;font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--rule);padding:6px;background:var(--panel);color:var(--ink)}
+#imkOut .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}#imkOut .row small{color:var(--mute)}
+#imkOut .gs{font-size:13px;margin-top:4px}
+#imksec .imkauto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+#imksec .imkauto label{display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer}
+#imksec .imkauto .as{font-size:12.5px;color:var(--mute)}
+#imksec .imkm{display:grid;gap:6px;margin-top:8px}
+#imksec .imkm .mb{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px}
+#imksec .imkm .mb i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+#imksec .imkm .mb b{font-size:15px}#imksec .imkm .mb .sub{color:var(--mute);font-size:12.5px}#imksec .imkm .mb button{margin-left:auto}
+#imksec .imkm .mb.old{opacity:.6}
+#imksec .imkev{font-size:13px;margin:6px 0 0;padding-left:1.1em}#imksec .imkev li{margin:1px 0}
+#imksec .imkset{margin-top:12px}
+#imksec .imkset .f{display:grid;grid-template-columns:9.5em 1fr;gap:6px 10px;align-items:center;margin:8px 0;font-size:14px}
+#imksec .imkset .f input[type=text],#imksec .imkset .f input[type=password]{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--rule);min-width:0;background:var(--panel);color:var(--ink)}
+#imksec .imkset .btns{display:flex;gap:6px;flex-wrap:wrap}
+#imksec .imkset .ck{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}#imksec .imkset .ck label{display:flex;gap:5px;align-items:center}
+#imksec .warn{color:#c2410c;font-weight:700}
+#mImk{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+</style>
+<script id="imkJs">
+// ==== いまココ（仙台版のみ）：状態の通知（①送信ボタン）と位置の自動共有（②共有グループ）
+// 中継：ntfy.sh（公開の無料中継。アカウント不要）。位置・メモは端末で AES-GCM 暗号化してから送り、
+// 通知に出るのは機体名・状態・時刻だけ（パスワードを設定したとき）。状態は <topic>、位置の定期送信は <topic>-p に送る。
+(function(){
+if(typeof MAP==='undefined'||!document.querySelector('.topmap')) return;
+const K='sd139imk', REL='https://ntfy.sh', BASE='https://realbon1-max.github.io/hoistops/sendai/';
+const IC={
+ dep:'<path d="M16 25V7M9 14l7-7 7 7M6 28h20"/>',
+ arr:'<path d="M16 29s-8-8.5-8-15a8 8 0 0 1 16 0c0 6.5-8 15-8 15z"/><circle cx="16" cy="14" r="3"/>',
+ hst:'<path d="M16 2v11"/><path d="M16 13a5 5 0 1 0 5 5"/><path d="M4 2h24"/>',
+ rec:'<circle cx="16" cy="16" r="12"/><path d="M10 16.5l4 4 8-9"/>',
+ lv:'<path d="M13 6H6v20h7M14 16h14M23 11l5 5-5 5"/>',
+ ldg:'<path d="M16 5v18M9 16l7 7 7-7M6 28h20"/>',
+ memo:'<path d="M6 26l1-5L21 7l4 4-14 14z"/><path d="M18 10l4 4"/>'};
+const ST=[['dep','離陸','#1c6fb8',3,'airplane_departure'],['arr','現場到着','#2e9d4f',3,'round_pushpin'],['hst','ホイスト開始','#e07b00',4,'helicopter'],
+ ['rec','収容完了','#2e9d4f',4,'white_check_mark'],['lv','現場離脱','#1c6fb8',3,'arrow_right'],['ldg','着陸・帰投','#6b7785',3,'house'],['memo','メモ','#6b7785',3,'memo']];
+const STM=Object.fromEntries(ST.map(a=>[a[0],a]));
+const COL=['#1c6fb8','#d4361e','#7b3fa0','#0f8a8a','#c2410c','#2e7d32','#ad1457'];
+const S={cs:'',topic:'',pass:'',auto:false,iv:30,rx:true,notify:false,show:true,dev:''};
+try{ Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}')); }catch(e){}
+S.auto=false;   // 自動送信は毎回オフから（知らないうちに送り続けないように）
+const rid=n=>{ const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a,b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join(''); };
+if(!S.dev) S.dev=rid(8);
+const save=()=>{ try{ localStorage.setItem(K,JSON.stringify(S)); }catch(e){} };
+save();
+const R={peers:{},ev:[],seen:new Set(),es:null,conn:null,key:null,keyFor:'',watch:null,last:null,timer:null,wl:null,lastSent:0,sentAt:0,sendOk:null,locked:false,cur:null,tick:0};
+const $i=id=>document.getElementById(id);
+const E=s=>(typeof esc==='function'?esc(s):String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
+const b64u=b=>{ let s=''; for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const ub64=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const t=atob(s), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i); return b; };
+const TE=new TextEncoder(), TD=new TextDecoder();
+async function key(){ if(!S.pass||!crypto.subtle) return null; const id=S.topic+'|'+S.pass; if(R.keyFor===id) return R.key;
+  const km=await crypto.subtle.importKey('raw',TE.encode(S.pass),'PBKDF2',false,['deriveKey']);
+  R.key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:TE.encode('hoistops-imk|'+S.topic),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); R.keyFor=id; return R.key; }
+async function enc(o){ const t=TE.encode(JSON.stringify(o)), k=await key(); if(!k) return 'p.'+b64u(t);
+  const iv=crypto.getRandomValues(new Uint8Array(12)), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,t)), out=new Uint8Array(12+c.length); out.set(iv); out.set(c,12); return 'e.'+b64u(out); }
+async function dec(s){ try{ if(s.startsWith('p.')) return JSON.parse(TD.decode(ub64(s.slice(2))));
+    if(s.startsWith('e.')){ const k=await key(); if(!k) return {locked:true}; const b=ub64(s.slice(2)); return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))); } }catch(e){ return {bad:true}; } return null; }
+const hm=t=>{ const d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const dm=(v,h)=>{ const a=Math.abs(v), d=Math.floor(a), m=(a-d)*60; return h+d+'°'+m.toFixed(3).padStart(6,'0')+'′'; };
+const ago=t=>{ const s=(Date.now()-t)/1000; return s<60?'今':s<3600?Math.floor(s/60)+'分前':hm(t); };
+const cs=()=>S.cs||'AW139';
+function pos(p){ const c=p.coords; return {la:+c.latitude.toFixed(6),lo:+c.longitude.toFixed(6),acc:Math.round(c.accuracy||0),alt:c.altitude!=null&&isFinite(c.altitude)?Math.round(c.altitude):null,
+  spd:c.speed!=null&&isFinite(c.speed)?Math.round(c.speed*3600/1852):null,trk:c.heading!=null&&isFinite(c.heading)?Math.round(c.heading):null,t:p.timestamp||Date.now()}; }
+function fix(){ return new Promise(res=>{ if(!navigator.geolocation||window.isSecureContext===false) return res(R.last); let done=false; const fin=v=>{ if(done) return; done=true; clearTimeout(tm); res(v); };
+  const tm=setTimeout(()=>fin(R.last),9000);
+  navigator.geolocation.getCurrentPosition(p=>{ R.last=pos(p); fin(R.last); },()=>fin(R.last),{enableHighAccuracy:true,maximumAge:5000,timeout:8500}); }); }
+function text(lab,p,memo,t){ let s=`【${cs()}】${lab} ${hm(t)}`; if(memo) s+='\n'+memo;
+  if(p){ s+=`\n${dm(p.la,p.la>=0?'N':'S')} ${dm(p.lo,p.lo>=0?'E':'W')}`; if(p.alt!=null) s+=`（GPS高度 ${Math.round(p.alt*3.28084).toLocaleString()} ft）`; s+=`\n地図 https://maps.gsi.go.jp/#15/${p.la}/${p.lo}/`; }
+  else s+='\n（位置は取得できませんでした）'; return s; }
+async function pub(kind,st,memo,p){ if(!S.topic) return null;
+  const d={v:1,k:kind,cs:cs(),dev:S.dev,c:st?st[0]:'',l:st?st[1]:'',m:memo||'',t:Date.now()}; if(p) Object.assign(d,{la:p.la,lo:p.lo,acc:p.acc,alt:p.alt,spd:p.spd,trk:p.trk,pt:p.t});
+  ingest(d);
+  const click=BASE+'#imkd='+await enc(d);
+  const body=kind==='st'?{topic:S.topic,title:`${d.cs} ${d.l}`,message:S.pass?`${hm(d.t)} ${d.l}（位置・メモは HOIST OPS で）`:text(d.l,p,memo,d.t),tags:[st[4]],priority:st[3],click}
+    :{topic:S.topic+'-p',title:`${d.cs} 位置`,message:`${hm(d.t)} 位置の更新`,priority:1,click};
+  try{ const r=await fetch(REL+'/',{method:'POST',body:JSON.stringify(body)}); return r.ok; }catch(e){ return false; } }
+// ---- 受信
+function rxStop(){ if(R.es){ try{ R.es.close(); }catch(e){} } R.es=null; R.conn=null; }
+function rxStart(){ rxStop(); if(!S.topic||!S.rx||typeof EventSource==='undefined') { ui(); return; }
+  const es=new EventSource(`${REL}/${encodeURIComponent(S.topic)},${encodeURIComponent(S.topic+'-p')}/sse?since=12h`); R.es=es;
+  es.onopen=()=>{ R.conn=true; ui(); }; es.onerror=()=>{ R.conn=false; ui(); };
+  es.onmessage=e=>{ try{ onMsg(JSON.parse(e.data)); }catch(_){} }; ui(); }
+async function onMsg(m){ if(!m||m.event!=='message'||!m.click||R.seen.has(m.id)) return; R.seen.add(m.id);
+  const i=m.click.indexOf('#imkd='); if(i<0) return; const d=await dec(m.click.slice(i+6)); if(!d||d.bad) return;
+  if(d.locked){ if(!R.locked){ R.locked=true; ui(); } return; } ingest(d); }
+function ingest(d){ if(!d||!d.cs) return; const k=d.dev||d.cs; const P=R.peers[k]||(R.peers[k]={cs:d.cs,dev:d.dev,trk:[],st:null,col:d.dev===S.dev?COL[0]:COL[1+Object.keys(R.peers).filter(x=>x!==S.dev).length%(COL.length-1)]});
+  P.cs=d.cs;
+  if(d.la!=null){ const t=d.pt||d.t; if(!P.pos||t>=P.pos.t) P.pos={la:d.la,lo:d.lo,alt:d.alt,spd:d.spd,trk:d.trk,acc:d.acc,t};
+    if(!P.trk.some(q=>q[2]===t)){ P.trk.push([d.la,d.lo,t]); P.trk.sort((a,b)=>a[2]-b[2]); if(P.trk.length>300) P.trk.splice(0,P.trk.length-300); } }
+  if(d.k==='st'){ const key_=d.dev+'|'+d.t; if(!R.ev.some(e=>e.key===key_)){ R.ev.push(Object.assign({key:key_},d)); R.ev.sort((a,b)=>b.t-a.t); R.ev=R.ev.slice(0,60); }
+    if(!P.st||d.t>=P.st.t) P.st={c:d.c,l:d.l,m:d.m,t:d.t};
+    if(d.dev!==S.dev&&S.notify&&Date.now()-d.t<180000&&'Notification' in window&&Notification.permission==='granted'){ try{ new Notification(`${d.cs} ${d.l}`,{body:`${hm(d.t)} ${d.l}${d.m?'：'+d.m:''}`,tag:'imk-'+d.dev}); }catch(e){} } }
+  uiList(); drawMap(); }
+// ---- ② 自動送信
+async function wake(){ try{ if(S.auto&&navigator.wakeLock&&document.visibilityState==='visible'&&!R.wl){ R.wl=await navigator.wakeLock.request('screen'); R.wl.addEventListener('release',()=>{ R.wl=null; uiAuto(); }); } }catch(e){} uiAuto(); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wake(); });
+function autoOn(){ if(!S.topic){ openSet('先に共有グループを作るか、招待のリンクから参加してください。'); S.auto=false; uiAuto(); return; }
+  if(!navigator.geolocation||window.isSecureContext===false){ S.auto=false; uiAuto(); say('この表示方法では現在地を取得できません（GitHub の公開ページで使ってください）。'); return; }
+  S.auto=true; R.lastSent=0; R.watch=navigator.geolocation.watchPosition(p=>{ R.last=pos(p); tick(); },e=>{ R.gpsErr=e&&e.code===1?'位置情報の利用が許可されていません':'GPSをつかめません'; uiAuto(); },{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+  clearInterval(R.timer); R.timer=setInterval(tick,3000); wake(); uiAuto(); }
+function autoOff(){ S.auto=false; if(R.watch!=null&&navigator.geolocation) navigator.geolocation.clearWatch(R.watch); R.watch=null; clearInterval(R.timer); R.timer=null; if(R.wl){ try{ R.wl.release(); }catch(e){} R.wl=null; } uiAuto(); }
+function tick(){ if(!S.auto||!R.last) return; if(Date.now()-R.lastSent<S.iv*1000-400) return; R.lastSent=Date.now(); R.gpsErr=null;
+  pub('pos',null,'',R.last).then(ok=>{ R.sendOk=ok; R.sentAt=Date.now(); uiAuto(); }); uiAuto(); }
+// ---- ① 状態ボタン
+async function tapSt(code){ const st=STM[code]; let memo='';
+  if(code==='memo'){ memo=prompt('メモ（例：要救助者1名収容、隊員2名降下中）',''); if(memo==null||!memo.trim()) return; memo=memo.trim(); }
+  R.cur=code; uiSt(true); const p=await fix(); const t=Date.now(); uiSt(false);
+  const out=$i('imkOut'); out.hidden=false; const msg=text(st[1],p,memo,t);
+  out.innerHTML=`<div><b>${E(st[1])}</b> の文面 <small>（直してから送れます）</small></div><textarea id="imkTx">${E(msg)}</textarea>
+  <div class="row">${navigator.share?'<button type="button" data-sh="os">共有…</button>':''}<button type="button" data-sh="line">LINE</button><button type="button" data-sh="sms">SMS</button><button type="button" data-sh="mail">メール</button><button type="button" data-sh="copy">コピー</button><button type="button" data-sh="x" aria-label="閉じる">×</button></div>
+  <div class="gs" id="imkGs">${S.topic?'共有グループに送信中…':'<small>共有グループを設定すると、ここを押さなくてもグループの全員に届きます。</small>'}</div>`;
+  out.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>share(b.dataset.sh));
+  if(S.topic){ const ok=await pub('st',st,memo,p); const g=$i('imkGs'); if(g) g.innerHTML=ok?`✓ 共有グループに送りました（${hm(t)}）`:'<span class="warn">共有グループに送れませんでした（電波を確認）。上のボタンで送ってください。</span>'; } }
+async function share(k){ const tx=$i('imkTx'); const v=tx?tx.value:''; const u=encodeURIComponent(v);
+  if(k==='x'){ $i('imkOut').hidden=true; return; }
+  if(k==='os'){ try{ await navigator.share({text:v}); }catch(e){} return; }
+  if(k==='line'){ location.href='https://line.me/R/share?text='+u; return; }
+  if(k==='sms'){ location.href='sms:?&body='+u; return; }
+  if(k==='mail'){ location.href='mailto:?subject='+encodeURIComponent(v.split('\n')[0])+'&body='+u; return; }
+  if(k==='copy'){ try{ await navigator.clipboard.writeText(v); say('文面をコピーしました。'); }catch(e){ tx.select(); document.execCommand&&document.execCommand('copy'); say('文面をコピーしました。'); } } }
+function say(t){ const g=$i('imkSay'); if(g){ g.textContent=t; clearTimeout(say.tm); say.tm=setTimeout(()=>{ g.textContent=''; },5000); } }
+// ---- 地図
+function drawMap(){ const el=$i('map'); if(!el) return; let sv=$i('mImk');
+  if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.id='mImk'; sv.setAttribute('aria-hidden','true'); const mk=$i('mMark'); el.insertBefore(sv,mk&&mk.parentNode===el?mk:null); }
+  const W=el.clientWidth,H=el.clientHeight; if(!S.show||!W){ sv.innerHTML=''; return; }
+  const z=MAP.z, x0=MAP.cx-W/2, y0=MAP.cy-H/2, X=lo=>lon2x(lo,z)-x0, Y=la=>lat2y(la,z)-y0, now=Date.now(); let h='';
+  Object.values(R.peers).forEach(P=>{ if(!P.pos) return; const c=P.col, tr=P.trk.filter(q=>now-q[2]<3*3600e3);
+    if(tr.length>1){ const pts=tr.map(q=>X(q[1]).toFixed(1)+','+Y(q[0]).toFixed(1)).join(' ');
+      h+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".8" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="7 4" stroke-linejoin="round"/>`; }
+    const x=X(P.pos.lo), y=Y(P.pos.la), old=now-P.pos.t>5*60e3, lab=E(P.cs)+(P.st?' '+E(P.st.l):''), sub=ago(P.pos.t)+(P.pos.alt!=null?'・'+Math.round(P.pos.alt*3.28084).toLocaleString()+' ft':'');
+    const txt=(yy,t,fs,fw)=>`<text x="13" y="${yy}" font-size="${fs}" font-weight="${fw}" fill="${c}" stroke="#fff" stroke-width="3.2" paint-order="stroke">${t}</text>`;
+    h+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" opacity="${old?0.55:1}">${P.pos.trk!=null&&(P.pos.spd||0)>5?`<path d="M0,-19 L5.5,-9 L-5.5,-9Z" fill="${c}" stroke="#fff" stroke-width="1.5" transform="rotate(${P.pos.trk})"/>`:''}<circle r="8.5" fill="${c}" stroke="#fff" stroke-width="2.6"/>${txt(-3,lab,12.5,800)}${txt(12,sub,11,700)}</g>`; });
+  sv.innerHTML=h; }
+const _mr=window.mapRender; if(typeof _mr==='function'){ window.mapRender=mapRender=function(){ const r=_mr.apply(this,arguments); try{ drawMap(); }catch(e){} return r; }; }
+// ---- 画面
+function svg(code,c){ return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[code]}</svg>`; }
+function uiSt(busy){ const b=$i('imkSt'); if(!b) return; if(!busy) R.curT=Date.now(); b.querySelectorAll('button').forEach(x=>{ const on=x.dataset.st===R.cur; x.classList.toggle('on',on); x.disabled=!!busy; const sm=x.querySelector('small'); if(sm) sm.textContent=busy&&on?'位置を取得中…':on&&R.curT?hm(R.curT):''; }); }
+function uiGrp(){ const g=$i('imkGrp'); if(!g) return;
+  if(!S.topic){ g.innerHTML='<span class="dot"></span><span>共有グループ：<b>なし</b>（①の送信ボタンだけ使えます）</span><button type="button" id="imkGo">グループを作る・参加</button>'; }
+  else{ const st=!S.rx?'受信オフ':R.conn===true?'受信中':R.conn===false?'接続できません（電波・再接続中）':'接続中…';
+    g.innerHTML=`<span class="dot ${S.rx&&R.conn===true?'on':S.rx&&R.conn===false?'ng':''}"></span><span>共有グループ <b>${E(S.topic)}</b>・${S.pass?'暗号化あり':'<span class="warn">暗号化なし</span>'}・${st}${R.locked?'・<span class="warn">パスワード違いで読めない送信あり</span>':''}</span><button type="button" id="imkGo">設定</button>`; }
+  const b=$i('imkGo'); if(b) b.onclick=()=>openSet(); }
+function uiAuto(){ const a=$i('imkAuto'); if(!a) return; const live=S.auto;
+  let st=''; if(live){ st=R.gpsErr?`<span class="warn">${R.gpsErr}</span>`:!R.last?'GPS 測位中…':R.sentAt?`${R.sendOk?'✓':'<span class="warn">送れず</span>'} 最後の送信 ${hm(R.sentAt)}・±${R.last.acc} m`:'送信待ち…';
+    st+=R.wl?'・画面を消さない設定中':(navigator.wakeLock?'':'・<span class="warn">画面を消すと止まります</span>'); }
+  a.innerHTML=`<div class="imkauto"><label><input type="checkbox" id="imkA" ${live?'checked':''}> 自分の位置を送る</label>
+   <label style="font-weight:600">間隔 <select id="imkIv">${[15,30,60,120].map(v=>`<option value="${v}" ${S.iv===v?'selected':''}>${v<60?v+'秒':v/60+'分'}</option>`).join('')}</select></label>
+   <label style="font-weight:600"><input type="checkbox" id="imkShow" ${S.show?'checked':''}> 地図に表示</label><span class="as">${st}</span></div>`;
+  $i('imkA').onchange=e=>{ if(e.target.checked) autoOn(); else autoOff(); };
+  $i('imkIv').onchange=e=>{ S.iv=+e.target.value; save(); };
+  $i('imkShow').onchange=e=>{ S.show=e.target.checked; save(); drawMap(); }; }
+function uiList(){ const L=$i('imkList'); if(!L) return; const ps=Object.values(R.peers).filter(P=>P.pos||P.st); if(!ps.length&&!R.ev.length){ L.innerHTML=S.topic?'<div class="as" style="font-size:12.5px;color:var(--mute);margin-top:6px">まだ誰からも届いていません（12時間前までさかのぼって表示します）。</div>':''; return; }
+  const me=R.last, now=Date.now();
+  const rows=ps.sort((a,b)=>(b.pos?b.pos.t:0)-(a.pos?a.pos.t:0)).map(P=>{ const mine=P.dev===S.dev; let sub=[];
+    if(P.st) sub.push(`${E(P.st.l)} ${hm(P.st.t)}${P.st.m?'：'+E(P.st.m):''}`);
+    if(P.pos){ sub.push('位置 '+ago(P.pos.t)+(P.pos.alt!=null?'・GPS高度 '+Math.round(P.pos.alt*3.28084).toLocaleString()+' ft':'')+(P.pos.spd!=null&&P.pos.spd>=5?'・'+P.pos.spd+' kt':''));
+      if(me&&!mine&&typeof gc==='function'){ const g=gc(me.la,me.lo,P.pos.la,P.pos.lo); sub.push(`自分から ${(g.nm*1.852).toFixed(1)} km・${String(Math.round(g.crs)).padStart(3,'0')}°`); } }
+    return `<div class="mb${P.pos&&now-P.pos.t>5*60e3?' old':''}"><i style="background:${P.col}"></i><div><b>${E(P.cs)}</b>${mine?' <small>（この端末）</small>':''}<div class="sub">${sub.join('<br>')}</div></div>${P.pos?`<button type="button" data-go="${E(P.dev||P.cs)}">地図</button>`:''}</div>`; }).join('');
+  const ev=R.ev.slice(0,12).map(e=>`<li>${hm(e.t)} <b>${E(e.cs)}</b> ${E(e.l)}${e.m?'：'+E(e.m):''}</li>`).join('');
+  L.innerHTML=`<div class="imkm">${rows}</div>${ev?`<details class="imkevd"${L.dataset.open==='1'?' open':''}><summary style="font-size:13px;margin-top:6px">状態の記録（新しい順）</summary><ol class="imkev" reversed>${ev}</ol></details>`:''}`;
+  const dd=L.querySelector('.imkevd'); if(dd) dd.ontoggle=()=>{ L.dataset.open=dd.open?'1':''; };
+  L.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const P=Object.values(R.peers).find(q=>(q.dev||q.cs)===b.dataset.go); if(!P||!P.pos) return; S.show=true; save(); mapSetView(P.pos.la,P.pos.lo,Math.max(MAP.z,13)); const ms=$i('mapsec'); if(ms) ms.scrollIntoView({behavior:'smooth',block:'start'}); uiAuto(); }); }
+function uiSet(){ const d=$i('imkSet'); if(!d) return; const f=d.querySelector('.in');
+  f.innerHTML=`<div class="f"><span>機体名（呼出名）</span><input type="text" id="imkCs" value="${E(S.cs)}" placeholder="例：AW139、救助隊1" maxlength="20">
+   <span>共有グループ名</span><div class="btns"><input type="text" id="imkTp" value="${E(S.topic)}" placeholder="なし" maxlength="60" style="flex:1"><button type="button" id="imkNew">新しく作る</button></div>
+   <span>共有パスワード</span><input type="password" id="imkPw" value="${E(S.pass)}" placeholder="グループ全員で同じもの" autocomplete="off"></div>
+   <div class="ck"><label><input type="checkbox" id="imkRx" ${S.rx?'checked':''}> グループの送信を受け取る</label><label><input type="checkbox" id="imkNt" ${S.notify?'checked':''}> 状態が届いたら通知する</label></div>
+   <div class="btns" style="margin-top:8px"><button type="button" id="imkInv">仲間を招待（リンクを送る）</button><button type="button" id="imkLeave">グループから抜ける</button></div>
+   <p class="legend" id="imkSetMsg"></p>`;
+  const apply=()=>{ const t=$i('imkTp').value.trim().replace(/[^A-Za-z0-9_-]/g,''); const ch=t!==S.topic||$i('imkPw').value!==S.pass;
+    S.cs=$i('imkCs').value.trim(); S.topic=t; S.pass=$i('imkPw').value; save(); if(ch){ R.peers={}; R.ev=[]; R.seen=new Set(); R.locked=false; R.keyFor=''; rxStart(); } ui(); };
+  ['imkCs','imkTp','imkPw'].forEach(id=>$i(id).onchange=apply);
+  $i('imkNew').onclick=()=>{ if(S.topic&&!confirm('今のグループから抜けて、新しいグループを作りますか？')) return; $i('imkTp').value='hoistops-'+rid(12); apply(); uiSet(); msgSet('新しいグループを作りました。共有パスワードを決めて、「仲間を招待」でリンクを送ってください。パスワードはリンクとは別の方法（口頭・無線など）で伝えてください。'); };
+  $i('imkRx').onchange=e=>{ S.rx=e.target.checked; save(); rxStart(); };
+  $i('imkNt').onchange=async e=>{ S.notify=e.target.checked; if(S.notify&&'Notification' in window&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(_){} }
+    if(S.notify&&(!('Notification' in window)||Notification.permission!=='granted')) msgSet('この端末ではブラウザの通知が許可されていません。アプリを閉じていても通知を受けたい人は、下の「ntfy アプリ」を使ってください。'); save(); };
+  $i('imkInv').onclick=async()=>{ if(!S.topic){ msgSet('先に「新しく作る」でグループを作ってください。'); return; }
+    const v=`HOIST OPS 仙台版「いまココ」の共有グループに参加してください。\n${BASE}#imkg=${S.topic}\n共有パスワードは別にお伝えします。\n（通知だけ受けたい人は ntfy アプリでグループ名「${S.topic}」を購読）`;
+    if(navigator.share){ try{ await navigator.share({text:v}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(v); msgSet('招待の文面をコピーしました。LINE やメールに貼って送ってください。'); }catch(e){ prompt('この文面を送ってください',v); } };
+  $i('imkLeave').onclick=()=>{ if(!S.topic) return; if(!confirm('このグループから抜けますか？（自動送信も止めます）')) return; autoOff(); S.topic=''; save(); rxStop(); R.peers={}; R.ev=[]; R.seen=new Set(); uiSet(); ui(); drawMap(); }; }
+function msgSet(t){ const m=$i('imkSetMsg'); if(m) m.textContent=t; }
+function openSet(t){ const d=$i('imkSet'); if(!d) return; d.open=true; uiSet(); if(t) msgSet(t); d.scrollIntoView({behavior:'smooth',block:'center'}); }
+function ui(){ uiGrp(); uiAuto(); uiList(); }
+// ---- 組み立て
+const sec=document.createElement('section'); sec.className='box'; sec.id='imksec'; sec.setAttribute('aria-label','いまココ（状態と位置の共有）');
+sec.innerHTML=`<h2>いまココ <small>状態と位置を仲間に知らせる</small></h2>
+<div class="imkgrp" id="imkGrp"></div>
+<div class="imkh">① 状態を知らせる<small>押すと現在地つきの文面を作ります</small></div>
+<div class="imkst" id="imkSt">${ST.map(s=>`<button type="button" data-st="${s[0]}" style="--ac:${s[2]}">${svg(s[0])}<span>${s[1]}</span><small></small></button>`).join('')}</div>
+<div id="imkOut" hidden></div><div id="imkSay" role="status" style="font-size:13px;color:#2e7d32;min-height:1em"></div>
+<div class="imkh">② 位置を自動で共有<small>グループ全員の地図に表示</small></div>
+<div id="imkAuto"></div><div id="imkList"></div>
+<details class="imkset" id="imkSet"><summary>設定（機体名・共有グループ・パスワード）</summary><div class="in"></div></details>
+<details class="nfold"><summary>しくみと注意</summary><p class="legend">中継には公開の無料サービス <b>ntfy.sh</b> を使います（アカウント不要）。グループ名を知っている人は誰でも受信できるので、<b>共有パスワードを必ず設定</b>してください。位置とメモは端末の中でパスワードから作った鍵で暗号化してから送り、スマホの通知に出るのは機体名・状態・時刻だけです。送った内容は中継に12時間残ります。携帯の電波がない所では送受信できません（ヘリは高度があると入りやすく、谷の地上はつながりにくい）。iPhone では画面を消したり別のアプリに切り替えると自動送信が止まるため、送信中は画面を消さない設定にします。アプリを閉じていても状態の通知を受けたい人は、<b>ntfy</b> アプリ（App Store・Google Play）でグループ名を購読してください。機内での携帯電話の使用は各隊の規程に従ってください。これは試作で、正式運用では組織で管理する中継に切り替える必要があります。</p></details>`;
+document.querySelector('.topmap').after(sec);
+sec.querySelectorAll('#imkSt [data-st]').forEach(b=>b.onclick=()=>tapSt(b.dataset.st));
+$i('imkSet').addEventListener('toggle',e=>{ if(e.target.open) uiSet(); });
+const nav=document.querySelector('nav.jump a[href="#mapsec"]'); if(nav&&!document.querySelector('nav.jump a[href="#imksec"]')){ const a=document.createElement('a'); a.href='#imksec'; a.textContent='いまココ'; nav.after(a); }
+// ---- リンクから：#imkg=グループ（招待）、#imkd=データ（ntfy の通知から開いたとき）
+async function fromHash(){ const h=location.hash; let m=h.match(/imkg=([A-Za-z0-9_-]+)/);
+  if(m&&m[1]!==S.topic&&confirm(`共有グループ「${m[1]}」に参加しますか？\n共有パスワードは招待した人に確認してください。`)){ S.topic=m[1]; save(); R.peers={}; R.ev=[]; R.seen=new Set(); R.keyFor=''; rxStart(); openSet('共有パスワードを入れてください。'); }
+  m=h.match(/imkd=([A-Za-z0-9_.-]+)/); if(m){ const d=await dec(m[1]); if(d&&d.locked) openSet('通知の位置を見るには共有パスワードを入れてください。'); else if(d&&!d.bad){ ingest(d); if(d.la!=null){ S.show=true; mapSetView(d.la,d.lo,Math.max(MAP.z,13)); } sec.scrollIntoView({block:'start'}); } }
+  if(m||/imkg=/.test(h)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } }
+window.addEventListener('hashchange',fromHash);
+ui(); rxStart(); setTimeout(fromHash,800);
+setInterval(()=>{ try{ if(Object.keys(R.peers).length){ uiList(); drawMap(); } }catch(e){} },20000);
+window.IMK={S,R,ingest,pub,drawMap};
+})();
+</script>
